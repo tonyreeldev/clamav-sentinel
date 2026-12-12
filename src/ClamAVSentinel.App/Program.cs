@@ -11,18 +11,23 @@ namespace ClamAVSentinel.App;
 /// <summary>Argumentos de la línea de órdenes.</summary>
 /// <param name="Background"><c>--background</c>: arranque con el sistema, solo bandeja.</param>
 /// <param name="ScheduledId"><c>--scheduled &lt;id&gt;</c>: lo lanza la tarea del SO.</param>
-internal sealed record LaunchOptions(bool Background, Guid? ScheduledId)
+/// <param name="Exit"><c>--exit</c>: cierra la copia abierta (desinstalador); si no hay ninguna, no hace nada.</param>
+internal sealed record LaunchOptions(bool Background, Guid? ScheduledId, bool Exit = false)
 {
     public const string ScheduledArgument = "--scheduled";
+    public const string ExitArgument = "--exit";
 
     public static LaunchOptions Parse(IReadOnlyList<string> args)
     {
         var background = false;
+        var exit = false;
         Guid? scheduled = null;
         for (var i = 0; i < args.Count; i++)
         {
             if (string.Equals(args[i], StartupSync.BackgroundArgument, StringComparison.OrdinalIgnoreCase))
                 background = true;
+            else if (string.Equals(args[i], ExitArgument, StringComparison.OrdinalIgnoreCase))
+                exit = true;
             else if (string.Equals(args[i], ScheduledArgument, StringComparison.OrdinalIgnoreCase)
                 && i + 1 < args.Count && Guid.TryParse(args[i + 1], out var id))
             {
@@ -30,7 +35,7 @@ internal sealed record LaunchOptions(bool Background, Guid? ScheduledId)
                 i++;
             }
         }
-        return new LaunchOptions(background, scheduled);
+        return new LaunchOptions(background, scheduled, exit);
     }
 }
 
@@ -43,6 +48,15 @@ internal static class Program
         var paths = AppPaths.ForCurrentUser();
         paths.EnsureCreated();
         var instance = SingleInstance.ForCurrentUser(paths);
+
+        if (options.Exit)
+        {
+            // Sin ventana: solo se avisa a la copia abierta, que se cierra como con "Salir".
+            if (!instance.TryAcquire())
+                instance.SendAsync(InstanceCommand.Exit()).GetAwaiter().GetResult();
+            instance.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            return 0;
+        }
 
         if (!instance.TryAcquire())
         {

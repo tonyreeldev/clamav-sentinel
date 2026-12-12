@@ -77,6 +77,9 @@ public sealed record AppSettings
     /// <summary>Ya se propusieron los valores del modo suite (<see cref="ProtectionDefaults"/>).</summary>
     public bool SuiteDefaultsApplied { get; init; }
 
+    /// <summary>Ya se mostró la bienvenida de la primera vez.</summary>
+    public bool WelcomeShown { get; init; }
+
     /// <summary>
     /// Claves (camelCase) cuyo valor es del tipo correcto pero está fuera de rango. Se usa al importar y al cargar
     /// para rechazar solo esa clave y conservar el resto.
@@ -116,7 +119,8 @@ public sealed record AppSettings
         && StartWithSystem == other.StartWithSystem
         && CloseToTray == other.CloseToTray
         && Notifications.Equals(other.Notifications)
-        && SuiteDefaultsApplied == other.SuiteDefaultsApplied;
+        && SuiteDefaultsApplied == other.SuiteDefaultsApplied
+        && WelcomeShown == other.WelcomeShown;
 
     public override int GetHashCode() =>
         HashCode.Combine(Theme, Language, Exclusions.Count, MaxFileSizeMb, MaxScanSizeMb, ScanConnections, WindowPlacement);

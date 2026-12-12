@@ -155,5 +155,24 @@
         </Grid>
       </StackPanel>
     </Border>
+
+    <!-- Acerca de y donaciones -->
+    <Border Classes="card">
+      <Grid ColumnDefinitions="Auto,*">
+        <Image Source="avares://ClamAVSentinel/Assets/logo-sentinel.png" Width="48" Height="48" VerticalAlignment="Top" Margin="0,0,16,0" />
+        <StackPanel Grid.Column="1" Spacing="10">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr AboutTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{Binding AboutText}" TextWrapping="Wrap" />
+          </StackPanel>
+          <WrapPanel>
+            <Button Background="#FF5E5B" BorderThickness="0" Command="{Binding OpenKofiCommand}" ToolTip.Tip="{l:Tr KofiTip}" Margin="0,0,8,0">
+              <TextBlock Text="{l:Tr AboutKofi}" Foreground="White" FontWeight="SemiBold" />
+            </Button>
+            <Button Classes="link" Content="{l:Tr AboutWelcome}" Command="{Binding ShowWelcomeAgainCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
   </StackPanel>
 </UserControl>

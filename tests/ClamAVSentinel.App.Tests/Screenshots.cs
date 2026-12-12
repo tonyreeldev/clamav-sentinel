@@ -106,6 +106,17 @@ public class Screenshots
                 frame?.Save(Path.Combine(dir, $"{theme}-prot-{state}.png"), new PngBitmapEncoderOptions());
                 window.Close();
             }
+            // Bienvenida de la primera vez.
+            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            {
+                Application.Current!.RequestedThemeVariant = theme;
+                var welcome = new WelcomeWindow();
+                welcome.Show();
+                Dispatcher.UIThread.RunJobs();
+                using var frame = welcome.CaptureRenderedFrame();
+                frame?.Save(Path.Combine(dir, $"{theme}-welcome.png"), new PngBitmapEncoderOptions());
+                welcome.Close();
+            }
             // Estados del análisis con datos de ejemplo (no hace falta ClamAV para revisar el diseño).
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             foreach (var state in new[] { "running", "result" })

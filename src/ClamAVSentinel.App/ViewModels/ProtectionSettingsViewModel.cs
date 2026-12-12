@@ -49,6 +49,20 @@ public partial class ProtectionSettingsViewModel : PageViewModel
     public override string NavTitle => Strings.Get("NavProtection");
 
     public IReadOnlyList<LevelOption> Levels { get; } = [];
+
+    /// <summary>Abre un enlace en el navegador (lo asigna la app).</summary>
+    public Action<string>? OpenUrl { get; set; }
+
+    /// <summary>Vuelve a mostrar la bienvenida (lo asigna la app).</summary>
+    public Func<Task>? ShowWelcome { get; set; }
+
+    public string AboutText => Strings.Format("AboutBody", AppLinks.Version);
+
+    [RelayCommand]
+    private void OpenKofi() => OpenUrl?.Invoke(AppLinks.Kofi);
+
+    [RelayCommand]
+    private Task ShowWelcomeAgainAsync() => ShowWelcome?.Invoke() ?? Task.CompletedTask;
     public ObservableCollection<FolderRow> Folders { get; } = [];
 
     [ObservableProperty] private ProtectionModeSetting _mode;

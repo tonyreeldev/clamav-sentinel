@@ -17,6 +17,20 @@ dotnet test ClamAVSentinel.slnx
 dotnet run --project src/ClamAVSentinel.App
 ```
 
+## Instalador de Windows
+
+```
+pwsh -NoProfile scripts/build-installer.ps1
+```
+
+Publica la app (autocontenida, win-x64) y deja `dist/ClamAVSentinel-<versión>-setup-x64.exe` (Inno Setup 6). Se
+instala por usuario, sin permisos de administrador. Al desinstalar se quitan el inicio con el sistema y los análisis
+programados; la cuarentena, el historial y los ajustes se conservan.
+
+## Apoyar el proyecto
+
+Si te sirve, puedes invitarme un café en [Ko-fi](https://ko-fi.com/tonyreel).
+
 ## Licencia
 
 GPL-3.0-or-later. Ver [LICENSE](LICENSE).

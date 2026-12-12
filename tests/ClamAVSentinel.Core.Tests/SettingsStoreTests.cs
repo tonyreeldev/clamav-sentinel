@@ -112,8 +112,8 @@ public class SettingsStoreTests
         Assert.Empty(result.IgnoredKeys);
         Assert.Equal(Customized(), store.Current);
         Assert.Equal(Customized(), new SettingsStore(tmp.File("settings.json")).Load());
-        // Todas las claves de ajustes (19 desde la etapa 2); schemaVersion no se "aplica".
-        Assert.Equal(19, result.AppliedKeys.Count);
+        // Todas las claves de ajustes (20 desde la etapa 2, con welcomeShown); schemaVersion no se "aplica".
+        Assert.Equal(20, result.AppliedKeys.Count);
     }
 
     [Fact]

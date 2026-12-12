@@ -72,11 +72,39 @@ public partial class App : Application
             if (Instance is { } instance)
                 instance.CommandReceived += command => Dispatcher.UIThread.Post(() => _ = OnInstanceCommandAsync(command));
 
+            var settingsPage = _main.Pages.OfType<ProtectionSettingsViewModel>().First();
+            settingsPage.OpenUrl = url => AppLinks.Open(window, url);
+            settingsPage.ShowWelcome = ShowWelcomeAsync;
+            // Bienvenida de la primera vez: al abrirse la ventana (si arranca en la bandeja, cuando se abra).
+            window.Opened += (_, _) =>
+            {
+                if (!services.Settings.Current.WelcomeShown)
+                    Dispatcher.UIThread.Post(() => _ = ShowWelcomeAsync());
+            };
+
             if (!StartInBackground)
                 window.Show();
             _ = StartProtectionAsync();
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private bool _welcomeOpen;
+
+    private async Task ShowWelcomeAsync()
+    {
+        if (_window is null || _services is null || _welcomeOpen)
+            return;
+        _welcomeOpen = true;
+        try
+        {
+            _services.Settings.Update(s => s with { WelcomeShown = true });
+            await new WelcomeWindow().ShowDialog(_window);
+        }
+        finally
+        {
+            _welcomeOpen = false;
+        }
     }
 
     private async Task StartProtectionAsync()
@@ -101,6 +129,9 @@ public partial class App : Application
                 if (error is not null)
                     System.Diagnostics.Trace.WriteLine("Programado: " + error);
                 _main?.NavigateTo<ScanViewModel>();
+                break;
+            case InstanceCommandKind.Exit:
+                await ExitAsync();
                 break;
             default:
                 ShowWindow(null);

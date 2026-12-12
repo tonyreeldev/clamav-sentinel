@@ -15,6 +15,9 @@ public enum InstanceCommandKind
 
     /// <summary>Analizar <see cref="InstanceCommand.Paths"/> (menú contextual, arrastrar al ícono).</summary>
     ScanPaths,
+
+    /// <summary>Cerrar la app como "Salir" (<c>--exit</c>; lo usa el desinstalador para apagar también clamd).</summary>
+    Exit,
 }
 
 /// <summary>
@@ -50,6 +53,8 @@ public sealed record InstanceCommand
     public IReadOnlyList<string>? Paths { get; }
 
     public static InstanceCommand Show() => new(InstanceCommandKind.Show, null, null);
+
+    public static InstanceCommand Exit() => new(InstanceCommandKind.Exit, null, null);
 
     public static InstanceCommand ScanScheduled(Guid id)
     {
@@ -94,6 +99,7 @@ public sealed record InstanceCommand
         command = wire?.Kind switch
         {
             "show" => Show(),
+            "exit" => Exit(),
             "scan-scheduled" when wire.Id is { } id && id != Guid.Empty => new(InstanceCommandKind.ScanScheduled, id, null),
             "scan-paths" when wire.Paths is { Count: > 0 } p && !p.Any(string.IsNullOrWhiteSpace) =>
                 new(InstanceCommandKind.ScanPaths, null, p.Select(x => x!).ToArray()),
@@ -107,6 +113,7 @@ public sealed record InstanceCommand
         InstanceCommandKind.Show => "show",
         InstanceCommandKind.ScanScheduled => "scan-scheduled",
         InstanceCommandKind.ScanPaths => "scan-paths",
+        InstanceCommandKind.Exit => "exit",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 

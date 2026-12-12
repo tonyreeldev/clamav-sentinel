@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:ClamAVSentinel.App.Localization"
+        x:Class="ClamAVSentinel.App.Views.WelcomeWindow"
+        Icon="avares://ClamAVSentinel/Assets/app.ico"
+        Title="{l:Tr WelcomeTitle}" Width="620" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource SurfaceLowest}">
+  <Window.Styles>
+    <Style Selector="PathIcon.item">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Foreground" Value="{DynamicResource Primary}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,1,14,0" />
+    </Style>
+    <Style Selector="Button.kofi">
+      <Setter Property="Background" Value="#FF5E5B" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.kofi TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.kofi:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E84E4B" />
+    </Style>
+  </Window.Styles>
+  <StackPanel Margin="28" Spacing="18">
+    <StackPanel Orientation="Horizontal" Spacing="16">
+      <Image Source="avares://ClamAVSentinel/Assets/logo-sentinel.png" Width="64" Height="64" />
+      <StackPanel Spacing="4" VerticalAlignment="Center" MaxWidth="480">
+        <TextBlock Classes="headline-md" Text="{l:Tr WelcomeTitle}" />
+        <TextBlock Classes="muted" Text="{l:Tr WelcomeSubtitle}" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock Classes="label" Text="{l:Tr WelcomeIntro}" />
+    <StackPanel Spacing="14">
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Classes="item" Data="{StaticResource Icon.shield_lock}" />
+        <StackPanel Spacing="3">
+          <TextBlock Classes="title" Text="{l:Tr WelcomeModeTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr WelcomeModeBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Classes="item" Data="{StaticResource Icon.radar}" />
+        <StackPanel Spacing="3">
+          <TextBlock Classes="title" Text="{l:Tr WelcomeRealTimeTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr WelcomeRealTimeBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Classes="item" Data="{StaticResource Icon.schedule}" />
+        <StackPanel Spacing="3">
+          <TextBlock Classes="title" Text="{l:Tr WelcomeScheduleTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr WelcomeScheduleBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Classes="item" Data="{StaticResource Icon.verified_user}" />
+        <StackPanel Spacing="3">
+          <TextBlock Classes="title" Text="{l:Tr WelcomePrivacyTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr WelcomePrivacyBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <PathIcon DockPanel.Dock="Left" Classes="item" Data="{StaticResource Icon.info}" />
+        <StackPanel Spacing="3">
+          <TextBlock Classes="title" Text="{l:Tr WelcomeClamAvTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr WelcomeClamAvBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+    <Border Classes="divider" />
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Classes="primary" Content="{l:Tr WelcomeStart}" IsDefault="True" Click="OnStart" />
+      <Button Classes="kofi" HorizontalAlignment="Left" Click="OnKofi" ToolTip.Tip="{l:Tr KofiTip}">
+        <TextBlock Text="{l:Tr KofiButton}" />
+      </Button>
+    </DockPanel>
+  </StackPanel>
+</Window>

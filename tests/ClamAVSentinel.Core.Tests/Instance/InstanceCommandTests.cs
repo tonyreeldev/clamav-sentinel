@@ -82,4 +82,13 @@ public class InstanceCommandTests
         Assert.Throws<ArgumentException>(() => InstanceCommand.ScanPaths([]));
         Assert.Throws<ArgumentException>(() => InstanceCommand.ScanPaths(["ok", ""]));
     }
+
+    [Fact]
+    public void Salir_IdaYVuelta()
+    {
+        var json = InstanceCommand.Exit().ToJson();
+        Assert.Equal("{\"kind\":\"exit\"}", json);
+        Assert.True(InstanceCommand.TryParse(json, out var parsed));
+        Assert.Equal(InstanceCommandKind.Exit, parsed!.Kind);
+    }
 }

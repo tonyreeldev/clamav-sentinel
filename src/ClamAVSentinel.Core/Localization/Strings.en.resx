@@ -1149,4 +1149,64 @@
   <data name="SchStarted" xml:space="preserve">
     <value>Scan started: see it in Scan.</value>
   </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Welcome to ClamAV Sentinel</value>
+  </data>
+  <data name="WelcomeSubtitle" xml:space="preserve">
+    <value>Antivirus scanning with ClamAV, real-time protection and scheduled scans, with a simple interface.</value>
+  </data>
+  <data name="WelcomeIntro" xml:space="preserve">
+    <value>Before you start, it helps to know:</value>
+  </data>
+  <data name="WelcomeModeTitle" xml:space="preserve">
+    <value>It adapts to your computer</value>
+  </data>
+  <data name="WelcomeModeBody" xml:space="preserve">
+    <value>If you already have an active antivirus (such as Microsoft Defender), ClamAV Sentinel works as a complement: a second opinion that does not clash with it and warns you if it is turned off. If there is none, or on macOS, it works as a suite with basic protection.</value>
+  </data>
+  <data name="WelcomeRealTimeTitle" xml:space="preserve">
+    <value>Real-time, with its limits</value>
+  </data>
+  <data name="WelcomeRealTimeBody" xml:space="preserve">
+    <value>It checks new or modified files in Downloads and Desktop (and any folders you add). It checks them after they are saved: it does not block programs before they open, so it does not replace a full antivirus.</value>
+  </data>
+  <data name="WelcomeScheduleTitle" xml:space="preserve">
+    <value>Scheduled scans and tray</value>
+  </data>
+  <data name="WelcomeScheduleBody" xml:space="preserve">
+    <value>In Scheduler you choose when to scan; scans run even with the window closed. Closing the window keeps protection running in the system tray; “Exit” turns it off completely.</value>
+  </data>
+  <data name="WelcomePrivacyTitle" xml:space="preserve">
+    <value>Everything stays on your computer</value>
+  </data>
+  <data name="WelcomePrivacyBody" xml:space="preserve">
+    <value>Files are scanned right here with ClamAV. The only download is ClamAV's official virus signatures; nothing of yours is sent.</value>
+  </data>
+  <data name="WelcomeClamAvTitle" xml:space="preserve">
+    <value>It needs ClamAV</value>
+  </data>
+  <data name="WelcomeClamAvBody" xml:space="preserve">
+    <value>If ClamAV is not installed, the Dashboard tells you how to install it; signatures are downloaded from the app.</value>
+  </data>
+  <data name="WelcomeStart" xml:space="preserve">
+    <value>Get started</value>
+  </data>
+  <data name="KofiButton" xml:space="preserve">
+    <value>Find ClamAV Sentinel useful? Buy me a coffee on Ko-fi ↗</value>
+  </data>
+  <data name="KofiTip" xml:space="preserve">
+    <value>Opens ko-fi.com/tonyreel in the browser</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About ClamAV Sentinel</value>
+  </data>
+  <data name="AboutBody" xml:space="preserve">
+    <value>Version {0} · free software (GPL-3.0) made by Tony Reel. If you find it useful, you can support it with a donation.</value>
+  </data>
+  <data name="AboutKofi" xml:space="preserve">
+    <value>Donate on Ko-fi</value>
+  </data>
+  <data name="AboutWelcome" xml:space="preserve">
+    <value>Show the welcome</value>
+  </data>
 </root>

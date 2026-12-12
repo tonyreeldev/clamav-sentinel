@@ -72,6 +72,9 @@ public class LaunchOptionsTests
     public void Background() => Assert.True(LaunchOptions.Parse(["--background"]).Background);
 
     [Fact]
+    public void Salir() => Assert.True(LaunchOptions.Parse(["--EXIT"]).Exit);
+
+    [Fact]
     public void Programado()
     {
         var id = Guid.NewGuid();

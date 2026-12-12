@@ -1149,4 +1149,64 @@
   <data name="SchStarted" xml:space="preserve">
     <value>Análisis iniciado: míralo en Análisis.</value>
   </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Bienvenido a ClamAV Sentinel</value>
+  </data>
+  <data name="WelcomeSubtitle" xml:space="preserve">
+    <value>Análisis antivirus con ClamAV, protección en tiempo real y análisis programados, con una interfaz sencilla.</value>
+  </data>
+  <data name="WelcomeIntro" xml:space="preserve">
+    <value>Antes de empezar, conviene saber:</value>
+  </data>
+  <data name="WelcomeModeTitle" xml:space="preserve">
+    <value>Se adapta a tu equipo</value>
+  </data>
+  <data name="WelcomeModeBody" xml:space="preserve">
+    <value>Si ya tienes un antivirus activo (como Microsoft Defender), ClamAV Sentinel trabaja como complemento: una segunda opinión que no choca con él y te avisa si se apaga. Si no hay ninguno, o en macOS, trabaja como suite con protección básica.</value>
+  </data>
+  <data name="WelcomeRealTimeTitle" xml:space="preserve">
+    <value>Tiempo real, con sus límites</value>
+  </data>
+  <data name="WelcomeRealTimeBody" xml:space="preserve">
+    <value>Revisa los archivos nuevos o modificados en Descargas y Escritorio (y las carpetas que agregues). Los revisa después de guardarse: no bloquea programas antes de abrirse, así que no reemplaza a un antivirus completo.</value>
+  </data>
+  <data name="WelcomeScheduleTitle" xml:space="preserve">
+    <value>Análisis programados y bandeja</value>
+  </data>
+  <data name="WelcomeScheduleBody" xml:space="preserve">
+    <value>En Programador eliges cuándo analizar; corren aunque la ventana esté cerrada. Al cerrar la ventana, la protección sigue en la bandeja del sistema; «Salir» la apaga del todo.</value>
+  </data>
+  <data name="WelcomePrivacyTitle" xml:space="preserve">
+    <value>Todo queda en tu equipo</value>
+  </data>
+  <data name="WelcomePrivacyBody" xml:space="preserve">
+    <value>Los archivos se analizan aquí mismo con ClamAV. Lo único que se descarga son las firmas de virus oficiales de ClamAV; no se envía nada tuyo.</value>
+  </data>
+  <data name="WelcomeClamAvTitle" xml:space="preserve">
+    <value>Necesita ClamAV</value>
+  </data>
+  <data name="WelcomeClamAvBody" xml:space="preserve">
+    <value>Si ClamAV no está instalado, el Panel general te dice cómo instalarlo; las firmas se descargan desde la app.</value>
+  </data>
+  <data name="WelcomeStart" xml:space="preserve">
+    <value>Empezar</value>
+  </data>
+  <data name="KofiButton" xml:space="preserve">
+    <value>¿Te sirve ClamAV Sentinel? Invítame un café en Ko-fi ↗</value>
+  </data>
+  <data name="KofiTip" xml:space="preserve">
+    <value>Abre ko-fi.com/tonyreel en el navegador</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Acerca de ClamAV Sentinel</value>
+  </data>
+  <data name="AboutBody" xml:space="preserve">
+    <value>Versión {0} · software libre (GPL-3.0) hecho por Tony Reel. Si te sirve, puedes apoyarlo con una donación.</value>
+  </data>
+  <data name="AboutKofi" xml:space="preserve">
+    <value>Donar en Ko-fi</value>
+  </data>
+  <data name="AboutWelcome" xml:space="preserve">
+    <value>Ver la bienvenida</value>
+  </data>
 </root>
