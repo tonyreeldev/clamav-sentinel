@@ -4,7 +4,7 @@ Actualizado: 12/12/2026 (TR-DEV-WK, Windows 11).
 
 ## Etapa 1, núcleo (rama `etapa-1`)
 
-Hecho y probado con pruebas automáticas (318 en verde: 258 Core, 55 App, 5 Platform):
+Hecho y probado con pruebas automáticas (324 en verde: 261 Core, 58 App, 5 Platform; más 4 reales con ClamAV):
 
 - Núcleo: rutas por usuario, ajustes (guardado atómico, exportar/importar), idiomas es/en, exclusiones con comodines
   (mayúsculas según el sistema, límite de carpeta), historial JSONL con bloqueo entre procesos, logs por operación.
@@ -18,10 +18,13 @@ Hecho y probado con pruebas automáticas (318 en verde: 258 Core, 55 App, 5 Plat
 
 ## Falta para cerrar la etapa 1 (tarea 15)
 
-- [ ] Instalar ClamAV en Windows (`winget install --id Cisco.ClamAV --exact`), descargar firmas desde la app y
-      analizar una carpeta con EICAR (también `CLAMAVSENTINEL_LIVE=1 dotnet test`).
+- [x] Windows (12/12, ClamAV 1.5.5 por winget): descarga de firmas con el código de la app OK; clamd con las firmas
+      reales en la ruta con espacio arranca en ~22 s y da limpio; detección real con firma propia .ndb por clamd y por
+      clamscan OK. EICAR no se puede probar: Defender lo borra al escribirlo (la prueba lo detecta y se salta).
+      Correr: `CLAMAVSENTINEL_LIVE=1 dotnet test tests/ClamAVSentinel.Core.Tests --filter LiveScanTests`.
+- [ ] Probar a mano la app en Windows: Panel general → Análisis rápido → resultado.
 - [ ] Lo mismo en la Mac (lunes 14/12): `brew install clamav`, socket Unix, rutas de macOS.
-- [ ] Verificar que clamd.conf acepta rutas con espacios ("Tony Reel").
+- [x] clamd.conf acepta rutas con espacios ("Tony Reel"): verificado en Windows.
 - [ ] Revisión final del código y fusión a `main` (con OK del usuario). Nada en GitHub todavía.
 
 ## Conocido / para etapas siguientes
