@@ -52,7 +52,7 @@ public partial class App : Application
     internal static MainWindowViewModel CreateMainViewModel(AppServices services, IDialogs dialogs)
     {
         var quarantine = new QuarantineViewModel(services.Quarantine, services.History, dialogs);
-        var main = new MainWindowViewModel([new DashboardViewModel(), new ScanViewModel(), quarantine, new HistoryViewModel()]);
+        var main = new MainWindowViewModel([new DashboardViewModel(), new ScanViewModel(), quarantine, new HistoryViewModel(services.History, services.Paths.LogsDir, dialogs)]);
         main.AdvancedMode = services.Settings.Current.AdvancedMode;
         main.PropertyChanged += (_, e) =>
         {

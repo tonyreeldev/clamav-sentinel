@@ -1,7 +1,68 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ClamAVSentinel.App.ViewModels"
+             xmlns:l="using:ClamAVSentinel.App.Localization"
+             xmlns:c="using:ClamAVSentinel.App.Converters"
              x:Class="ClamAVSentinel.App.Views.Pages.HistoryView"
              x:DataType="vm:HistoryViewModel">
-  <TextBlock Classes="muted" Text="{Binding Title}" />
+  <StackPanel Spacing="16">
+    <!-- Filtros -->
+    <WrapPanel Orientation="Horizontal">
+      <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" MinWidth="170" Margin="0,0,8,8" />
+      <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}" MinWidth="200" Margin="0,0,8,8" />
+      <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}" MinWidth="180" Margin="0,0,8,8" />
+    </WrapPanel>
+
+    <TextBlock Classes="body-sm danger" Text="{Binding CorruptText}" IsVisible="{Binding CorruptText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+    <!-- Log de una operación -->
+    <Border Classes="card-sm" IsVisible="{Binding OpenLogText, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="title" Text="{Binding OpenLogTitle}" />
+          <Button Grid.Column="1" Classes="link" Content="{l:Tr Close}" Command="{Binding CloseLogCommand}" />
+        </Grid>
+        <Border Classes="console" MaxHeight="260">
+          <ScrollViewer>
+            <SelectableTextBlock Text="{Binding OpenLogText}" FontFamily="{DynamicResource MonoFont}" FontSize="12"
+                                 Foreground="{DynamicResource OnConsole}" TextWrapping="Wrap" />
+          </ScrollViewer>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <StackPanel>
+        <Border Background="{DynamicResource SurfaceLow}" Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="140,200,*,130,80">
+            <TextBlock Classes="caps" Text="{l:Tr HColDate}" />
+            <TextBlock Grid.Column="1" Classes="caps" Text="{l:Tr HColOperation}" />
+            <TextBlock Grid.Column="2" Classes="caps" Text="{l:Tr HColDetail}" />
+            <TextBlock Grid.Column="3" Classes="caps" Text="{l:Tr HColStatus}" />
+          </Grid>
+        </Border>
+        <TextBlock Classes="muted" Text="{l:Tr HEmpty}" Margin="16" IsVisible="{Binding IsEmpty}" />
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HistoryRowViewModel">
+              <Border Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="140,200,*,130,80">
+                  <TextBlock Classes="mono" Text="{Binding Date}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Operation}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <Border Grid.Column="3" Classes="badge"
+                          Classes.success="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
+                          Classes.warning="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                          Classes.error="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                    <TextBlock Text="{Binding StatusText}" />
+                  </Border>
+                  <Button Grid.Column="4" Classes="link" Content="{l:Tr HViewLog}" Command="{Binding ViewLogCommand}" IsVisible="{Binding HasLog}" HorizontalAlignment="Right" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
 </UserControl>

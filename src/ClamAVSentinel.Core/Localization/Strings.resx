@@ -282,4 +282,112 @@
   <data name="DetectionRealtime" xml:space="preserve">
     <value>Detectado en tiempo real</value>
   </data>
+  <data name="HRangeToday" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="HRange7" xml:space="preserve">
+    <value>Últimos 7 días</value>
+  </data>
+  <data name="HRange30" xml:space="preserve">
+    <value>Últimos 30 días</value>
+  </data>
+  <data name="HRangeAll" xml:space="preserve">
+    <value>Todo</value>
+  </data>
+  <data name="HTypeAll" xml:space="preserve">
+    <value>Todas las operaciones</value>
+  </data>
+  <data name="HTypeScans" xml:space="preserve">
+    <value>Análisis</value>
+  </data>
+  <data name="HTypeQuarantine" xml:space="preserve">
+    <value>Cuarentena</value>
+  </data>
+  <data name="HTypeSignatures" xml:space="preserve">
+    <value>Firmas</value>
+  </data>
+  <data name="HStatusAll" xml:space="preserve">
+    <value>Todos los estados</value>
+  </data>
+  <data name="HStatusOk" xml:space="preserve">
+    <value>Correcto</value>
+  </data>
+  <data name="HStatusWarning" xml:space="preserve">
+    <value>Con avisos</value>
+  </data>
+  <data name="HStatusError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="HStatusCancelled" xml:space="preserve">
+    <value>Cancelado</value>
+  </data>
+  <data name="HColDate" xml:space="preserve">
+    <value>FECHA Y HORA</value>
+  </data>
+  <data name="HColOperation" xml:space="preserve">
+    <value>OPERACIÓN</value>
+  </data>
+  <data name="HColDetail" xml:space="preserve">
+    <value>DETALLE</value>
+  </data>
+  <data name="HColStatus" xml:space="preserve">
+    <value>ESTADO</value>
+  </data>
+  <data name="HViewLog" xml:space="preserve">
+    <value>Ver log</value>
+  </data>
+  <data name="HClear" xml:space="preserve">
+    <value>Borrar historial</value>
+  </data>
+  <data name="HEmpty" xml:space="preserve">
+    <value>No hay actividad en este periodo.</value>
+  </data>
+  <data name="HCorrupt" xml:space="preserve">
+    <value>{0} líneas dañadas del historial no se pudieron leer.</value>
+  </data>
+  <data name="ConfirmClearTitle" xml:space="preserve">
+    <value>¿Borrar el historial?</value>
+  </data>
+  <data name="ConfirmClearRange" xml:space="preserve">
+    <value>Se borrarán las entradas de «{0}». Los logs de cada operación se conservan.</value>
+  </data>
+  <data name="HLogMissing" xml:space="preserve">
+    <value>El log de esta operación ya no existe.</value>
+  </data>
+  <data name="KindScanStarted" xml:space="preserve">
+    <value>Análisis iniciado</value>
+  </data>
+  <data name="KindScanFinished" xml:space="preserve">
+    <value>Análisis terminado</value>
+  </data>
+  <data name="KindQuarantined" xml:space="preserve">
+    <value>Puesto en cuarentena</value>
+  </data>
+  <data name="KindQuarantineFailed" xml:space="preserve">
+    <value>No se pudo poner en cuarentena</value>
+  </data>
+  <data name="KindRestored" xml:space="preserve">
+    <value>Restaurado</value>
+  </data>
+  <data name="KindDeleted" xml:space="preserve">
+    <value>Eliminado de la cuarentena</value>
+  </data>
+  <data name="KindSignatureUpdate" xml:space="preserve">
+    <value>Firmas actualizadas</value>
+  </data>
+  <data name="KindSignatureUpdateFailed" xml:space="preserve">
+    <value>Error al actualizar firmas</value>
+  </data>
+  <data name="KindRealtimeDetection" xml:space="preserve">
+    <value>Detección en tiempo real</value>
+  </data>
+  <data name="KindScheduledScan" xml:space="preserve">
+    <value>Análisis programado</value>
+  </data>
+  <data name="KindError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="HScanSummary" xml:space="preserve">
+    <value>{0} archivos · {1} amenazas · {2} omitidos · {3} errores</value>
+  </data>
 </root>
