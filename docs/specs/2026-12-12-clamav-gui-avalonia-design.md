@@ -84,6 +84,8 @@ Herramientas del sistema (`schtasks`, `launchctl`, `systemctl`, `powershell`) si
 `ExclusionMatcher` sobre rutas normalizadas (`Path.GetFullPath`, separadores unificados):
 - sin distinguir mayúsculas en Windows y macOS; distinguiéndolas en Linux;
 - con límite de carpeta: excluir `C:\foo` excluye `C:\foo` y `C:\foo\…`, nunca `C:\foobar`;
+- comodines como en el diseño: `C:\Dev\**\node_modules` (`**` = cualquier profundidad, `*` = dentro de un nivel) y
+  extensiones `*.vhdx`;
 - la cuarentena siempre excluida.
 
 ### 4.5 Cuarentena
@@ -160,15 +162,87 @@ está empaquetada y `osascript` como plan B, Linux `org.freedesktop.Notification
 
 ## 6. Interfaz
 
-Barra lateral: Inicio, Escanear, Cuarentena, Historial, Programador, Estadísticas, Ajustes, Acerca de. Inicio con el
-escudo de estado, últimas acciones y el panel de seguridad. Mismo lenguaje visual que la versión Tauri (capturas en
-`docs/screenshots` del repo original); diseño detallado de cada vista en el plan de cada etapa.
+Fuente del diseño: `docs/diseno/stitch/` (sistema de diseño "Technical Grid" + 4 pantallas HTML del usuario, 12/12/2026)
+y sus capturas en `docs/diseno/capturas/`. Se traduce a estilos y controles de Avalonia; no se usa WebView.
+
+### 6.1 Sistema de diseño
+- Tokens del archivo `clamav_gui_design_system.md` como recursos de Avalonia (`ThemeDictionaries` Light/Dark):
+  colores, radios (4/6/8/12), espaciado (4/8/12/16/24/32), tipografía.
+- Fuentes incluidas en la app (licencia OFL): **Archivo** (títulos y cifras), **Lato** (texto y controles),
+  **Source Code Pro** (rutas, firmas, logs, cifras tabulares). Íconos: Material Symbols Outlined (Apache 2.0) como
+  fuente incluida; nada se descarga de internet.
+- Profundidad con capas tonales y bordes de 1 px, sin sombras pesadas; transiciones de 100 ms (estado) y 200 ms
+  (paneles), desactivadas si el sistema pide reducir animaciones.
+- Textos en español, tipo oración, fechas `DD/MM/AAAA HH:mm`, cifras tabulares.
+
+### 6.2 Modo claro y oscuro
+- Ajuste **Tema: Sistema (por defecto) / Claro / Oscuro**. En "Sistema" sigue al SO y cambia en vivo cuando el usuario
+  cambia el tema de Windows, macOS o GNOME/KDE (`RequestedThemeVariant = Default` + `ActualThemeVariantChanged`).
+- La paleta clara es la del diseño. La oscura se deriva con el mismo criterio (tonos pizarra fríos), por ejemplo:
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| background / surface | `#F6F8FA` | `#0F1117` |
+| surface-container-lowest (tarjetas) | `#FFFFFF` | `#161922` |
+| surface-container (paneles hundidos) | `#EDEDF9` | `#1C2030` |
+| outline-variant (bordes) | `#C4C5D7` | `#2E3346` |
+| on-surface / on-surface-variant | `#1A1B23` / `#434655` | `#E3E4EE` / `#A9ADC1` |
+| primary (botón principal) | `#0037B0` | `#3D63DD` |
+| success / warning / error | `#15803D` / `#B45309` / `#BA1A1A` | `#4ADE80` / `#FBBF24` / `#F87171` |
+| consola (logs, comando) | `#2E3039` | `#0A0C12` |
+
+  Contraste mínimo AA (4,5:1 en texto) comprobado con una prueba automática sobre los pares de tokens.
+- La barra de título sigue el tema en Windows 11 (modo oscuro inmersivo) y macOS.
+
+### 6.3 Ventana de tamaño estándar y diseño adaptable
+- **Tamaño inicial estándar: 1120 × 720** (píxeles lógicos, ya escalados por DPI), centrada en la pantalla donde se
+  abre. Nunca ocupa más del **85 %** del área de trabajo de esa pantalla: en un portátil 1366 × 768 abre en
+  1120 × ~620; en un monitor 4K abre con su tamaño estándar, no a pantalla completa.
+- Mínimo **860 × 560**. Recuerda tamaño, posición y si estaba maximizada; si la pantalla guardada ya no existe
+  (monitor desconectado), vuelve a centrarse en la principal.
+- Diseño adaptable al ancho del área de contenido (container queries de Avalonia):
+
+| Ancho del contenido | Barra lateral | Rejillas |
+|---|---|---|
+| ≥ 1100 px | completa, 240 px | como el diseño: 8/4 columnas, 3 tarjetas por fila |
+| 860-1100 px | completa | la columna derecha pasa debajo; tarjetas de modos en 3 o 2 columnas |
+| < 860 px (ventana estrecha) | solo íconos, 64 px, con tooltip | una columna; tablas con columnas secundarias ocultas |
+
+- Tablas con columnas prioritarias (firma, ruta, acción) y rutas largas recortadas al medio con la completa en tooltip.
+
+### 6.4 Pantallas
+Barra lateral (del diseño) con nombre y plataforma real ("Windows", "macOS" o "Linux"), estado de clamd y versión
+de firmas al pie:
+
+1. **Panel general** (diseño `panel_general…`): estado de protección, análisis rápido y "Analizar carpeta o archivo",
+   tarjetas de modos, base de firmas, cuarentena, actividad reciente y panel de seguridad del sistema (5.7).
+2. **Análisis** (`gestor_de_an_lisis`): modos, progreso real (archivo actual, analizados, velocidad, amenazas,
+   restante), **Pausar/Reanudar** y Detener (posible porque la app reparte los archivos), objetivos con arrastrar y
+   soltar, opciones avanzadas con el comando equivalente visible.
+3. **Cuarentena** (`cuarentena_y_registro…`): pestañas "Archivos en cuarentena" y "Registro de detecciones", búsqueda,
+   selección múltiple con resultado por elemento, severidad (malware / PUA por el nombre de la firma), SHA-256,
+   exportar informe, vaciar.
+4. **Historial**: todas las operaciones con filtros (el "Ver historial completo" del panel lleva aquí).
+5. **Programador**: lista de escaneos programados y próximo escaneo.
+6. **Firmas y ajustes** (`actualizaci_n_de_firmas…`): firmas (main/daily/bytecode, log de freshclam, actualizar),
+   protección y comportamiento del motor, exclusiones, tema, idioma, inicio con el sistema, bajo consumo,
+   importar/exportar. "Abrir clamd.conf" lo muestra en solo lectura (lo genera la app).
+7. **Acerca de**: enlace al pie de la barra lateral.
+
+Las estadísticas de la versión Tauri (CPU/RAM/disco, amenazas por tipo) pasan a una sección del Historial.
+
+Interruptor **Modo avanzado** (cabecera del diseño): muestra los detalles técnicos (rutas de clamd, comandos,
+revisiones CVD); apagado, la vista queda simple para usuarios generales.
+
+Correcciones al diseño para que diga la verdad: la cuarentena se llama "almacén aislado" (los archivos van
+ofuscados, no cifrados); la protección en tiempo real se describe como vigilancia de carpetas con clamd (no
+clamonacc); las cifras de ejemplo (rutas de "Carlos", revisiones) se reemplazan por datos reales.
 
 ## 7. Etapas
 
 | Etapa | Contenido | Se puede probar |
 |---|---|---|
-| 1. Núcleo | Localizar ClamAV, clamd propio, firmas, escaneos (sesiones, exclusiones, plan B), cuarentena ofuscada, historial, ajustes; UI: Inicio, Escanear, Cuarentena, Historial | Escanear una carpeta con EICAR en los tres SO |
+| 1. Núcleo | Localizar ClamAV, clamd propio, firmas, escaneos (sesiones, exclusiones, plan B), cuarentena ofuscada, historial, ajustes; UI con el diseño nuevo (claro/oscuro, ventana estándar): Panel general, Análisis, Cuarentena, Historial | Escanear una carpeta con EICAR en los tres SO |
 | 2. Protección continua | Tiempo real, programador (3 SO), escaneo programado con historial y aviso, bandeja, inicio con el sistema, notificaciones, instancia única | Dejarla en bandeja y descargar EICAR |
 | 3. Completa | Instalar ClamAV (3 SO), panel de seguridad, estadísticas, ajustes completos, temas, instaladores, README y release | Paridad con la v1.0.11 + correcciones |
 
@@ -187,6 +261,6 @@ Cada etapa: plan propio, rama `etapa-N`, pruebas, revisión final y fusión a `m
 
 - **Linux para probar**: hace falta una máquina o VM; propuesta: VM Ubuntu 24.04 + una con Fedora.
 - **macOS sin firma**: la app pedirá "Abrir de todas formas" la primera vez (igual que SentryBox).
-- **Nombre**: "ClamAV" es marca de Cisco; se mantiene "ClamAV GUI" como en el repo actual, con la aclaración de que no
-  es un producto oficial.
+- **Nombre**: el diseño dice "ClamAV Sentinel"; el repo actual, "ClamAV GUI". Falta que el usuario elija. "ClamAV"
+  es marca de Cisco: en ambos casos se aclara que no es un producto oficial.
 - **Memoria**: clamd usa ~1 GB con las firmas cargadas; el modo de bajo consumo se mantiene.

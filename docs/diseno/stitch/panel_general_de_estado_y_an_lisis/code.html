@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel general de estado y análisis — ClamAV Sentinel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0037B0',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#001551',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'tertiary': '#7F2500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFDBCF',
+        'on-tertiary-container': '#390C00',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'background': '#F6F8FA',
+        'on-background': '#1A1B23',
+        'surface': '#F6F8FA',
+        'surface-dim': '#D9D9E5',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F2FE',
+        'surface-container': '#EDEDF9',
+        'surface-container-high': '#E8E7F3',
+        'surface-container-highest': '#E2E1ED',
+        'on-surface': '#1A1B23',
+        'surface-variant': '#E0E1F4',
+        'on-surface-variant': '#434655',
+        'outline': '#747686',
+        'outline-variant': '#C4C5D7',
+        'inverse-surface': '#2E3039',
+        'inverse-on-surface': '#F0F0FB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar Rail (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- App Brand Header -->
+        <div class="px-gutter-lg py-gutter-lg border-b border-outline-variant flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield_lock</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">ClamAV Sentinel</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Avalonia UI · Windows</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="p-gutter-md flex flex-col gap-gutter-xs" aria-label="Navegación principal">
+          <a href="../panel-general/PanelGeneral.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Panel general</span>
+          </a>
+          <a href="../gestor-analisis/GestorAnalisis.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">radar</span>
+            <span data-design-text-token="label-lg">Análisis</span>
+          </a>
+          <a href="../cuarentena-amenazas/CuarentenaAmenazas.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-lg">Cuarentena</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-5 px-gutter-xs py-0.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">3</span>
+            </span>
+          </a>
+          <a href="../firmas-configuracion/FirmasConfiguracion.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Firmas y ajustes</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Engine Status Pill -->
+      <div class="p-gutter-md border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="flex items-center gap-gutter-sm font-label text-label-sm text-on-surface">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Servicio activo" class="inline-block w-2.5 h-2.5 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm">Servicio clamd activo</span>
+          </span>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v1.4.1</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Base CVD: rev. 27481</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Panel general de estado y análisis</h1>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">
+            <span data-design-text-token="label-sm">Protegido</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Modo avanzado</span>
+            <button id="advanced-toggle" type="button" role="switch" aria-checked="false" aria-label="Mostrar detalles avanzados de ClamAV" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-surface-dim p-0.5 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span id="advanced-thumb" class="pointer-events-none inline-block h-5 w-5 translate-x-0 rounded-full bg-surface-container-lowest transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </label>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl">
+        <!-- Asymmetric Two-Column Hero (8 / 4) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Left 8 cols: Protection Status Hero + Quick Launchers -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+            <!-- Hero Status Card -->
+            <section class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-lg">
+                <div class="flex items-start gap-gutter-lg">
+                  <div class="w-12 h-12 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+                  </div>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <h2 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">El equipo está protegido</h2>
+                    <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+                      El demonio residente <span class="font-mono text-mono-md text-on-surface">clamd.exe</span> supervisa descargas y procesos activos. Último análisis completado hoy a las <span class="tabular-nums font-bold text-on-surface">05:18</span> sin amenazas activas.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-md border-t border-outline-variant">
+                <a href="../gestor-analisis/GestorAnalisis.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">radar</span>
+                  <span data-design-text-token="label-lg">Iniciar análisis rápido</span>
+                </a>
+                <a href="../gestor-analisis/GestorAnalisis.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Analizar carpeta o archivo</span>
+                </a>
+              </div>
+            </section>
+
+            <!-- 3-Column Quick Scan Modes -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+              <a href="../gestor-analisis/GestorAnalisis.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">bolt</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">~3 min</span>
+                </header>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Análisis rápido</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Memoria, inicio de Windows y carpeta de descargas.</p>
+                </div>
+              </a>
+
+              <a href="../gestor-analisis/GestorAnalisis.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <span class="material-symbols-outlined text-headline-md text-secondary" aria-hidden="true">hard_drive</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">C:\ + D:\</span>
+                </header>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Análisis completo</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Inspección profunda de todas las unidades locales.</p>
+                </div>
+              </a>
+
+              <a href="../gestor-analisis/GestorAnalisis.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-primary hover:bg-surface-container-low transition-colors duration-state-change">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">folder_open</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">clamscan</span>
+                </header>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Personalizado</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Elige rutas concretas y flags avanzados de ClamAV.</p>
+                </div>
+              </a>
+            </section>
+          </div>
+
+          <!-- Right 4 cols: Live Engine & Freshclam Telemetry -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <!-- Freshclam & Database Card -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Base de firmas (freshclam)</h3>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Al día</span>
+                </span>
+              </header>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">daily.cvd</span>
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">rev. 27481</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">main.cvd</span>
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">rev. 62</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Firmas totales</span>
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">8.742.190</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Comprobado: Hoy 05:30</span>
+                <a href="../firmas-configuracion/FirmasConfiguracion.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Actualizar</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Quarantine Summary Card -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md flex-1">
+              <div class="flex flex-col gap-gutter-sm">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Elementos en cuarentena</h3>
+                  <span class="font-headline text-headline-md text-error tabular-nums" data-design-text-token="headline-md">3</span>
+                </header>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                  Hay <span class="tabular-nums font-bold text-on-surface">3</span> archivos aislados (<span class="tabular-nums">14.2 MB</span>). Ninguno puede ejecutarse desde el almacén cifrado.
+                </p>
+              </div>
+              <footer class="flex items-center justify-end pt-gutter-sm border-t border-outline-variant">
+                <a href="../cuarentena-amenazas/CuarentenaAmenazas.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Revisar cuarentena</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+
+        <!-- Progressive Disclosure: Advanced ClamAV Daemon Telemetry (hidden by default) -->
+        <section id="advanced-panel" hidden class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Telemetría avanzada de clamd.exe</h3>
+            <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">PID 4812 · TCP 127.0.0.1:3310</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Memoria residente</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">1.18 GB / 16 GB</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Hilos activos</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">8 / 12 MaxThreads</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Heurística y PUA</span>
+              <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">Habilitado (Strict)</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Último ping clamd</span>
+              <span class="font-mono text-mono-md text-success tabular-nums" data-design-text-token="mono-md">PONG (1.4 ms)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Activity Table -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Actividad reciente de análisis</h2>
+            <a href="../cuarentena-amenazas/CuarentenaAmenazas.html" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">Ver historial completo</a>
+          </div>
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase"><span data-design-text-token="label-sm">Fecha y hora</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase"><span data-design-text-token="label-sm">Modo / Origen</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase"><span data-design-text-token="label-sm">Archivos</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-sm font-label text-label-sm text-on-surface-variant uppercase"><span data-design-text-token="label-sm">Estado</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">12/12/2026 05:18</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Análisis rápido programado</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums"><span data-design-text-token="mono-md">42.180</span></td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm"><span data-design-text-token="label-sm">Sin amenazas</span></span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">12/12/2026 04:12</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Protección en tiempo real (Descargas)</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums"><span data-design-text-token="mono-md">1</span></td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm"><span data-design-text-token="label-sm">1 en cuarentena</span></span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">10/12/2026 22:05</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface"><span data-design-text-token="body-md">Análisis personalizado (D:\Proyectos)</span></td>
+                  <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums"><span data-design-text-token="mono-md">118.490</span></td>
+                  <td class="px-gutter-lg py-gutter-md">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm"><span data-design-text-token="label-sm">Sin amenazas</span></span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('advanced-toggle');
+      const thumb = document.getElementById('advanced-thumb');
+      const panel = document.getElementById('advanced-panel');
+      if (toggle && thumb && panel) {
+        toggle.addEventListener('click', function () {
+          const isChecked = toggle.getAttribute('aria-checked') === 'true';
+          const next = !isChecked;
+          toggle.setAttribute('aria-checked', String(next));
+          toggle.classList.toggle('bg-primary', next);
+          toggle.classList.toggle('bg-surface-dim', !next);
+          thumb.classList.toggle('translate-x-5', next);
+          thumb.classList.toggle('translate-x-0', !next);
+          panel.hidden = !next;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

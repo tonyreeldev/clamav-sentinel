@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de análisis — ClamAV Sentinel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0037B0',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#001551',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'tertiary': '#7F2500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFDBCF',
+        'on-tertiary-container': '#390C00',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'background': '#F6F8FA',
+        'on-background': '#1A1B23',
+        'surface': '#F6F8FA',
+        'surface-dim': '#D9D9E5',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F2FE',
+        'surface-container': '#EDEDF9',
+        'surface-container-high': '#E8E7F3',
+        'surface-container-highest': '#E2E1ED',
+        'on-surface': '#1A1B23',
+        'surface-variant': '#E0E1F4',
+        'on-surface-variant': '#434655',
+        'outline': '#747686',
+        'outline-variant': '#C4C5D7',
+        'inverse-surface': '#2E3039',
+        'inverse-on-surface': '#F0F0FB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar Rail (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg py-gutter-lg border-b border-outline-variant flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield_lock</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">ClamAV Sentinel</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Avalonia UI · Windows</span>
+          </div>
+        </div>
+
+        <nav class="p-gutter-md flex flex-col gap-gutter-xs" aria-label="Navegación principal">
+          <a href="../panel-general/PanelGeneral.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Panel general</span>
+          </a>
+          <a href="../gestor-analisis/GestorAnalisis.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">radar</span>
+            <span data-design-text-token="label-lg">Análisis</span>
+          </a>
+          <a href="../cuarentena-amenazas/CuarentenaAmenazas.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-lg">Cuarentena</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-5 px-gutter-xs py-0.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">3</span>
+            </span>
+          </a>
+          <a href="../firmas-configuracion/FirmasConfiguracion.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Firmas y ajustes</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="flex items-center gap-gutter-sm font-label text-label-sm text-on-surface">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Servicio activo" class="inline-block w-2.5 h-2.5 rounded-full bg-success"></span>
+            <span data-design-text-token="label-sm">Servicio clamd activo</span>
+          </span>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">v1.4.1</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Base CVD: rev. 27481</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Gestor de análisis</h1>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm">
+            <span data-design-text-token="label-sm">En curso · 64%</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <button id="toggle-cli-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">terminal</span>
+            <span data-design-text-token="label-lg">Opciones de clamscan</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl">
+        <!-- Scan Mode Selector (3 Cards) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch" aria-label="Tipos de análisis">
+          <button type="button" data-scan-mode="quick" class="scan-mode-btn text-left h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-state-change">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Análisis rápido</span>
+              <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">bolt</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Memoria, registro de arranque, System32 y Descargas.</p>
+          </button>
+
+          <button type="button" data-scan-mode="full" class="scan-mode-btn text-left h-full bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm hover:border-primary transition-colors duration-state-change">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Análisis completo</span>
+              <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">hard_drive</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Todas las unidades locales y volúmenes montados.</p>
+          </button>
+
+          <button type="button" data-scan-mode="custom" class="scan-mode-btn text-left h-full bg-primary-container/40 border-2 border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-title text-title-md text-on-primary-container" data-design-text-token="title-md">Análisis personalizado</span>
+              <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">folder_open</span>
+            </div>
+            <p class="font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">Rutas seleccionadas y parámetros avanzados de clamscan.</p>
+          </button>
+        </section>
+
+        <!-- Target Selection & Live Progress Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 7 cols: Live Progress + Active Scan Telemetry -->
+          <section class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Progreso del análisis en curso</h2>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Iniciado hoy a las 05:44 · Motor clamdscan</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="px-gutter-md py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low">
+                  <span data-design-text-token="label-lg">Pausar</span>
+                </button>
+                <button type="button" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="px-gutter-md py-gutter-sm rounded bg-error text-on-error font-label text-label-lg hover:opacity-90">
+                  <span data-design-text-token="label-lg">Detener</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-primary tabular-nums" data-design-text-token="label-lg">64% completado</span>
+                <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Restante: ~01m 42s</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 64%;"></div>
+              </div>
+            </div>
+
+            <!-- Current File Monospace Box -->
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Archivo actual</span>
+              <span class="font-mono text-mono-md text-on-surface break-all" data-design-text-token="mono-md">C:\Users\Carlos\Downloads\instaladores\docker-desktop-win-x64.exe</span>
+            </div>
+
+            <!-- 3 Live Metrics -->
+            <div class="grid grid-cols-3 gap-gutter-md">
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Analizados</span>
+                <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">28.412</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Velocidad</span>
+                <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">340 arch/s</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Amenazas</span>
+                <span class="font-headline text-headline-md text-success tabular-nums" data-design-text-token="headline-md">0</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right 5 cols: Target Paths & Dropzone -->
+          <section class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Objetivos seleccionados</h2>
+              <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg">Añadir ruta</span>
+              </button>
+            </div>
+
+            <!-- Selected Paths List -->
+            <ul class="flex flex-col gap-gutter-sm">
+              <li class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-container-low border border-outline-variant rounded">
+                <span class="font-mono text-mono-md text-on-surface truncate" data-design-text-token="mono-md">C:\Users\Carlos\Downloads</span>
+                <button type="button" aria-label="Quitar ruta" class="text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+                </button>
+              </li>
+              <li class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-container-low border border-outline-variant rounded">
+                <span class="font-mono text-mono-md text-on-surface truncate" data-design-text-token="mono-md">D:\Proyectos\Builds</span>
+                <button type="button" aria-label="Quitar ruta" class="text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+                </button>
+              </li>
+            </ul>
+
+            <!-- Drag and Drop Zone -->
+            <div class="border-2 border-dashed border-outline-variant rounded-md p-gutter-lg bg-surface flex flex-col items-center justify-center text-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-headline-lg text-primary" aria-hidden="true">upload_file</span>
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Arrastra archivos o carpetas aquí</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Soporta .exe, .msi, .zip, .7z y directorios recursivos</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Progressive Disclosure: Advanced ClamAV CLI Flags & Console -->
+        <section id="cli-options-panel" class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Opciones avanzadas de clamscan</h2>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Configura los parámetros de línea de comandos ejecutados por el motor ClamAV.</p>
+            </div>
+            <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">clamscan.exe</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <label class="flex items-center gap-gutter-sm p-gutter-md bg-surface-container-low border border-outline-variant rounded cursor-pointer">
+              <input type="checkbox" checked data-flag="--recursive" class="cli-flag rounded border-outline text-primary focus:ring-primary">
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Subcarpetas</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">--recursive</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-gutter-sm p-gutter-md bg-surface-container-low border border-outline-variant rounded cursor-pointer">
+              <input type="checkbox" checked data-flag="--detect-pua=yes" class="cli-flag rounded border-outline text-primary focus:ring-primary">
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Detectar PUA</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">--detect-pua=yes</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-gutter-sm p-gutter-md bg-surface-container-low border border-outline-variant rounded cursor-pointer">
+              <input type="checkbox" checked data-flag="--heuristic-alerts=yes" class="cli-flag rounded border-outline text-primary focus:ring-primary">
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Alertas heurísticas</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">--heuristic-alerts</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-gutter-sm p-gutter-md bg-surface-container-low border border-outline-variant rounded cursor-pointer">
+              <input type="checkbox" data-flag="--scan-archive=yes" class="cli-flag rounded border-outline text-primary focus:ring-primary">
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Comprimidos</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">--scan-archive=yes</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Command Preview -->
+          <div class="bg-inverse-surface text-inverse-on-surface rounded p-gutter-md flex items-center justify-between gap-gutter-md">
+            <code id="cli-preview" class="font-mono text-mono-md break-all">clamscan.exe --recursive --detect-pua=yes --heuristic-alerts=yes --move=&#34;C:\ProgramData\ClamAV\Quarantine&#34; &#34;C:\Users\Carlos\Downloads&#34; &#34;D:\Proyectos\Builds&#34;</code>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-cli-btn');
+      const cliPanel = document.getElementById('cli-options-panel');
+      if (toggleBtn && cliPanel) {
+        toggleBtn.addEventListener('click', function () {
+          cliPanel.hidden = !cliPanel.hidden;
+        });
+      }
+
+      const flags = document.querySelectorAll('.cli-flag');
+      const preview = document.getElementById('cli-preview');
+      function updatePreview() {
+        if (!preview) return;
+        const active = Array.from(flags)
+          .filter(function (el) { return el.checked; })
+          .map(function (el) { return el.getAttribute('data-flag'); });
+        preview.textContent = 'clamscan.exe ' + active.join(' ') + ' --move="C:\\ProgramData\\ClamAV\\Quarantine" "C:\\Users\\Carlos\\Downloads" "D:\\Proyectos\\Builds"';
+      }
+      flags.forEach(function (cb) {
+        cb.addEventListener('change', updatePreview);
+      });
+    })();
+  </script>
+
+
+</body></html>
