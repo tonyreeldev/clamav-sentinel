@@ -109,8 +109,9 @@ public class ScanSessionTests : IDisposable
     [Fact]
     public async Task CancelarEnPausa_TerminaCancelado()
     {
-        _fx.CreateMany(50);
-        var scanner = new FakeScanner(delay: TimeSpan.FromMilliseconds(10));
+        // Trabajo de sobra (~2 s) para que siga en curso al pausar aunque la máquina vaya cargada.
+        _fx.CreateMany(200);
+        var scanner = new FakeScanner(delay: TimeSpan.FromMilliseconds(40));
         var session = _fx.Custom(_fx.Env(scanner: scanner));
         _ = session.StartAsync();
         await Wait.UntilAsync(() => scanner.Calls >= 3);

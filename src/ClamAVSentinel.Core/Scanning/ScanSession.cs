@@ -176,6 +176,11 @@ public sealed class ScanSession
         var scanned = Volatile.Read(ref _scanned);
         var skipped = Volatile.Read(ref _skipped);
         var total = Volatile.Read(ref _total);
+        if (total < 0 && state == ScanState.Completed)
+        {
+            // Terminado antes que el conteo de fondo (análisis pequeño): el total es lo que se procesó.
+            total = scanned + skipped + Volatile.Read(ref _errorCount);
+        }
         int threats;
         lock (_listsLock)
         {
