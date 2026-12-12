@@ -174,4 +174,37 @@
   <data name="Exclusion.MatchesEverything" xml:space="preserve">
     <value>That pattern would exclude every file.</value>
   </data>
+  <data name="ScanPathNotFound" xml:space="preserve">
+    <value>Does not exist or is not accessible.</value>
+  </data>
+  <data name="ScanSkippedTooBig" xml:space="preserve">
+    <value>Exceeds the {0} MB limit: not scanned.</value>
+  </data>
+  <data name="ScanSkippedCloud" xml:space="preserve">
+    <value>Cloud-only file: not downloaded for scanning.</value>
+  </data>
+  <data name="ScanFallbackNoClamd" xml:space="preserve">
+    <value>clamd is not available; clamscan was used.</value>
+  </data>
+  <data name="ScanFallbackClamdFailed" xml:space="preserve">
+    <value>clamd could not start ({0}); clamscan was used.</value>
+  </data>
+  <data name="ScanNoEngine" xml:space="preserve">
+    <value>ClamAV (clamscan) was not found.</value>
+  </data>
+  <data name="ScanClamscanExitError" xml:space="preserve">
+    <value>clamscan ended with an error (code {0}): the scan is incomplete.</value>
+  </data>
+  <data name="ScanClamscanUnparsed" xml:space="preserve">
+    <value>clamscan reported threats that could not be read from its output.</value>
+  </data>
+  <data name="ScanPathNewline" xml:space="preserve">
+    <value>The path contains a line break and cannot be passed to clamscan.</value>
+  </data>
+  <data name="ScanQuarantineUnavailable" xml:space="preserve">
+    <value>Automatic quarantine is not available; threats are left pending.</value>
+  </data>
+  <data name="ScanAlreadyRunning" xml:space="preserve">
+    <value>A scan is already running.</value>
+  </data>
 </root>

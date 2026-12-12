@@ -19,6 +19,13 @@ public sealed record ClamdManagerOptions(
 
     public int MaxThreads { get; init; } = 8;
 
+    /// <summary>Opciones de análisis que en clamd van en clamd.conf (vienen de los ajustes).</summary>
+    public bool ScanArchive { get; init; } = true;
+
+    public bool DetectPua { get; init; } = true;
+
+    public bool HeuristicAlerts { get; init; } = true;
+
     /// <summary>Cargar las firmas lleva tiempo (más de un minuto en equipos lentos).</summary>
     public TimeSpan StartupTimeout { get; init; } = TimeSpan.FromSeconds(180);
 
@@ -220,6 +227,9 @@ public sealed class ClamdManager : IAsyncDisposable
         {
             MaxConnections = _options.MaxConnections,
             MaxThreads = _options.MaxThreads,
+            ScanArchive = _options.ScanArchive,
+            DetectPua = _options.DetectPua,
+            HeuristicAlerts = _options.HeuristicAlerts,
         });
 
         lock (_lastOutput)
