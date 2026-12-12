@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClamAVSentinel.App/ClamAVSentinel.App.csproj" />
+    <Project Path="src/ClamAVSentinel.Core/ClamAVSentinel.Core.csproj" />
+    <Project Path="src/ClamAVSentinel.Platform/ClamAVSentinel.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClamAVSentinel.App.Tests/ClamAVSentinel.App.Tests.csproj" />
+    <Project Path="tests/ClamAVSentinel.Core.Tests/ClamAVSentinel.Core.Tests.csproj" />
+    <Project Path="tests/ClamAVSentinel.Platform.Tests/ClamAVSentinel.Platform.Tests.csproj" />
+  </Folder>
+</Solution>

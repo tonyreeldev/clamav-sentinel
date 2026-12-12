@@ -1,1 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+TestResults/
+publish/
+dist/
+.DS_Store
 stitch_clamav_avalonia_gui/
