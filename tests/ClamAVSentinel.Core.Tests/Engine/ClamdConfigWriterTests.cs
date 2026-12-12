@@ -56,6 +56,31 @@ public class ClamdConfigWriterTests
     }
 
     [Fact]
+    public void OpcionesDeAnalisis_PorDefectoActivas()
+    {
+        var lines = Lines(ClamdConfigWriter.Build(new ClamdConfigOptions("/db", ClamdEndpoint.Tcp(1000), "/log", Mb, Mb)));
+
+        Assert.Contains("ScanArchive yes", lines);
+        Assert.Contains("DetectPUA yes", lines);
+        Assert.Contains("HeuristicAlerts yes", lines);
+    }
+
+    [Fact]
+    public void OpcionesDeAnalisis_DesactivadasSeEscribenComoNo()
+    {
+        var lines = Lines(ClamdConfigWriter.Build(new ClamdConfigOptions("/db", ClamdEndpoint.Tcp(1000), "/log", Mb, Mb)
+        {
+            ScanArchive = false,
+            DetectPua = false,
+            HeuristicAlerts = false,
+        }));
+
+        Assert.Contains("ScanArchive no", lines);
+        Assert.Contains("DetectPUA no", lines);
+        Assert.Contains("HeuristicAlerts no", lines);
+    }
+
+    [Fact]
     public void TamanoNoMultiploDeMb_EnBytes() => Assert.Equal("1500", ClamdConfigWriter.FormatSize(1500));
 
     [Theory]

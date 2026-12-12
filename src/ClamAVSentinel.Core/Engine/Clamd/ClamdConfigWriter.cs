@@ -18,6 +18,15 @@ public sealed record ClamdConfigOptions(
 
     /// <summary>Segundos entre comprobaciones de firmas nuevas (recarga sin RELOAD forzado).</summary>
     public int SelfCheckSeconds { get; init; } = 600;
+
+    /// <summary>Analizar dentro de comprimidos (ajuste ScanArchives).</summary>
+    public bool ScanArchive { get; init; } = true;
+
+    /// <summary>Detectar aplicaciones potencialmente no deseadas (ajuste DetectPua).</summary>
+    public bool DetectPua { get; init; } = true;
+
+    /// <summary>Alertas heurísticas (ajuste HeuristicAlerts).</summary>
+    public bool HeuristicAlerts { get; init; } = true;
 }
 
 /// <summary>Genera el clamd.conf propio. Función pura: fácil de probar.</summary>
@@ -62,6 +71,9 @@ public static class ClamdConfigWriter
         Line(sb, "MaxScanSize", FormatSize(options.MaxScanSizeBytes));
         // Lo que supera los límites se informa como Heuristics.Limits.Exceeded (nunca se da por limpio).
         Line(sb, "AlertExceedsMax", "yes");
+        Line(sb, "ScanArchive", YesNo(options.ScanArchive));
+        Line(sb, "DetectPUA", YesNo(options.DetectPua));
+        Line(sb, "HeuristicAlerts", YesNo(options.HeuristicAlerts));
         Line(sb, "SelfCheck", options.SelfCheckSeconds.ToString(CultureInfo.InvariantCulture));
         // Sin fork: el PID que arrancamos es el de clamd y podemos vigilarlo.
         Line(sb, "Foreground", "yes");
@@ -88,6 +100,8 @@ public static class ClamdConfigWriter
             ? (bytes / mb).ToString(CultureInfo.InvariantCulture) + "M"
             : bytes.ToString(CultureInfo.InvariantCulture);
     }
+
+    private static string YesNo(bool value) => value ? "yes" : "no";
 
     private static void Line(StringBuilder sb, string key, string value) => sb.Append(key).Append(' ').Append(value).Append('\n');
 

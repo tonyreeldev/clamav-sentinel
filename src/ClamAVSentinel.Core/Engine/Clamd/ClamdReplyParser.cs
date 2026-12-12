@@ -19,7 +19,8 @@ public abstract record ScanReply
 /// <summary>Interpreta las respuestas de clamd al comando SCAN.</summary>
 public static class ClamdReplyParser
 {
-    private const string LimitsPrefix = "Heuristics.Limits.Exceeded";
+    /// <summary>Prefijo de las "detecciones" que en realidad son límites superados (no son infecciones).</summary>
+    public const string LimitsPrefix = "Heuristics.Limits.Exceeded";
 
     /// <summary>
     /// Interpreta "&lt;ruta&gt;: OK", "&lt;ruta&gt;: &lt;firma&gt; FOUND" o "&lt;ruta&gt;: &lt;mensaje&gt; ERROR".

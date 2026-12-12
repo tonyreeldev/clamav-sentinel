@@ -537,4 +537,37 @@
   <data name="ColFiles" xml:space="preserve">
     <value>ARCHIVOS</value>
   </data>
+  <data name="ScanPathNotFound" xml:space="preserve">
+    <value>No existe o no es accesible.</value>
+  </data>
+  <data name="ScanSkippedTooBig" xml:space="preserve">
+    <value>Supera el límite de {0} MB: no se analizó.</value>
+  </data>
+  <data name="ScanSkippedCloud" xml:space="preserve">
+    <value>Archivo solo en la nube: no se descarga para analizarlo.</value>
+  </data>
+  <data name="ScanFallbackNoClamd" xml:space="preserve">
+    <value>clamd no está disponible; se usó clamscan.</value>
+  </data>
+  <data name="ScanFallbackClamdFailed" xml:space="preserve">
+    <value>clamd no pudo arrancar ({0}); se usó clamscan.</value>
+  </data>
+  <data name="ScanNoEngine" xml:space="preserve">
+    <value>No se encontró ClamAV (clamscan) para analizar.</value>
+  </data>
+  <data name="ScanClamscanExitError" xml:space="preserve">
+    <value>clamscan terminó con error (código {0}): el análisis no está completo.</value>
+  </data>
+  <data name="ScanClamscanUnparsed" xml:space="preserve">
+    <value>clamscan informó amenazas que no se pudieron leer de su salida.</value>
+  </data>
+  <data name="ScanPathNewline" xml:space="preserve">
+    <value>La ruta contiene un salto de línea y no se puede pasar a clamscan.</value>
+  </data>
+  <data name="ScanQuarantineUnavailable" xml:space="preserve">
+    <value>La cuarentena automática no está disponible; las amenazas quedan pendientes.</value>
+  </data>
+  <data name="ScanAlreadyRunning" xml:space="preserve">
+    <value>Ya hay un análisis en curso.</value>
+  </data>
 </root>
