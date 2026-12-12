@@ -165,3 +165,13 @@ public class ScheduledScansTests
         Assert.Null(ScheduledScans.ResultNotification(Result(ScanState.Cancelled, 5), new NotificationSettings()));
     }
 }
+
+public class EngineVersionTests
+{
+    [Theory]
+    [InlineData("ClamAV 1.5.5/28209/Sat Dec 12 01:27:00 2026", "1.5.5")]
+    [InlineData("ClamAV 1.4.2", "1.4.2")]
+    [InlineData(null, "")]
+    [InlineData("  ", "")]
+    public void VersionCorta(string? full, string expected) => Assert.Equal(expected, EngineService.ShortVersion(full));
+}

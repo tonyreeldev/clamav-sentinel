@@ -73,7 +73,8 @@
               </Ellipse>
               <TextBlock Grid.Column="1" Classes="label-sm" Text="{Binding EngineStatusText}" IsVisible="{Binding !IsCompact}"
                          TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Classes="mono-sm" Text="{Binding EngineVersion}" IsVisible="{Binding !IsCompact}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="mono-sm" Text="{Binding EngineVersion}" IsVisible="{Binding !IsCompact}" VerticalAlignment="Center"
+                         Margin="8,0,0,0" MaxWidth="80" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EngineVersionDetail}" />
             </Grid>
             <TextBlock Classes="mono-sm" Text="{Binding SignaturesText}" IsVisible="{Binding !IsCompact}" Margin="4,0,0,0" />
           </StackPanel>

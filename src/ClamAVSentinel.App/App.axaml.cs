@@ -222,7 +222,8 @@ public partial class App : Application
                 // En espera (se arranca al analizar) es lo normal; solo es aviso si faltan las firmas.
                 _ => (Strings.Get("EngineStopped"), e.Signatures.HasSignatures ? "idle" : "warning"),
             };
-            main.EngineVersion = e.ClamdVersion ?? "";
+            main.EngineVersion = EngineService.ShortVersion(e.ClamdVersion);
+            main.EngineVersionDetail = e.ClamdVersion ?? "";
             var daily = e.Signatures.Get("daily") ?? e.Signatures.Get("main");
             main.SignaturesText = daily is null ? Strings.Get("SignaturesNone") : Strings.Format("SignaturesRevision", daily.Version);
         }

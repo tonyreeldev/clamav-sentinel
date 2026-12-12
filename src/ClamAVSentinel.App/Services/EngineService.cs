@@ -43,6 +43,18 @@ public sealed class EngineService : IAsyncDisposable
     public EngineState State { get; private set; } = EngineState.Missing;
     public string? StateDetail { get; private set; }
     public string? ClamdVersion { get; private set; }
+
+    /// <summary>
+    /// Solo el número de versión de lo que responde clamd ("ClamAV 1.5.5/28209/Sat Dec 12 01:27:00 2026" → "1.5.5"):
+    /// la cadena entera no entra en la barra lateral (queda en la descripción emergente).
+    /// </summary>
+    public static string ShortVersion(string? clamdVersion)
+    {
+        if (string.IsNullOrWhiteSpace(clamdVersion))
+            return "";
+        var first = clamdVersion.Split('/', 2)[0].Trim();
+        return first.StartsWith("ClamAV ", StringComparison.OrdinalIgnoreCase) ? first["ClamAV ".Length..].Trim() : first;
+    }
     public SignatureInfo Signatures { get; private set; } = new([]);
     public bool IsUpdating => _updater?.IsRunning ?? false;
     public IProcessRunner Runner => _runner;

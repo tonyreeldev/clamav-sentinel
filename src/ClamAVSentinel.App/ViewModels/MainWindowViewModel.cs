@@ -46,6 +46,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string _engineStatusKind = "warning";
 
     [ObservableProperty] private string _engineVersion = "";
+    [ObservableProperty] private string _engineVersionDetail = "";
 
     [ObservableProperty] private string _signaturesText = Strings.Get("SignaturesNone");
 
