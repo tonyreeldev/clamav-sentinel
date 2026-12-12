@@ -4,7 +4,7 @@
         xmlns:l="using:ClamAVSentinel.App.Localization"
         xmlns:c="using:ClamAVSentinel.App.Converters"
         x:Class="ClamAVSentinel.App.Views.MainWindow"
-        Icon="avares://ClamAVSentinel/Assets/AppIcon.ico"
+        Icon="avares://ClamAVSentinel/Assets/app.ico"
         x:DataType="vm:MainWindowViewModel"
         Title="ClamAV Sentinel"
         Width="1120" Height="720" MinWidth="860" MinHeight="560"
@@ -50,7 +50,8 @@
       <DockPanel>
         <Border DockPanel.Dock="Top" Padding="16" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <Image Source="{StaticResource AppLogo}" Width="36" Height="36" VerticalAlignment="Center" />
+            <Image Source="avares://ClamAVSentinel/Assets/logo-sentinel.png" Width="36" Height="36" VerticalAlignment="Center"
+                   RenderOptions.BitmapInterpolationMode="HighQuality" />
             <StackPanel VerticalAlignment="Center" IsVisible="{Binding !IsCompact}">
               <TextBlock Classes="title" Text="ClamAV Sentinel" />
               <TextBlock Classes="body-sm" Text="{Binding Subtitle}" />

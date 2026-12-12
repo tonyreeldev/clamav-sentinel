@@ -72,28 +72,4 @@
   <StreamGeometry x:Key="Icon.verified_user.Fill">m438-338 226-226-57-57-169 169-84-84-57 57 141 141Zm42 258q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.warning">m40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm-40-120h80v-200h-80v200Zm40-100Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.warning.Fill">m40-120 440-760 440 760H40Zm440-120q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm-40-120h80v-200h-80v200Z</StreamGeometry>
-  <!-- Logo de la app (misma geometría que docs/diseno/icono/AppIcon.svg y que el .ico). -->
-  <DrawingImage x:Key="AppLogo">
-    <DrawingGroup>
-      <GeometryDrawing Geometry="M264,64 H760 A200,200 0 0 1 960,264 V760 A200,200 0 0 1 760,960 H264 A200,200 0 0 1 64,760 V264 A200,200 0 0 1 264,64 Z">
-        <GeometryDrawing.Brush>
-          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Offset="0" Color="#4F7BFF" />
-            <GradientStop Offset="1" Color="#002A8C" />
-          </LinearGradientBrush>
-        </GeometryDrawing.Brush>
-      </GeometryDrawing>
-      <GeometryDrawing Geometry="M211.8,289.7 A404,404 0 0 1 812.2,289.7">
-        <GeometryDrawing.Pen><Pen Brush="#78FFFFFF" Thickness="30" /></GeometryDrawing.Pen>
-      </GeometryDrawing>
-      <GeometryDrawing Geometry="M222.6,189.6 A470,470 0 0 1 801.4,189.6">
-        <GeometryDrawing.Pen><Pen Brush="#3CFFFFFF" Thickness="22" /></GeometryDrawing.Pen>
-      </GeometryDrawing>
-      <GeometryDrawing Brush="White" Geometry="M512,196 L772,290 V500 C772,660 660,780 512,840 C364,780 252,660 252,500 V290 Z" />
-      <GeometryDrawing Brush="#DCE4FF" Geometry="M512,196 L772,290 V500 C772,660 660,780 512,840 Z" />
-      <GeometryDrawing Geometry="M392,520 L478,606 L640,444">
-        <GeometryDrawing.Pen><Pen Brush="#0037B0" Thickness="64" LineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
-      </GeometryDrawing>
-    </DrawingGroup>
-  </DrawingImage>
 </ResourceDictionary>
