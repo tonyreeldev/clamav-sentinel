@@ -1,6 +1,6 @@
-# ClamAV GUI (Avalonia): diseño
+# ClamAV Sentinel: diseño
 
-Fecha: 12/12/2026 · Equipo: TR-DEV-WK · Estado: **borrador, pendiente de aprobación**
+Fecha: 12/12/2026 · Equipo: TR-DEV-WK · Estado: **aprobado por el usuario el 12/12/2026** (nombre ClamAV Sentinel, español e inglés, Linux en etapa 4)
 
 Port de [tonyreeldev/clamav-gui](https://github.com/tonyreeldev/clamav-gui) (Tauri 2 + React, solo Windows, v1.0.11) a
 **Avalonia + .NET 10**, multiplataforma (**Windows y macOS** en la v1; Linux como etapa futura), con los fallos de la revisión del 12/12/2026
@@ -22,11 +22,11 @@ firma de código de pago, tienda de apps, actualizador automático de la propia 
 ## 2. Estructura
 
 ```
-ClamAVGui.slnx
-src/ClamAVGui.Core       net10.0, sin UI: motor, cuarentena, historial, ajustes, tiempo real, escaneos
-src/ClamAVGui.Platform   net10.0: implementaciones por SO (Windows / macOS / Linux) de las interfaces del núcleo
-src/ClamAVGui.App        Avalonia: vistas, ViewModels, bandeja, modo sin ventana (escaneo programado)
-tests/ClamAVGui.Core.Tests, tests/ClamAVGui.Platform.Tests, tests/ClamAVGui.App.Tests
+ClamAVSentinel.slnx
+src/ClamAVSentinel.Core       net10.0, sin UI: motor, cuarentena, historial, ajustes, tiempo real, escaneos
+src/ClamAVSentinel.Platform   net10.0: implementaciones por SO (Windows / macOS / Linux) de las interfaces del núcleo
+src/ClamAVSentinel.App        Avalonia: vistas, ViewModels, bandeja, modo sin ventana (escaneo programado)
+tests/ClamAVSentinel.Core.Tests, tests/ClamAVSentinel.Platform.Tests, tests/ClamAVSentinel.App.Tests
 installer/               Inno Setup (Windows), script .app (macOS), AppImage/tar.gz (Linux)
 ```
 
@@ -44,7 +44,7 @@ Todo por usuario, sin permisos de administrador:
 
 | Qué | Windows | macOS | Linux |
 |---|---|---|---|
-| Ajustes, historial, logs | `%LOCALAPPDATA%\ClamAVGui` | `~/Library/Application Support/ClamAVGui` | `$XDG_DATA_HOME/clamavgui` |
+| Ajustes, historial, logs | `%LOCALAPPDATA%\ClamAVSentinel` | `~/Library/Application Support/ClamAVSentinel` | `$XDG_DATA_HOME/clamav-sentinel` |
 | Firmas y `freshclam.conf`/`clamd.conf` propios | `…\clamav\` | igual | igual |
 | Cuarentena | `…\quarantine\` (**Local**, no Roaming) | igual | igual |
 
@@ -54,7 +54,7 @@ Todo por usuario, sin permisos de administrador:
   abierta no se pisen.
 - Logs: un archivo por operación (UUID), como hoy.
 
-## 4. Motor (ClamAVGui.Core)
+## 4. Motor (ClamAVSentinel.Core)
 
 ### 4.1 Localizar ClamAV
 Rutas absolutas conocidas primero, nunca `where`/`which` sobre la carpeta actual:
@@ -250,7 +250,7 @@ clamonacc); las cifras de ejemplo (rutas de "Carlos", revisiones) se reemplazan 
 | 4. Linux (futuro) | Implementaciones Linux de 4.1, 4.2, 5.1-5.7 (inotify, systemd, autostart, D-Bus, apt/dnf/pacman, ufw), paquete AppImage/tar.gz | EICAR en VM Ubuntu 24.04 y Fedora |
 
 Cada etapa: plan propio, rama `etapa-N`, pruebas, revisión final y fusión a `main` con tu OK. GitHub
-(`tonyreeldev/clamav-gui-avalonia`, público) solo cuando lo digas.
+(`tonyreeldev/clamav-sentinel`, público) solo cuando lo digas.
 
 ## 8. Pruebas
 
@@ -264,6 +264,6 @@ Cada etapa: plan propio, rama `etapa-N`, pruebas, revisión final y fusión a `m
 
 - **Linux para probar** (etapa 4): VM Ubuntu 24.04 + una con Fedora, cuando se retome.
 - **macOS sin firma**: la app pedirá "Abrir de todas formas" la primera vez (igual que SentryBox).
-- **Nombre**: el diseño dice "ClamAV Sentinel"; el repo actual, "ClamAV GUI". Falta que el usuario elija. "ClamAV"
-  es marca de Cisco: en ambos casos se aclara que no es un producto oficial.
+- **Nombre**: **ClamAV Sentinel** (decidido 12/12/2026). "ClamAV" es marca de Cisco: el README y Acerca de aclaran
+  que no es un producto oficial. Repo futuro: `tonyreeldev/clamav-sentinel`.
 - **Memoria**: clamd usa ~1 GB con las firmas cargadas; el modo de bajo consumo se mantiene.
