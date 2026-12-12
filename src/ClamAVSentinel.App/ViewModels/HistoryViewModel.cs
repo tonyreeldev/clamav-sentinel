@@ -99,7 +99,7 @@ public partial class HistoryViewModel : PageViewModel
 
     internal static HistoryKind[]? KindsFor(HistoryGroup group) => group switch
     {
-        HistoryGroup.Scans => [HistoryKind.ScanStarted, HistoryKind.ScanFinished, HistoryKind.ScheduledScan, HistoryKind.RealtimeDetection],
+        HistoryGroup.Scans => [HistoryKind.ScanStarted, HistoryKind.ScanFinished, HistoryKind.ScheduledScan, HistoryKind.RealtimeDetection, HistoryKind.RealtimeSummary],
         HistoryGroup.Quarantine => [HistoryKind.Quarantined, HistoryKind.QuarantineFailed, HistoryKind.Restored, HistoryKind.Deleted],
         HistoryGroup.Signatures => [HistoryKind.SignatureUpdate, HistoryKind.SignatureUpdateFailed],
         _ => null,

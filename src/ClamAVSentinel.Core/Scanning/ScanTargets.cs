@@ -88,7 +88,7 @@ public sealed class ScanTargets
         return path.StartsWith(prefix, comparison);
     }
 
-    private static string Normalize(string path)
+    internal static string Normalize(string path)
     {
         var full = Path.GetFullPath(path);
         // "C:\" y "/" conservan el separador; el resto se queda sin él.

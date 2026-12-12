@@ -14,6 +14,9 @@ public enum HistoryKind
     RealtimeDetection,
     ScheduledScan,
     Error,
+
+    /// <summary>Resumen del tiempo real por periodo (una línea por hora, no una por archivo).</summary>
+    RealtimeSummary,
 }
 
 public enum HistoryStatus

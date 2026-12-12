@@ -381,6 +381,9 @@
   <data name="KindRealtimeDetection" xml:space="preserve">
     <value>Real-time detection</value>
   </data>
+  <data name="KindRealtimeSummary" xml:space="preserve">
+    <value>Real-time summary</value>
+  </data>
   <data name="KindScheduledScan" xml:space="preserve">
     <value>Scheduled scan</value>
   </data>
@@ -749,5 +752,53 @@
   </data>
   <data name="InstanceNotResponding" xml:space="preserve">
     <value>ClamAV Sentinel is already running but did not respond. Wait a few seconds and try again; if it keeps happening, close it and open it again.</value>
+  </data>
+  <data name="RealTimeStateOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="RealTimeStateStarting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="RealTimeStateActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="RealTimeStateError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="RealTimePausedUntil" xml:space="preserve">
+    <value>Paused until {0}</value>
+  </data>
+  <data name="RealTimeNoFolders" xml:space="preserve">
+    <value>None of the watched folders exists: {0}</value>
+  </data>
+  <data name="RealTimeFolderMissing" xml:space="preserve">
+    <value>The folder {0} does not exist; it is not watched.</value>
+  </data>
+  <data name="RealTimeWatchFailed" xml:space="preserve">
+    <value>Could not watch {0}: {1}</value>
+  </data>
+  <data name="RealTimeInotifyHint" xml:space="preserve">
+    <value>The system watch limit may have been reached; raise it with: sudo sysctl fs.inotify.max_user_watches=524288</value>
+  </data>
+  <data name="RealTimeWatcherError" xml:space="preserve">
+    <value>Watching {0} failed: {1}</value>
+  </data>
+  <data name="RealTimeBufferOverflow" xml:space="preserve">
+    <value>Change notifications were lost in {0}; files changed in the last 5 minutes are checked again.</value>
+  </data>
+  <data name="RealTimeQueueFull" xml:space="preserve">
+    <value>Too many changes at once: more than {0} files are queued and new ones are ignored until it drops.</value>
+  </data>
+  <data name="RealTimeEngineFailed" xml:space="preserve">
+    <value>The engine is not available ({0}). Files stay queued and it will be retried.</value>
+  </data>
+  <data name="RealTimeAccessDenied" xml:space="preserve">
+    <value>No permission to read the file.</value>
+  </data>
+  <data name="RealTimeRetriesExhausted" xml:space="preserve">
+    <value>Could not scan after {0} retries: {1}</value>
+  </data>
+  <data name="RealTimeQuarantineUnavailable" xml:space="preserve">
+    <value>Quarantine is not available.</value>
   </data>
 </root>

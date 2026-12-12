@@ -381,6 +381,9 @@
   <data name="KindRealtimeDetection" xml:space="preserve">
     <value>Detección en tiempo real</value>
   </data>
+  <data name="KindRealtimeSummary" xml:space="preserve">
+    <value>Resumen del tiempo real</value>
+  </data>
   <data name="KindScheduledScan" xml:space="preserve">
     <value>Análisis programado</value>
   </data>
@@ -749,5 +752,53 @@
   </data>
   <data name="InstanceNotResponding" xml:space="preserve">
     <value>ClamAV Sentinel ya está abierto, pero no respondió. Espera unos segundos e inténtalo de nuevo; si sigue igual, ciérralo y vuelve a abrirlo.</value>
+  </data>
+  <data name="RealTimeStateOff" xml:space="preserve">
+    <value>Apagada</value>
+  </data>
+  <data name="RealTimeStateStarting" xml:space="preserve">
+    <value>Iniciando…</value>
+  </data>
+  <data name="RealTimeStateActive" xml:space="preserve">
+    <value>Activa</value>
+  </data>
+  <data name="RealTimeStateError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="RealTimePausedUntil" xml:space="preserve">
+    <value>En pausa hasta las {0}</value>
+  </data>
+  <data name="RealTimeNoFolders" xml:space="preserve">
+    <value>Ninguna de las carpetas vigiladas existe: {0}</value>
+  </data>
+  <data name="RealTimeFolderMissing" xml:space="preserve">
+    <value>La carpeta {0} no existe; no se vigila.</value>
+  </data>
+  <data name="RealTimeWatchFailed" xml:space="preserve">
+    <value>No se pudo vigilar {0}: {1}</value>
+  </data>
+  <data name="RealTimeInotifyHint" xml:space="preserve">
+    <value>Puede que se haya agotado el límite de vigilancias del sistema; súbelo con: sudo sysctl fs.inotify.max_user_watches=524288</value>
+  </data>
+  <data name="RealTimeWatcherError" xml:space="preserve">
+    <value>Falló la vigilancia de {0}: {1}</value>
+  </data>
+  <data name="RealTimeBufferOverflow" xml:space="preserve">
+    <value>Se perdieron avisos de cambios en {0}; se vuelven a revisar los archivos de los últimos 5 minutos.</value>
+  </data>
+  <data name="RealTimeQueueFull" xml:space="preserve">
+    <value>Demasiados cambios a la vez: hay más de {0} archivos en cola y los nuevos se ignoran hasta que baje.</value>
+  </data>
+  <data name="RealTimeEngineFailed" xml:space="preserve">
+    <value>El motor no está disponible ({0}). Los archivos quedan en cola y se reintentará.</value>
+  </data>
+  <data name="RealTimeAccessDenied" xml:space="preserve">
+    <value>Sin permiso para leer el archivo.</value>
+  </data>
+  <data name="RealTimeRetriesExhausted" xml:space="preserve">
+    <value>No se pudo analizar tras {0} reintentos: {1}</value>
+  </data>
+  <data name="RealTimeQuarantineUnavailable" xml:space="preserve">
+    <value>La cuarentena no está disponible.</value>
   </data>
 </root>
