@@ -747,4 +747,7 @@
   <data name="ProtectionRestoredText" xml:space="preserve">
     <value>{0} vuelve a proteger en tiempo real.</value>
   </data>
+  <data name="InstanceNotResponding" xml:space="preserve">
+    <value>ClamAV Sentinel ya está abierto, pero no respondió. Espera unos segundos e inténtalo de nuevo; si sigue igual, ciérralo y vuelve a abrirlo.</value>
+  </data>
 </root>
