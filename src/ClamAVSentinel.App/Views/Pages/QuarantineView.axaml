@@ -1,7 +1,140 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ClamAVSentinel.App.ViewModels"
+             xmlns:l="using:ClamAVSentinel.App.Localization"
+             xmlns:c="using:ClamAVSentinel.App.Converters"
              x:Class="ClamAVSentinel.App.Views.Pages.QuarantineView"
              x:DataType="vm:QuarantineViewModel">
-  <TextBlock Classes="muted" Text="{Binding Title}" />
+  <StackPanel Spacing="16">
+    <!-- Pestañas, búsqueda y acciones de la página -->
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <Border Classes="sunken" Padding="4" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <RadioButton Classes="segment" GroupName="qtabs" IsChecked="{Binding !ShowLog}" Command="{Binding ShowFilesCommand}">
+            <TextBlock Classes="label" Text="{Binding FilesTabText}" />
+          </RadioButton>
+          <RadioButton Classes="segment" GroupName="qtabs" IsChecked="{Binding ShowLog}" Command="{Binding ShowDetectionsCommand}">
+            <TextBlock Classes="label" Text="{Binding LogTabText}" />
+          </RadioButton>
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <TextBox Width="240" Watermark="{l:Tr QSearch}" Text="{Binding SearchText}" VerticalContentAlignment="Center">
+          <TextBox.InnerLeftContent>
+            <PathIcon Classes="sm" Data="{StaticResource Icon.search}" Margin="8,0,0,0" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+      </StackPanel>
+    </Grid>
+
+    <!-- Resultado de la última operación, con cada fallo y su motivo -->
+    <Border Classes="card-sm" IsVisible="{Binding ResultText, Converter={x:Static ObjectConverters.IsNotNull}}"
+            Background="{DynamicResource SurfaceLow}">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="label" Text="{Binding ResultText}"
+                     Classes.ok="{Binding ResultKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
+                     Classes.danger="{Binding ResultKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}" />
+          <ItemsControl ItemsSource="{Binding ResultFailures}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="mono-sm" Text="{Binding}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="link" Content="{l:Tr Close}" Command="{Binding DismissResultCommand}" VerticalAlignment="Top" />
+      </Grid>
+    </Border>
+
+    <!-- Archivos en cuarentena -->
+    <StackPanel Spacing="16" IsVisible="{Binding !ShowLog}">
+      <Border Classes="sunken" Padding="16,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Classes="muted" Text="{l:Tr QStoreLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <TextBlock Grid.Column="1" Classes="mono-sm" Text="{Binding StorePath}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding StorePath}" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:Tr QRestoreSelected}" Command="{Binding RestoreSelectedCommand}" />
+            <Button Classes="danger" Content="{l:Tr QDeleteSelected}" Command="{Binding DeleteSelectedCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding !IsEmpty}">
+        <StackPanel>
+          <Border Background="{DynamicResource SurfaceLow}" Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="40,2*,3*,140,130,90">
+              <CheckBox IsChecked="{Binding AllSelected}" />
+              <TextBlock Grid.Column="1" Classes="caps" Text="{l:Tr QColSignature}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="caps" Text="{l:Tr QColPath}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Classes="caps" Text="{l:Tr QColSeverity}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="4" Classes="caps" Text="{l:Tr QColDate}" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:QuarantineRowViewModel">
+                <Border Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="40,2*,3*,140,130,90">
+                    <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                      <TextBlock Classes="mono danger" Text="{Binding Item.ThreatName}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="mono-sm" Text="{Binding ShortHashLine}" ToolTip.Tip="{Binding Item.Sha256}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Item.OriginalPath}" TextTrimming="PrefixCharacterEllipsis"
+                               ToolTip.Tip="{Binding Item.OriginalPath}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Border Grid.Column="3" Classes="badge"
+                            Classes.error="{Binding SeverityKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}"
+                            Classes.warning="{Binding SeverityKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}">
+                      <TextBlock Text="{Binding SeverityText}" />
+                    </Border>
+                    <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Date}" VerticalAlignment="Center" />
+                    <Button Grid.Column="5" Classes="link" Content="{l:Tr QRestore}" Command="{Binding RestoreCommand}" HorizontalAlignment="Right" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Estado vacío -->
+      <Border Classes="card" IsVisible="{Binding IsEmpty}">
+        <StackPanel Spacing="8" HorizontalAlignment="Center">
+          <PathIcon Data="{StaticResource Icon.verified_user}" Width="32" Height="32" Foreground="{DynamicResource Success}" />
+          <TextBlock Classes="title" Text="{l:Tr QNoItems}" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="{l:Tr QNoItemsHint}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Registro de detecciones -->
+    <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding ShowLog}">
+      <StackPanel>
+        <TextBlock Classes="muted" Text="{l:Tr QNoLog}" Margin="24" IsVisible="{Binding !HasDetections}" />
+        <ItemsControl ItemsSource="{Binding Detections}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DetectionRowViewModel">
+              <Border Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="140,2*,3*,Auto">
+                  <TextBlock Classes="mono" Text="{Binding Date}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="mono danger" Text="{Binding Threat}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Classes="mono" Text="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                    <TextBlock Classes="body-sm danger" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Border Grid.Column="3" Classes="badge"
+                          Classes.success="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
+                          Classes.warning="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                          Classes.error="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                    <TextBlock Text="{Binding StatusText}" />
+                  </Border>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
 </UserControl>

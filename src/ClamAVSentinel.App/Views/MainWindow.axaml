@@ -102,21 +102,37 @@
     <DockPanel Grid.Column="1">
       <Border DockPanel.Dock="Top" Padding="24,12" Background="{DynamicResource SurfaceLowest}"
               BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-            <TextBlock Classes="headline" Text="{Binding CurrentPage.Title}" TextTrimming="CharacterEllipsis" />
-            <Border Classes="badge" IsVisible="{Binding CurrentPage.BadgeText, Converter={x:Static ObjectConverters.IsNotNull}}"
+        <!-- Las acciones van a la derecha y el título usa solo lo que sobra: así se recorta con "…" en vez de taparse. -->
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <ItemsControl ItemsSource="{Binding CurrentPage.HeaderActions}" VerticalAlignment="Center" Margin="0,0,16,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HeaderAction">
+                  <Button Content="{Binding Text}" Command="{Binding Command}"
+                          Classes.primary="{Binding Kind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=primary}"
+                          Classes.danger="{Binding Kind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=danger}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="label" Text="{l:Tr AdvancedMode}" VerticalAlignment="Center" />
+            <ToggleSwitch IsChecked="{Binding AdvancedMode}" />
+          </StackPanel>
+          <!-- DockPanel: el título se recorta con "…" si no cabe y la insignia queda pegada a él. -->
+          <DockPanel Name="HeaderTitle" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+            <Border DockPanel.Dock="Right" Classes="badge" IsVisible="{Binding CurrentPage.BadgeText, Converter={x:Static ObjectConverters.IsNotNull}}"
                     Classes.success="{Binding CurrentPage.BadgeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
                     Classes.warning="{Binding CurrentPage.BadgeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
                     Classes.error="{Binding CurrentPage.BadgeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
               <TextBlock Text="{Binding CurrentPage.BadgeText}" />
             </Border>
-          </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <TextBlock Classes="label" Text="{l:Tr AdvancedMode}" VerticalAlignment="Center" />
-            <ToggleSwitch IsChecked="{Binding AdvancedMode}" />
-          </StackPanel>
-        </Grid>
+            <TextBlock Classes="headline" Text="{Binding CurrentPage.Title}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" ToolTip.Tip="{Binding CurrentPage.Title}" />
+          </DockPanel>
+        </DockPanel>
       </Border>
       <ScrollViewer Name="ContentScroll" HorizontalScrollBarVisibility="Disabled">
         <ContentControl Margin="24" Content="{Binding CurrentPage}" />

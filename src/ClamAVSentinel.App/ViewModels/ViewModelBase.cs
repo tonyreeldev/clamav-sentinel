@@ -21,4 +21,11 @@ public abstract partial class PageViewModel : ViewModelBase
 
     /// <summary>Contador junto al nombre en la barra lateral (cuarentena); 0 = oculto.</summary>
     [ObservableProperty] private int _navCount;
+
+    /// <summary>Botones de la cabecera de esta página.</summary>
+    public virtual IReadOnlyList<HeaderAction> HeaderActions => [];
 }
+
+/// <summary>Botón de la cabecera de la página (como "Exportar informe" o "Vaciar cuarentena" en el diseño).</summary>
+/// <param name="Kind">"" = secundario, "primary" o "danger".</param>
+public sealed record HeaderAction(string Text, System.Windows.Input.ICommand Command, string Kind = "");

@@ -174,4 +174,112 @@
   <data name="Exclusion.MatchesEverything" xml:space="preserve">
     <value>That pattern would exclude every file.</value>
   </data>
+  <data name="QTabFiles" xml:space="preserve">
+    <value>Quarantined files ({0})</value>
+  </data>
+  <data name="QTabLog" xml:space="preserve">
+    <value>Detection log ({0})</value>
+  </data>
+  <data name="QSearch" xml:space="preserve">
+    <value>Search signature or path…</value>
+  </data>
+  <data name="QStoreLabel" xml:space="preserve">
+    <value>Isolated store:</value>
+  </data>
+  <data name="QRestoreSelected" xml:space="preserve">
+    <value>Restore selected</value>
+  </data>
+  <data name="QDeleteSelected" xml:space="preserve">
+    <value>Delete selected</value>
+  </data>
+  <data name="QExport" xml:space="preserve">
+    <value>Export report</value>
+  </data>
+  <data name="QEmpty" xml:space="preserve">
+    <value>Empty quarantine</value>
+  </data>
+  <data name="QColSignature" xml:space="preserve">
+    <value>CLAMAV SIGNATURE</value>
+  </data>
+  <data name="QColPath" xml:space="preserve">
+    <value>ORIGINAL PATH</value>
+  </data>
+  <data name="QColSeverity" xml:space="preserve">
+    <value>SEVERITY</value>
+  </data>
+  <data name="QColDate" xml:space="preserve">
+    <value>ISOLATED</value>
+  </data>
+  <data name="QRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="QBadge" xml:space="preserve">
+    <value>{0} isolated · {1}</value>
+  </data>
+  <data name="QNoItems" xml:space="preserve">
+    <value>There are no quarantined files.</value>
+  </data>
+  <data name="QNoItemsHint" xml:space="preserve">
+    <value>Threats you quarantine will appear here, isolated so they can't run.</value>
+  </data>
+  <data name="QNoLog" xml:space="preserve">
+    <value>No detections recorded yet.</value>
+  </data>
+  <data name="SeverityMalware" xml:space="preserve">
+    <value>Critical malware</value>
+  </data>
+  <data name="SeverityPua" xml:space="preserve">
+    <value>PUA / Suspicious</value>
+  </data>
+  <data name="SeverityHeuristic" xml:space="preserve">
+    <value>Heuristic</value>
+  </data>
+  <data name="SeverityUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="BulkResultAll" xml:space="preserve">
+    <value>{0} of {0} completed.</value>
+  </data>
+  <data name="BulkResultPartial" xml:space="preserve">
+    <value>{0} of {1} completed. {2} failed:</value>
+  </data>
+  <data name="ConfirmEmptyTitle" xml:space="preserve">
+    <value>Empty the quarantine?</value>
+  </data>
+  <data name="ConfirmEmptyBody" xml:space="preserve">
+    <value>{0} isolated files will be permanently deleted. They can't be recovered.</value>
+  </data>
+  <data name="ConfirmDeleteTitle" xml:space="preserve">
+    <value>Delete the selected files?</value>
+  </data>
+  <data name="ConfirmDeleteBody" xml:space="preserve">
+    <value>{0} files will be permanently deleted from quarantine.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Report saved to {0}</value>
+  </data>
+  <data name="DetectionQuarantined" xml:space="preserve">
+    <value>Quarantined</value>
+  </data>
+  <data name="DetectionQuarantineFailed" xml:space="preserve">
+    <value>Could not isolate</value>
+  </data>
+  <data name="DetectionRestored" xml:space="preserve">
+    <value>Restored</value>
+  </data>
+  <data name="DetectionDeleted" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="DetectionRealtime" xml:space="preserve">
+    <value>Detected in real time</value>
+  </data>
 </root>
