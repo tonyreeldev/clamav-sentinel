@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- net10.0-windows10.0.19041.0 en Windows (toasts WinRT), net10.0 en el resto: ver Directory.Build.props. -->
+    <TargetFramework>$(AppTargetFramework)</TargetFramework>
     <AssemblyName>ClamAVSentinel</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <RootNamespace>ClamAVSentinel.App</RootNamespace>

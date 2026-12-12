@@ -1,6 +1,7 @@
 using ClamAVSentinel.Core.Engine;
 using ClamAVSentinel.Core.Engine.Clamd;
 using ClamAVSentinel.Core.Protection;
+using ClamAVSentinel.Core.Notifications;
 using ClamAVSentinel.Platform.MacOS;
 using ClamAVSentinel.Platform.Windows;
 
@@ -79,6 +80,26 @@ public static class PlatformDefaults
             return new WindowsProtectionProbe();
         }
         return new MacProtectionProbe();
+    }
+
+    /// <summary>
+    /// Notificador del SO (spec 5.5): toast en Windows (solo en el destino <c>net10.0-windows10.0.19041.0</c>; el
+    /// destino <c>net10.0</c> no tiene WinRT y devuelve el nulo), osascript en macOS y nulo en el resto.
+    /// </summary>
+    /// <param name="processRunner">Para osascript en macOS; si es null se usa <see cref="ProcessRunner"/>.</param>
+    public static INotifier CreateNotifier(IProcessRunner? processRunner = null)
+    {
+#if WINDOWS
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
+        {
+            return new WindowsToastNotifier();
+        }
+#endif
+        if (OperatingSystem.IsMacOS())
+        {
+            return new MacOsascriptNotifier(processRunner ?? new ProcessRunner());
+        }
+        return new NullNotifier();
     }
 }
 

@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!--
+      Multi-destino: net10.0 (macOS/Linux y código común) y, al compilar en Windows, net10.0-windows10.0.19041.0 con
+      WinRT para el toast (#if WINDOWS). En otros SO no se agrega el destino Windows: no hace falta y evita bajar el
+      SDK de Windows.
+    -->
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net10.0;$(WindowsTargetFramework)</TargetFrameworks>
     <RootNamespace>ClamAVSentinel.Platform</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

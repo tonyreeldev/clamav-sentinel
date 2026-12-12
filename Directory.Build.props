@@ -9,4 +9,13 @@
     <Copyright>GPL-3.0-or-later</Copyright>
     <Version>0.1.0</Version>
   </PropertyGroup>
+  <!--
+    Destino de la app y de los proyectos que la ejecutan: en Windows hace falta el TFM con versión del SDK de Windows
+    para usar WinRT (toasts, spec 5.5); en macOS/Linux basta net10.0.
+  -->
+  <PropertyGroup>
+    <WindowsTargetFramework>net10.0-windows10.0.19041.0</WindowsTargetFramework>
+    <AppTargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(WindowsTargetFramework)</AppTargetFramework>
+    <AppTargetFramework Condition="'$(AppTargetFramework)' == ''">net10.0</AppTargetFramework>
+  </PropertyGroup>
 </Project>
