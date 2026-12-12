@@ -32,3 +32,13 @@ public class DashboardViewModelTests
     public void EngineErrorIsShownWhenSignaturesAreFine() =>
         Assert.Equal(DashboardCondition.EngineError, DashboardViewModel.Evaluate(true, Sigs(("daily", 0)), true, Now, out _));
 }
+
+public class EngineServiceTests
+{
+    [Theory]
+    [InlineData(" Time:    0.1s, ETA:    0.0s [====>   ]  231.71KiB/275.10KiB", true)]
+    [InlineData("daily.cvd updated (version: 27481, sigs: 2000000)", false)]
+    [InlineData("Testing database: 'C:\\Time: x'", false)]
+    public void FreshclamProgressLinesAreFiltered(string line, bool expected) =>
+        Assert.Equal(expected, ClamAVSentinel.App.Services.EngineService.IsProgressLine(line));
+}

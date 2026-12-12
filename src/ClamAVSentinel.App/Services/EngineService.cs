@@ -172,6 +172,9 @@ public sealed class EngineService : IAsyncDisposable
         using var log = OperationLog.Create(_paths.LogsDir, "update");
         void Line(string l)
         {
+            // La barra de progreso de freshclam ("Time: … ETA …") son cientos de líneas: ni al log ni a la pantalla.
+            if (IsProgressLine(l))
+                return;
             log.Write(l);
             onLine?.Invoke(l);
         }
@@ -198,6 +201,9 @@ public sealed class EngineService : IAsyncDisposable
         Raise();
         return result;
     }
+
+    internal static bool IsProgressLine(string line) =>
+        line.TrimStart().StartsWith("Time:", StringComparison.Ordinal) && line.Contains("ETA", StringComparison.Ordinal);
 
     private void Raise() => Changed?.Invoke(this, EventArgs.Empty);
 

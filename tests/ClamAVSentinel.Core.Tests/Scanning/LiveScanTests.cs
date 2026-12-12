@@ -81,6 +81,105 @@ public class LiveScanTests(ITestOutputHelper output)
         Assert.Contains(fallback.Detections, d => d.Path == eicar);
     }
 
+    /// <summary>
+    /// Detección real sin EICAR (Defender lo borra): firma propia .ndb que marca un archivo inofensivo.
+    /// Recorre clamd (arranque, protocolo, respuesta) y el plan B con clamscan.
+    /// </summary>
+    [Fact]
+    public async Task FirmaPropia_SeDetecta_ConClamdYConClamscan()
+    {
+        if (Environment.GetEnvironmentVariable("CLAMAVSENTINEL_LIVE") != "1" || Locate() is not { } installation)
+        {
+            output.WriteLine("Prueba real omitida.");
+            return;
+        }
+        using var temp = new TempDir();
+        // Espacio en la ruta a propósito: clamd.conf tiene que aceptarlo.
+        var db = Path.Combine(temp.Path, "base de firmas");
+        var files = Path.Combine(temp.Path, "archivos con espacio");
+        Directory.CreateDirectory(db);
+        Directory.CreateDirectory(files);
+        const string marker = "CLAMAV-SENTINEL-PRUEBA-INOFENSIVA-7f3a";
+        var hex = Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(marker)).ToLowerInvariant();
+        File.WriteAllText(Path.Combine(db, "sentinel-prueba.ndb"), $"Sentinel.Prueba.Inofensiva:0:*:{hex}\n");
+        var target = Path.Combine(files, "marcado.txt");
+        File.WriteAllText(target, "texto " + marker + " fin");
+        File.WriteAllText(Path.Combine(files, "limpio.txt"), "hola");
+
+        var runner = new ProcessRunner();
+        var env = new ScanEnvironment(AppSettings.Default, new History.HistoryStore(Path.Combine(temp.Path, "history")),
+            Path.Combine(temp.Path, "logs"), Path.Combine(temp.Path, "tmp"))
+        {
+            Installation = installation, ProcessRunner = runner, DatabaseDirectory = db,
+        };
+        if (installation.ClamdPath is not null)
+        {
+            await using var manager = new ClamdManager(
+                new ClamdManagerOptions(installation.ClamdPath, Path.Combine(temp.Path, "clamd dir"), db, 400L << 20, 1024L << 20), runner, new NeverTrust());
+            var r = await new ScanSession(ScanRequest.Custom([files]), env with { Scanners = new ClamdFileScannerProvider(manager) })
+                .StartAsync().WaitAsync(TimeSpan.FromMinutes(3));
+            output.WriteLine($"clamd: motor={r.Engine} estado={r.State} motivo={r.FallbackReason} detecciones={string.Join(", ", r.Detections.Select(d => d.Signature))}");
+            Assert.Equal(ScanEngineKind.Clamd, r.Engine);
+            Assert.Equal(target, Assert.Single(r.Detections).Path);
+            Assert.Equal(2, r.FilesScanned);
+        }
+        var f = await new ScanSession(ScanRequest.Custom([files]), env).StartAsync().WaitAsync(TimeSpan.FromMinutes(3));
+        output.WriteLine($"clamscan: motor={f.Engine} estado={f.State} errores={f.Errors} detecciones={string.Join(", ", f.Detections.Select(d => d.Signature))}");
+        Assert.Equal(ScanEngineKind.Clamscan, f.Engine);
+        Assert.Equal(target, Assert.Single(f.Detections).Path);
+    }
+
+    /// <summary>clamd con las firmas reales descargadas, en la ruta real del usuario (con espacio): arranca y da limpio.</summary>
+    [Fact]
+    public async Task FirmasReales_ArchivosLimpios_ClamdArrancaYDaLimpio()
+    {
+        var db = AppPaths.ForCurrentUser().DatabaseDir;
+        if (Environment.GetEnvironmentVariable("CLAMAVSENTINEL_LIVE") != "1" || Locate() is not { ClamdPath: { } clamdPath } installation
+            || !ClamAVSentinel.Core.Engine.Signatures.SignatureInfo.Read(db).HasSignatures)
+        {
+            output.WriteLine("Prueba real omitida.");
+            return;
+        }
+        using var temp = new TempDir();
+        var files = Path.Combine(temp.Path, "limpios");
+        Directory.CreateDirectory(files);
+        for (var i = 0; i < 20; i++)
+            File.WriteAllText(Path.Combine(files, $"doc{i}.txt"), "contenido normal " + i);
+        var runner = new ProcessRunner();
+        var started = DateTime.UtcNow;
+        await using var manager = new ClamdManager(
+            new ClamdManagerOptions(clamdPath, Path.Combine(temp.Path, "clamd"), db, 400L << 20, 1024L << 20), runner, new NeverTrust());
+        var env = new ScanEnvironment(AppSettings.Default, new History.HistoryStore(Path.Combine(temp.Path, "history")),
+            Path.Combine(temp.Path, "logs"), Path.Combine(temp.Path, "tmp"))
+        {
+            Installation = installation, ProcessRunner = runner, DatabaseDirectory = db, Scanners = new ClamdFileScannerProvider(manager),
+        };
+        var r = await new ScanSession(ScanRequest.Custom([files]), env).StartAsync().WaitAsync(TimeSpan.FromMinutes(5));
+        output.WriteLine($"motor={r.Engine} estado={r.State} archivos={r.FilesScanned} motivo={r.FallbackReason} tiempo total={(DateTime.UtcNow - started).TotalSeconds:0}s");
+        Assert.Equal(ScanEngineKind.Clamd, r.Engine);
+        Assert.True(r.IsClean);
+        Assert.Equal(20, r.FilesScanned);
+    }
+
+    /// <summary>Descarga real de firmas a la carpeta de la app, igual que el botón «Descargar firmas».</summary>
+    [Fact]
+    public async Task Freshclam_DescargaFirmas_EnLaCarpetaDeLaApp()
+    {
+        if (Environment.GetEnvironmentVariable("CLAMAVSENTINEL_LIVE") != "1" || Locate() is not { FreshclamPath: { } freshclam })
+        {
+            output.WriteLine("Prueba real omitida.");
+            return;
+        }
+        var paths = AppPaths.ForCurrentUser();
+        paths.EnsureCreated();
+        var updater = new ClamAVSentinel.Core.Engine.Signatures.FreshclamUpdater(new ProcessRunner(), freshclam, paths.DatabaseDir, Path.Combine(paths.ClamAvDir, "freshclam.conf"));
+        updater.OutputLine += line => output.WriteLine(line);
+        var result = await updater.UpdateAsync();
+        output.WriteLine("Resultado: " + result);
+        Assert.IsNotType<ClamAVSentinel.Core.Engine.Signatures.UpdateResult.Failed>(result);
+        Assert.True(ClamAVSentinel.Core.Engine.Signatures.SignatureInfo.Read(paths.DatabaseDir).HasSignatures);
+    }
+
     private static ClamAvInstallation? Locate()
     {
         IEnumerable<string> known = OperatingSystem.IsWindows()
