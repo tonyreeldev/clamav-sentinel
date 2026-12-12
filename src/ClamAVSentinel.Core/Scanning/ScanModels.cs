@@ -48,6 +48,12 @@ public sealed record ScanRequest
     /// <summary>Lanzado por el programador: el historial lo marca como programado.</summary>
     public bool Scheduled { get; init; }
 
+    /// <summary>
+    /// Cuarentena automática de este análisis; null = el ajuste general. Los programados la fijan con su acción
+    /// ("cuarentena" o "solo informar").
+    /// </summary>
+    public bool? AutoQuarantine { get; init; }
+
     public static ScanRequest Quick(bool scheduled = false) => new() { Type = ScanType.Quick, Scheduled = scheduled };
 
     public static ScanRequest Full(bool scheduled = false) => new() { Type = ScanType.Full, Scheduled = scheduled };

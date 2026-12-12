@@ -298,7 +298,7 @@ public sealed class ScanSession
 
         BulkResult<QuarantineResult>? quarantine = null;
         // Al detener no se mueve nada: el usuario decide luego con la lista de detecciones.
-        if (final != ScanState.Cancelled && _env.Settings.AutoQuarantine && detections.Count > 0)
+        if (final != ScanState.Cancelled && (Request.AutoQuarantine ?? _env.Settings.AutoQuarantine) && detections.Count > 0)
         {
             if (_env.Quarantine is null)
             {

@@ -227,6 +227,24 @@ public class ScanSessionTests : IDisposable
         Assert.Equal(HistoryStatus.Warning, entries.Single(e => e.Kind == HistoryKind.ScanFinished).Status);
     }
 
+    [Theory]
+    [InlineData(false, true, true)]   // Programado con "cuarentena" aunque el ajuste general esté apagado.
+    [InlineData(true, false, false)]  // Programado con "solo informar" aunque el ajuste general esté encendido.
+    [InlineData(true, null, true)]    // Sin acción propia: manda el ajuste general.
+    public async Task CuarentenaDelAnalisis_PrevaleceSobreElAjusteGeneral(bool general, bool? request, bool expectMoved)
+    {
+        var bad = _fx.Create("malo.exe");
+        var scanner = new FakeScanner(p => p == bad ? new ScanReply.Infected("Win.Test.EICAR_HDB-1") : new ScanReply.Clean());
+        var env = _fx.Env(AppSettings.Default with { AutoQuarantine = general }, scanner) with { Quarantine = _fx.Quarantine() };
+        var session = new ScanSession(ScanRequest.Custom([_fx.Files], scheduled: true) with { AutoQuarantine = request }, env);
+
+        var result = await session.StartAsync().WithTimeout();
+
+        Assert.Equal(1, result.ThreatsFound);
+        Assert.Equal(expectMoved, !File.Exists(bad));
+        Assert.Equal(expectMoved, result.Quarantine is not null);
+    }
+
     [Fact]
     public async Task ExclusionesDeAjustes_SeRespetan()
     {
