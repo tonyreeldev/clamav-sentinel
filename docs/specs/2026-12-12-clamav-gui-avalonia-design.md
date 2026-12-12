@@ -105,6 +105,33 @@ Primera descarga sin esperar. Proxy y mirror se pueden agregar al `freshclam.con
 
 ## 5. Funciones
 
+### 5.0 Enfoque: complemento o suite según la protección del equipo (decisión del 12/12/2026)
+
+ClamAV Sentinel se adapta a lo que el equipo ya tiene, en vez de competir con él:
+
+- **Detección de la protección existente**, al abrir la app y periódicamente:
+  - Windows: Centro de seguridad (WMI `root\SecurityCenter2`, `AntiVirusProduct`: producto registrado y si su
+    tiempo real está activo); para Defender además `Get-MpComputerStatus`. Vale para Defender y para antivirus de
+    terceros.
+  - macOS: no hay antivirus completo del sistema (XProtect es básico) → modo suite.
+  - En ajustes se puede forzar el modo a mano (automático / complemento / suite).
+- **Modo complemento** (hay un antivirus activo, normalmente Defender): segunda opinión, sin competir.
+  - No hay tiempo real amplio: se vigilan Descargas, Escritorio y unidades USB al conectarlas, con foco en
+    comprimidos y documentos; análisis programados con otro motor y otras firmas.
+  - Si algo pasa Defender y ClamAV lo reconoce, avisa y lo pone en cuarentena.
+  - **Alerta destacada si el antivirus del sistema se apaga o pierde el tiempo real** (señal típica de malware).
+  - Lo que Defender borre antes que ClamAV se ignora sin error (el archivo desaparece; no es un fallo).
+- **Modo suite** (no hay antivirus activo, o macOS): protección principal dentro de lo posible.
+  - Tiempo real sobre más carpetas, cuarentena automática activada por defecto, análisis rápido diario
+    programado, firmas varias veces al día y panel de seguridad completo (firewall, cifrado, actualizaciones; 5.7).
+- **Honestidad sobre los límites** (se muestra en la app, no se promete de más):
+  - ClamAV detecta por firmas: suma donde sus firmas difieren de las de Microsoft (macros, phishing guardado,
+    comprimidos, malware de Linux/macOS), pero ante algo totalmente nuevo lo más probable es que tampoco lo conozca.
+  - Desde una app normal se analiza **después** de que el archivo se escribe: no bloquea antes de ejecutar ni
+    vigila comportamiento. En macOS bloquear de verdad exige el permiso Endpoint Security de Apple (fuera de v1).
+  - El modo suite se presenta como "protección básica", nunca como "100 % protegido".
+- Se implementa en la **etapa 2** junto con 5.1, 5.2 y 5.5; el panel de seguridad completo, en la etapa 3.
+
 ### 5.1 Protección en tiempo real
 - `FileSystemWatcher` recursivo sobre las carpetas vigiladas (Windows: ReadDirectoryChangesW; macOS: FSEvents;
   Linux: inotify; si se agota `max_user_watches` se avisa con el comando para subirlo).
@@ -246,7 +273,7 @@ clamonacc); las cifras de ejemplo (rutas de "Carlos", revisiones) se reemplazan 
 | Etapa | Contenido | Se puede probar |
 |---|---|---|
 | 1. Núcleo | Localizar ClamAV, clamd propio, firmas, escaneos (sesiones, exclusiones, plan B), cuarentena ofuscada, historial, ajustes; UI con el diseño nuevo (claro/oscuro, ventana estándar): Panel general, Análisis, Cuarentena, Historial | Escanear una carpeta con EICAR en Windows y macOS |
-| 2. Protección continua | Tiempo real, programador (Windows y macOS), escaneo programado con historial y aviso, bandeja, inicio con el sistema, notificaciones, instancia única | Dejarla en bandeja y descargar EICAR |
+| 2. Protección continua | Enfoque complemento/suite (5.0: detección de la protección del equipo y alerta si se apaga), tiempo real, programador (Windows y macOS), escaneo programado con historial y aviso, bandeja, inicio con el sistema, notificaciones, instancia única | Dejarla en bandeja y descargar EICAR |
 | 3. Completa | Instalar ClamAV (Windows y macOS), panel de seguridad, estadísticas, ajustes completos, temas, instaladores, README y release | Paridad con la v1.0.11 + correcciones |
 | 4. Linux (futuro) | Implementaciones Linux de 4.1, 4.2, 5.1-5.7 (inotify, systemd, autostart, D-Bus, apt/dnf/pacman, ufw), paquete AppImage/tar.gz | EICAR en VM Ubuntu 24.04 y Fedora |
 
