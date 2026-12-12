@@ -117,4 +117,52 @@
   <data name="SettingsLoadCorrupt" xml:space="preserve">
     <value>The settings file was damaged; a copy was saved to {0} and defaults are in use.</value>
   </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="NavScan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="NavQuarantine" xml:space="preserve">
+    <value>Quarantine</value>
+  </data>
+  <data name="NavHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="NavAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AdvancedMode" xml:space="preserve">
+    <value>Advanced mode</value>
+  </data>
+  <data name="PageDashboardTitle" xml:space="preserve">
+    <value>Status and scan overview</value>
+  </data>
+  <data name="PageScanTitle" xml:space="preserve">
+    <value>Scan manager</value>
+  </data>
+  <data name="PageQuarantineTitle" xml:space="preserve">
+    <value>Quarantine and threat log</value>
+  </data>
+  <data name="PageHistoryTitle" xml:space="preserve">
+    <value>Activity history</value>
+  </data>
+  <data name="EngineRunning" xml:space="preserve">
+    <value>clamd service running</value>
+  </data>
+  <data name="EngineStarting" xml:space="preserve">
+    <value>Starting clamd…</value>
+  </data>
+  <data name="EngineStopped" xml:space="preserve">
+    <value>clamd stopped</value>
+  </data>
+  <data name="EngineMissing" xml:space="preserve">
+    <value>ClamAV not installed</value>
+  </data>
+  <data name="SignaturesRevision" xml:space="preserve">
+    <value>CVD database: rev. {0}</value>
+  </data>
+  <data name="SignaturesNone" xml:space="preserve">
+    <value>No signatures downloaded</value>
+  </data>
 </root>

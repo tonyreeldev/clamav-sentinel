@@ -117,4 +117,52 @@
   <data name="SettingsLoadCorrupt" xml:space="preserve">
     <value>El archivo de ajustes estaba dañado; se guardó una copia en {0} y se usan los valores por defecto.</value>
   </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Panel general</value>
+  </data>
+  <data name="NavScan" xml:space="preserve">
+    <value>Análisis</value>
+  </data>
+  <data name="NavQuarantine" xml:space="preserve">
+    <value>Cuarentena</value>
+  </data>
+  <data name="NavHistory" xml:space="preserve">
+    <value>Historial</value>
+  </data>
+  <data name="NavAbout" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="AdvancedMode" xml:space="preserve">
+    <value>Modo avanzado</value>
+  </data>
+  <data name="PageDashboardTitle" xml:space="preserve">
+    <value>Panel general de estado y análisis</value>
+  </data>
+  <data name="PageScanTitle" xml:space="preserve">
+    <value>Gestor de análisis</value>
+  </data>
+  <data name="PageQuarantineTitle" xml:space="preserve">
+    <value>Cuarentena y registro de amenazas</value>
+  </data>
+  <data name="PageHistoryTitle" xml:space="preserve">
+    <value>Historial de actividad</value>
+  </data>
+  <data name="EngineRunning" xml:space="preserve">
+    <value>Servicio clamd activo</value>
+  </data>
+  <data name="EngineStarting" xml:space="preserve">
+    <value>Iniciando clamd…</value>
+  </data>
+  <data name="EngineStopped" xml:space="preserve">
+    <value>clamd detenido</value>
+  </data>
+  <data name="EngineMissing" xml:space="preserve">
+    <value>ClamAV no instalado</value>
+  </data>
+  <data name="SignaturesRevision" xml:space="preserve">
+    <value>Base CVD: rev. {0}</value>
+  </data>
+  <data name="SignaturesNone" xml:space="preserve">
+    <value>Sin firmas descargadas</value>
+  </data>
 </root>
