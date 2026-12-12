@@ -165,4 +165,13 @@
   <data name="SignaturesNone" xml:space="preserve">
     <value>No signatures downloaded</value>
   </data>
+  <data name="Exclusion.Empty" xml:space="preserve">
+    <value>The exclusion is empty.</value>
+  </data>
+  <data name="Exclusion.InvalidCharacters" xml:space="preserve">
+    <value>The path contains invalid characters.</value>
+  </data>
+  <data name="Exclusion.MatchesEverything" xml:space="preserve">
+    <value>That pattern would exclude every file.</value>
+  </data>
 </root>

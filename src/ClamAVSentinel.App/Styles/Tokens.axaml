@@ -4,6 +4,7 @@
        Las pruebas de contraste leen este archivo: un color de texto nuevo necesita su par en ellas. -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
+      <Color x:Key="SystemAccentColor">#0037B0</Color>
       <SolidColorBrush x:Key="Primary" Color="#0037B0" />
       <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
       <SolidColorBrush x:Key="PrimaryText" Color="#0037B0" />
@@ -35,6 +36,7 @@
       <SolidColorBrush x:Key="OnConsole" Color="#F0F0FB" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
+      <Color x:Key="SystemAccentColor">#3D63DD</Color>
       <SolidColorBrush x:Key="Primary" Color="#3D63DD" />
       <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
       <SolidColorBrush x:Key="PrimaryText" Color="#9DB4FF" />

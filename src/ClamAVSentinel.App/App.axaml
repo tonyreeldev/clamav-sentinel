@@ -1,6 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ClamAVSentinel.App.App"
+             xmlns:local="using:ClamAVSentinel.App"
              RequestedThemeVariant="Default">
   <!-- Default = sigue el tema del sistema y cambia en vivo (spec 6.2); el ajuste puede fijarlo en claro u oscuro. -->
   <Application.Resources>
@@ -11,6 +12,9 @@
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
+  <Application.DataTemplates>
+    <local:ViewLocator />
+  </Application.DataTemplates>
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://ClamAVSentinel/Styles/Controls.axaml" />
