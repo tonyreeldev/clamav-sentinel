@@ -55,7 +55,7 @@ public partial class App : Application
                 PlatformDefaults.CreateSchedulerBackend(services.Engine.Runner));
 
             var window = _window = new MainWindow();
-            _main = CreateMainViewModel(services, new Dialogs(() => window));
+            _main = CreateMainViewModel(services, new Dialogs(() => window), _protection);
             window.DataContext = _main;
             window.Attach(services.Settings);
             window.Closing += OnWindowClosing;
@@ -199,7 +199,7 @@ public partial class App : Application
         };
     }
 
-    internal static MainWindowViewModel CreateMainViewModel(AppServices services, IDialogs dialogs)
+    internal static MainWindowViewModel CreateMainViewModel(AppServices services, IDialogs dialogs, IProtectionControl protection)
     {
         var scan = new ScanViewModel(services.Scans, services.Engine, services.Settings, services.Quarantine, dialogs);
         MainWindowViewModel? main = null;
@@ -207,9 +207,14 @@ public partial class App : Application
         {
             scan.Prepare(type);
             main?.NavigateTo<ScanViewModel>();
-        });
+        })
+        {
+            Protection = new ProtectionCardViewModel(protection, services.Settings) { OpenSettings = () => main?.NavigateTo<ProtectionSettingsViewModel>() },
+        };
+        var scheduler = new SchedulerViewModel(services.Settings, dialogs, protection.StartScheduledAsync);
+        var settings = new ProtectionSettingsViewModel(services.Settings, protection, dialogs);
         var quarantine = new QuarantineViewModel(services.Quarantine, services.History, dialogs);
-        main = new MainWindowViewModel([dashboard, scan, quarantine, new HistoryViewModel(services.History, services.Paths.LogsDir, dialogs)]);
+        main = new MainWindowViewModel([dashboard, scan, quarantine, new HistoryViewModel(services.History, services.Paths.LogsDir, dialogs), scheduler, settings]);
         void ShowEngine()
         {
             var e = services.Engine;

@@ -80,6 +80,66 @@
           </StackPanel>
         </Border>
 
+        <!-- Protección continua (etapa 2) -->
+        <Border Classes="card" DataContext="{Binding Protection}" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).HasProtection}"
+                x:DataType="vm:ProtectionCardViewModel">
+          <StackPanel Spacing="12">
+            <Border Classes="alert error" IsVisible="{Binding AntivirusLost}">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{StaticResource Icon.gpp_bad}" VerticalAlignment="Top" Margin="0,0,10,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="title" Text="{l:Tr ProtectionLostTitle}" />
+                  <TextBlock Text="{Binding LostText}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource Icon.shield_lock}" VerticalAlignment="Center" />
+                <TextBlock Classes="title" Text="{l:Tr ProtCardTitle}" VerticalAlignment="Center" />
+              </StackPanel>
+              <Border Grid.Column="1" Classes="badge"
+                      Classes.success="{Binding Kind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
+                      Classes.warning="{Binding Kind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                      Classes.error="{Binding Kind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                <TextBlock Text="{Binding ModeText}" />
+              </Border>
+            </Grid>
+            <TextBlock Classes="muted" Text="{Binding ReasonText}" TextWrapping="Wrap"
+                       IsVisible="{Binding ReasonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Border Classes="sunken">
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock Classes="body-sm muted" Text="{l:Tr ProtAntivirus}" Margin="0,3,16,3" />
+                <TextBlock Grid.Column="1" Classes="body-sm" Text="{Binding AntivirusText}" TextWrapping="Wrap" Margin="0,3" />
+                <TextBlock Grid.Row="1" Classes="body-sm muted" Text="{l:Tr ProtRealTime}" Margin="0,3,16,3" />
+                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,3">
+                  <Ellipse Classes="dot" Width="8" Height="8" VerticalAlignment="Center"
+                           Classes.warning="{Binding RealTimeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                           Classes.error="{Binding RealTimeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}" />
+                  <TextBlock Classes="body-sm" Text="{Binding RealTimeText}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-sm muted" Text="{Binding WatchingText}" TextWrapping="Wrap" Margin="0,3"
+                           ToolTip.Tip="{Binding WatchingDetail}"
+                           IsVisible="{Binding WatchingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </Grid>
+            </Border>
+            <TextBlock Classes="body-sm muted" Text="{Binding LimitsText}" TextWrapping="Wrap" />
+            <WrapPanel>
+              <Button Classes="primary" Content="{l:Tr ProtTurnOn}" Command="{Binding TurnOnCommand}" IsVisible="{Binding ShowTurnOn}" Margin="0,0,8,0" />
+              <Button Classes="primary" Content="{l:Tr ProtRetry}" Command="{Binding RetryCommand}" IsVisible="{Binding ShowRetry}" Margin="0,0,8,0" />
+              <Button Classes="primary" Content="{l:Tr ProtResume}" Command="{Binding ResumeCommand}" IsVisible="{Binding ShowResume}" Margin="0,0,8,0" />
+              <Button Command="{Binding PauseCommand}" IsVisible="{Binding ShowPause}" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Classes="sm" Data="{StaticResource Icon.pause}" />
+                  <TextBlock Text="{l:Tr ProtPause}" />
+                </StackPanel>
+              </Button>
+              <Button Content="{l:Tr ProtTurnOff}" Command="{Binding TurnOffCommand}" IsVisible="{Binding ShowTurnOff}" Margin="0,0,8,0" />
+              <Button Classes="link" Content="{l:Tr ProtConfigure}" Command="{Binding ConfigureCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Modos de análisis -->
         <UniformGrid Columns="3" IsEnabled="{Binding CanScan}">
           <Button Classes="tile" Margin="0,0,8,0" Command="{Binding StartTypeCommand}" CommandParameter="{x:Static h:HistoryScanType.Quick}">

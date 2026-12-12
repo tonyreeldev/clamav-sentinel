@@ -5,7 +5,24 @@
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
       <Color x:Key="SystemAccentColor">#0037B0</Color>
+      <Color x:Key="SystemAccentColorDark1">#0037B0</Color>
+      <Color x:Key="SystemAccentColorDark2">#002A8A</Color>
+      <Color x:Key="SystemAccentColorDark3">#001F66</Color>
+      <Color x:Key="SystemAccentColorLight1">#2A55D0</Color>
+      <Color x:Key="SystemAccentColorLight2">#5577DD</Color>
+      <Color x:Key="SystemAccentColorLight3">#8099E6</Color>
       <SolidColorBrush x:Key="Primary" Color="#0037B0" />
+      <!-- Interruptores, opciones y casillas con el azul de la app (no el de Windows). -->
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#0037B0" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#0037B0" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#0037B0" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#0037B0" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#0037B0" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#0037B0" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#002A8A" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#002A8A" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#002A8A" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#002A8A" />
       <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
       <SolidColorBrush x:Key="PrimaryText" Color="#0037B0" />
       <SolidColorBrush x:Key="PrimaryContainer" Color="#DCE1FF" />
@@ -37,7 +54,24 @@
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="SystemAccentColor">#3D63DD</Color>
+      <Color x:Key="SystemAccentColorDark1">#2F52C4</Color>
+      <Color x:Key="SystemAccentColorDark2">#2443A8</Color>
+      <Color x:Key="SystemAccentColorDark3">#1A348A</Color>
+      <Color x:Key="SystemAccentColorLight1">#3D63DD</Color>
+      <Color x:Key="SystemAccentColorLight2">#6A88E8</Color>
+      <Color x:Key="SystemAccentColorLight3">#97ACF0</Color>
       <SolidColorBrush x:Key="Primary" Color="#3D63DD" />
+      <!-- Interruptores, opciones y casillas con el azul de la app (no el de Windows). -->
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#3D63DD" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#3D63DD" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#3D63DD" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#3D63DD" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#3D63DD" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#3D63DD" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#6A88E8" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#6A88E8" />
+      <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="#6A88E8" />
+      <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#6A88E8" />
       <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
       <SolidColorBrush x:Key="PrimaryText" Color="#9DB4FF" />
       <SolidColorBrush x:Key="PrimaryContainer" Color="#1E2B55" />

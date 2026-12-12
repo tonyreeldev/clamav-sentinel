@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ClamAVSentinel.App.ViewModels"
+             xmlns:l="using:ClamAVSentinel.App.Localization"
+             xmlns:c="using:ClamAVSentinel.App.Converters"
+             xmlns:s="using:ClamAVSentinel.Core.Scanning"
+             xmlns:st="using:ClamAVSentinel.Core.Settings"
+             x:Class="ClamAVSentinel.App.Views.Pages.SchedulerView"
+             x:DataType="vm:SchedulerViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.field">
+      <Setter Property="Width" Value="150" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="16">
+    <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <!-- Formulario (nuevo o editar) -->
+    <Border Classes="card" IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel Spacing="14" DataContext="{Binding Editor}" x:DataType="vm:ScheduleEditorViewModel">
+        <TextBlock Classes="headline-md" Text="{Binding Heading}" />
+
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Classes="field label" Text="{l:Tr SchType}" />
+          <Border Classes="sunken" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <RadioButton Classes="segment" GroupName="stype" Command="{Binding SetTypeCommand}" CommandParameter="{x:Static s:ScanType.Quick}"
+                           IsChecked="{Binding Type, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Quick}">
+                <TextBlock Classes="label" Text="{l:Tr TileQuickTitle}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="stype" Command="{Binding SetTypeCommand}" CommandParameter="{x:Static s:ScanType.Full}"
+                           IsChecked="{Binding Type, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Full}">
+                <TextBlock Classes="label" Text="{l:Tr TileFullTitle}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="stype" Command="{Binding SetTypeCommand}" CommandParameter="{x:Static s:ScanType.Custom}"
+                           IsChecked="{Binding Type, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Custom}">
+                <TextBlock Classes="label" Text="{l:Tr TileCustomTitle}" />
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="150,*" IsVisible="{Binding IsCustom}">
+          <TextBlock Classes="label" Text="{l:Tr SchFolders}" VerticalAlignment="Top" Margin="0,6,0,0" />
+          <StackPanel Grid.Column="1" Spacing="6">
+            <ItemsControl ItemsSource="{Binding Paths}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <TextBlock Classes="mono-sm" Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Content="{l:Tr PRemove}"
+                            Command="{Binding $parent[ItemsControl].((vm:ScheduleEditorViewModel)DataContext).RemoveFolderCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Command="{Binding AddFolderCommand}" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="sm" Data="{StaticResource Icon.folder_open}" />
+                <TextBlock Text="{l:Tr PAddFolder}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Classes="field label" Text="{l:Tr SchFrequency}" />
+          <Border Classes="sunken" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <RadioButton Classes="segment" GroupName="sfreq" Command="{Binding SetFrequencyCommand}" CommandParameter="{x:Static st:ScheduleFrequency.Daily}"
+                           IsChecked="{Binding Frequency, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Daily}">
+                <TextBlock Classes="label" Text="{l:Tr FreqDaily}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="sfreq" Command="{Binding SetFrequencyCommand}" CommandParameter="{x:Static st:ScheduleFrequency.Weekly}"
+                           IsChecked="{Binding Frequency, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Weekly}">
+                <TextBlock Classes="label" Text="{l:Tr FreqWeekly}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="sfreq" Command="{Binding SetFrequencyCommand}" CommandParameter="{x:Static st:ScheduleFrequency.Monthly}"
+                           IsChecked="{Binding Frequency, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Monthly}">
+                <TextBlock Classes="label" Text="{l:Tr FreqMonthly}" />
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" IsVisible="{Binding IsWeekly}">
+          <TextBlock Classes="field label" Text="{l:Tr SchDay}" />
+          <ComboBox Width="180" ItemsSource="{Binding DayNames}" SelectedIndex="{Binding DayOfWeekIndex}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" IsVisible="{Binding IsMonthly}" Spacing="12">
+          <TextBlock Classes="field label" Text="{l:Tr SchDayOfMonth}" />
+          <NumericUpDown Width="120" Minimum="1" Maximum="31" Increment="1" FormatString="0" Value="{Binding DayOfMonth}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr SchDayOfMonthHint}" VerticalAlignment="Center" IsVisible="{Binding ShowMonthHint}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Classes="field label" Text="{l:Tr SchTime}" />
+          <TimePicker ClockIdentifier="24HourClock" MinuteIncrement="5" SelectedTime="{Binding Time}" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="150,*">
+          <TextBlock Classes="label" Text="{l:Tr SchAction}" VerticalAlignment="Top" Margin="0,4,0,0" />
+          <StackPanel Grid.Column="1" Spacing="4">
+            <RadioButton GroupName="sact" Content="{l:Tr ActQuarantine}" IsChecked="{Binding Quarantine}" />
+            <RadioButton GroupName="sact" Content="{l:Tr ActReport}" IsChecked="{Binding !Quarantine, Mode=OneWay}" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Classes="field label" Text="{l:Tr SchEnabled}" />
+          <ToggleSwitch IsChecked="{Binding Enabled}" />
+        </StackPanel>
+
+        <Border Classes="divider" />
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="title" Text="{Binding Summary}" TextWrapping="Wrap" />
+            <TextBlock Classes="danger" Text="{Binding Error}" TextWrapping="Wrap"
+                       IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:Tr SchCancel}" Command="{Binding $parent[UserControl].((vm:SchedulerViewModel)DataContext).CancelEditCommand}" />
+            <Button Classes="primary" Content="{l:Tr SchSave}" Command="{Binding $parent[UserControl].((vm:SchedulerViewModel)DataContext).SaveCommand}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Sin análisis programados -->
+    <Border Classes="card" IsVisible="{Binding IsEmpty}">
+      <StackPanel Spacing="10" HorizontalAlignment="Center" Margin="0,24">
+        <PathIcon Width="36" Height="36" Data="{StaticResource Icon.schedule}" HorizontalAlignment="Center" />
+        <TextBlock Classes="headline-md" Text="{l:Tr SchEmpty}" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" Text="{l:Tr SchEmptyBody}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="460" />
+        <Button Classes="primary" Content="{l:Tr SchNew}" Command="{Binding NewCommand}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+      </StackPanel>
+    </Border>
+
+    <!-- Lista -->
+    <ItemsControl ItemsSource="{Binding Rows}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="12" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ScheduleRowViewModel">
+          <Border Classes="card">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <ToggleSwitch IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="title" Text="{Binding Description}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-sm muted" TextTrimming="CharacterEllipsis">
+                  <Run Text="{Binding TypeText}" /><Run Text=" · " /><Run Text="{Binding ActionText}" />
+                </TextBlock>
+                <TextBlock Classes="mono-sm" Text="{Binding NextText}" />
+              </StackPanel>
+              <WrapPanel Grid.Column="2" VerticalAlignment="Center">
+                <Button Command="{Binding RunNowCommand}" Margin="0,0,8,0">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Classes="sm" Data="{StaticResource Icon.play_arrow}" />
+                    <TextBlock Text="{l:Tr SchRunNow}" />
+                  </StackPanel>
+                </Button>
+                <Button Content="{l:Tr SchEdit}" Command="{Binding EditCommand}" Margin="0,0,8,0" />
+                <Button Classes="danger" Command="{Binding DeleteCommand}" ToolTip.Tip="{l:Tr SchDelete}">
+                  <PathIcon Classes="sm" Data="{StaticResource Icon.delete}" />
+                </Button>
+              </WrapPanel>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

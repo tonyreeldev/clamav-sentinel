@@ -16,7 +16,7 @@ namespace ClamAVSentinel.App.Services;
 /// del sistema, enciende el tiempo real y las unidades USB, mantiene el inicio con el sistema y las tareas
 /// programadas del SO al día con los ajustes, y avisa con notificaciones. Todo se reaplica al cambiar los ajustes.
 /// </summary>
-public sealed class ProtectionService : IAsyncDisposable
+public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
 {
     private readonly AppServices _services;
     private readonly INotifier _notifier;
@@ -123,6 +123,20 @@ public sealed class ProtectionService : IAsyncDisposable
         var started = _services.Scans.TryStart(request);
         return started.Started ? null : started.Error;
     }
+
+    /// <summary>"Reintentar" del panel: vuelve a activar el tiempo real con los ajustes actuales (siempre empieza de cero).</summary>
+    public Task RetryRealTimeAsync() =>
+        _services.Settings.Current.RealTime.Enabled ? RestartRealTimeAsync(_services.Settings.Current) : Task.CompletedTask;
+
+    RealTimeState IProtectionControl.RealTimeState => RealTime.State;
+    DateTimeOffset? IProtectionControl.RealTimePausedUntil => RealTime.PausedUntil;
+    string? IProtectionControl.RealTimeReason => RealTime.Reason;
+    IReadOnlyList<string> IProtectionControl.WatchedFolders => RealTime.WatchedFolders;
+    void IProtectionControl.PauseRealTime(TimeSpan duration) => RealTime.PauseFor(duration);
+    void IProtectionControl.ResumeRealTime() => RealTime.Resume();
+
+    /// <summary>Esta copia corre desde bin\Debug o bin\Release: no se registra al iniciar sesión.</summary>
+    public bool IsDevelopment => _exePath is not null && IsDevelopmentBuild(_exePath);
 
     public async ValueTask DisposeAsync()
     {

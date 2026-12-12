@@ -763,7 +763,7 @@
     <value>Starting…</value>
   </data>
   <data name="RealTimeStateActive" xml:space="preserve">
-    <value>Active</value>
+    <value>On</value>
   </data>
   <data name="RealTimeStateError" xml:space="preserve">
     <value>Error</value>
@@ -887,5 +887,266 @@
   </data>
   <data name="TrayTipError" xml:space="preserve">
     <value>ClamAV Sentinel: protection problem</value>
+  </data>
+  <data name="ProtCardTitle" xml:space="preserve">
+    <value>Protection</value>
+  </data>
+  <data name="ProtModeComplement" xml:space="preserve">
+    <value>Complement mode</value>
+  </data>
+  <data name="ProtModeSuite" xml:space="preserve">
+    <value>Suite mode</value>
+  </data>
+  <data name="ProtChecking" xml:space="preserve">
+    <value>Checking this computer's protection…</value>
+  </data>
+  <data name="ProtAntivirus" xml:space="preserve">
+    <value>System antivirus</value>
+  </data>
+  <data name="ProtAntivirusActive" xml:space="preserve">
+    <value>{0} (on)</value>
+  </data>
+  <data name="ProtAntivirusOff" xml:space="preserve">
+    <value>{0} (off)</value>
+  </data>
+  <data name="ProtAntivirusNone" xml:space="preserve">
+    <value>No active antivirus detected</value>
+  </data>
+  <data name="ProtAntivirusMac" xml:space="preserve">
+    <value>macOS XProtect (basic)</value>
+  </data>
+  <data name="ProtRealTime" xml:space="preserve">
+    <value>Real-time</value>
+  </data>
+  <data name="ProtWatching" xml:space="preserve">
+    <value>Watching: {0}</value>
+  </data>
+  <data name="ProtTurnOn" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="ProtTurnOff" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="ProtPause" xml:space="preserve">
+    <value>Pause 1 h</value>
+  </data>
+  <data name="ProtResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="ProtRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="ProtConfigure" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ProtLimitsComplement" xml:space="preserve">
+    <value>Second opinion: {0} is still your main protection. ClamAV checks files after they are saved; it does not block programs before they open.</value>
+  </data>
+  <data name="ProtLimitsSuite" xml:space="preserve">
+    <value>Basic protection: ClamAV checks files after they are saved and does not block programs before they open. It does not replace a full antivirus.</value>
+  </data>
+  <data name="PageProtectionTitle" xml:space="preserve">
+    <value>Protection and settings</value>
+  </data>
+  <data name="NavProtection" xml:space="preserve">
+    <value>Protection</value>
+  </data>
+  <data name="PModeTitle" xml:space="preserve">
+    <value>Protection mode</value>
+  </data>
+  <data name="PModeBody" xml:space="preserve">
+    <value>Automatic: complement if another antivirus is on, suite if not.</value>
+  </data>
+  <data name="PModeAuto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="PModeComplement" xml:space="preserve">
+    <value>Complement</value>
+  </data>
+  <data name="PModeSuite" xml:space="preserve">
+    <value>Suite</value>
+  </data>
+  <data name="PModeNow" xml:space="preserve">
+    <value>Now: {0}</value>
+  </data>
+  <data name="PRealTimeTitle" xml:space="preserve">
+    <value>Real-time protection</value>
+  </data>
+  <data name="PRealTimeBody" xml:space="preserve">
+    <value>Checks new or modified files in the watched folders.</value>
+  </data>
+  <data name="PLevelTitle" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="LevelSafe" xml:space="preserve">
+    <value>Safe</value>
+  </data>
+  <data name="LevelSafeBody" xml:space="preserve">
+    <value>Executables and scripts only; no automatic quarantine.</value>
+  </data>
+  <data name="LevelBalanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="LevelBalancedBody" xml:space="preserve">
+    <value>Executables, macro documents, PDFs and archives; automatic quarantine.</value>
+  </data>
+  <data name="LevelStrict" xml:space="preserve">
+    <value>Strict</value>
+  </data>
+  <data name="LevelStrictBody" xml:space="preserve">
+    <value>All of the above plus text, rechecked on every change; automatic quarantine.</value>
+  </data>
+  <data name="LevelExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="LevelExpertBody" xml:space="preserve">
+    <value>All files; no automatic quarantine (you decide).</value>
+  </data>
+  <data name="PFoldersTitle" xml:space="preserve">
+    <value>Watched folders</value>
+  </data>
+  <data name="PFoldersBody" xml:space="preserve">
+    <value>The mode's folders are always watched; you can add more.</value>
+  </data>
+  <data name="PFolderByMode" xml:space="preserve">
+    <value>by the mode</value>
+  </data>
+  <data name="PAddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="PRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="PUsbTitle" xml:space="preserve">
+    <value>USB drives</value>
+  </data>
+  <data name="PUsbBody" xml:space="preserve">
+    <value>When one is connected, scans the top level and risky files.</value>
+  </data>
+  <data name="PStartupTitle" xml:space="preserve">
+    <value>Start with the system</value>
+  </data>
+  <data name="PStartupBody" xml:space="preserve">
+    <value>Starts in the tray when you sign in.</value>
+  </data>
+  <data name="PStartupDev" xml:space="preserve">
+    <value>Development build: it is not registered at sign-in.</value>
+  </data>
+  <data name="PTrayTitle" xml:space="preserve">
+    <value>Close to tray</value>
+  </data>
+  <data name="PTrayBody" xml:space="preserve">
+    <value>Closing the window keeps protection running in the tray.</value>
+  </data>
+  <data name="PNotifyTitle" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="PNotifyBody" xml:space="preserve">
+    <value>System alerts for threats, antivirus turned off and scheduled scans.</value>
+  </data>
+  <data name="PThreatsOnlyTitle" xml:space="preserve">
+    <value>Threats and alerts only</value>
+  </data>
+  <data name="PThreatsOnlyBody" xml:space="preserve">
+    <value>No alerts for clean scans or connected drives.</value>
+  </data>
+  <data name="PageSchedulerTitle" xml:space="preserve">
+    <value>Scheduled scans</value>
+  </data>
+  <data name="NavScheduler" xml:space="preserve">
+    <value>Scheduler</value>
+  </data>
+  <data name="SchNew" xml:space="preserve">
+    <value>New scheduled scan</value>
+  </data>
+  <data name="SchEmpty" xml:space="preserve">
+    <value>No scheduled scans</value>
+  </data>
+  <data name="SchEmptyBody" xml:space="preserve">
+    <value>Schedule a daily quick scan or a weekly full scan to check the computer even when you forget.</value>
+  </data>
+  <data name="SchNext" xml:space="preserve">
+    <value>Next: {0}</value>
+  </data>
+  <data name="SchNextNone" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="SchRunNow" xml:space="preserve">
+    <value>Run now</value>
+  </data>
+  <data name="SchEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="SchDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SchDeleteConfirmTitle" xml:space="preserve">
+    <value>Delete this scheduled scan?</value>
+  </data>
+  <data name="SchDeleteConfirmBody" xml:space="preserve">
+    <value>{0}. It is also removed from the system scheduler.</value>
+  </data>
+  <data name="SchEditorEdit" xml:space="preserve">
+    <value>Edit scheduled scan</value>
+  </data>
+  <data name="SchType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="SchFolders" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="SchNeedFolders" xml:space="preserve">
+    <value>Choose at least one folder.</value>
+  </data>
+  <data name="SchFrequency" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="FreqDaily" xml:space="preserve">
+    <value>Daily</value>
+  </data>
+  <data name="FreqWeekly" xml:space="preserve">
+    <value>Weekly</value>
+  </data>
+  <data name="FreqMonthly" xml:space="preserve">
+    <value>Monthly</value>
+  </data>
+  <data name="SchTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="SchDay" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="SchDayOfMonth" xml:space="preserve">
+    <value>Day of the month</value>
+  </data>
+  <data name="SchDayOfMonthHint" xml:space="preserve">
+    <value>If the month is shorter, its last day is used.</value>
+  </data>
+  <data name="SchAction" xml:space="preserve">
+    <value>If threats are found</value>
+  </data>
+  <data name="ActQuarantine" xml:space="preserve">
+    <value>Quarantine them</value>
+  </data>
+  <data name="ActReport" xml:space="preserve">
+    <value>Only notify</value>
+  </data>
+  <data name="SchActionQuarantineShort" xml:space="preserve">
+    <value>quarantine</value>
+  </data>
+  <data name="SchActionReportShort" xml:space="preserve">
+    <value>notify only</value>
+  </data>
+  <data name="SchEnabled" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="SchSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SchCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SchStarted" xml:space="preserve">
+    <value>Scan started: see it in Scan.</value>
   </data>
 </root>

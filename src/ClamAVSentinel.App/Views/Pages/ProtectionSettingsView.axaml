@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ClamAVSentinel.App.ViewModels"
+             xmlns:l="using:ClamAVSentinel.App.Localization"
+             xmlns:c="using:ClamAVSentinel.App.Converters"
+             xmlns:st="using:ClamAVSentinel.Core.Settings"
+             x:Class="ClamAVSentinel.App.Views.Pages.ProtectionSettingsView"
+             x:DataType="vm:ProtectionSettingsViewModel">
+  <UserControl.Styles>
+    <!-- Fila de ajuste: título y explicación a la izquierda, interruptor a la derecha (diseño de Stitch). -->
+    <Style Selector="Grid.setting">
+      <Setter Property="Margin" Value="0,4" />
+    </Style>
+    <Style Selector="RadioButton.level">
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="16">
+    <!-- Modo -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PModeTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PModeBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="badge" VerticalAlignment="Top">
+            <TextBlock Text="{Binding ModeNowText}" />
+          </Border>
+        </Grid>
+        <Border Classes="sunken" Padding="4" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <RadioButton Classes="segment" GroupName="pmode" Command="{Binding SetModeCommand}" CommandParameter="{x:Static st:ProtectionModeSetting.Auto}"
+                         IsChecked="{Binding Mode, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Auto}">
+              <TextBlock Classes="label" Text="{l:Tr PModeAuto}" />
+            </RadioButton>
+            <RadioButton Classes="segment" GroupName="pmode" Command="{Binding SetModeCommand}" CommandParameter="{x:Static st:ProtectionModeSetting.Complement}"
+                         IsChecked="{Binding Mode, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Complement}">
+              <TextBlock Classes="label" Text="{l:Tr PModeComplement}" />
+            </RadioButton>
+            <RadioButton Classes="segment" GroupName="pmode" Command="{Binding SetModeCommand}" CommandParameter="{x:Static st:ProtectionModeSetting.Suite}"
+                         IsChecked="{Binding Mode, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Suite}">
+              <TextBlock Classes="label" Text="{l:Tr PModeSuite}" />
+            </RadioButton>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- Tiempo real -->
+    <Border Classes="card">
+      <StackPanel Spacing="14">
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PRealTimeTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PRealTimeBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding RealTimeEnabled}" VerticalAlignment="Center" />
+        </Grid>
+
+        <StackPanel Spacing="6" IsEnabled="{Binding RealTimeEnabled}">
+          <TextBlock Classes="label" Text="{l:Tr PLevelTitle}" />
+          <ItemsControl ItemsSource="{Binding Levels}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LevelOption">
+                <RadioButton Classes="level" GroupName="plevel"
+                             IsChecked="{Binding IsSelected, Mode=OneWay}"
+                             Command="{Binding $parent[UserControl].((vm:ProtectionSettingsViewModel)DataContext).SelectLevelCommand}" CommandParameter="{Binding}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="title" Text="{Binding Name}" />
+                    <TextBlock Classes="body-sm muted" Text="{Binding Body}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <Border Classes="divider" />
+
+        <StackPanel Spacing="8" IsEnabled="{Binding RealTimeEnabled}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="title" Text="{l:Tr PFoldersTitle}" />
+              <TextBlock Classes="body-sm muted" Text="{l:Tr PFoldersBody}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1" Command="{Binding AddFolderCommand}" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="sm" Data="{StaticResource Icon.add}" />
+                <TextBlock Text="{l:Tr PAddFolder}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Border Classes="sunken">
+            <ItemsControl ItemsSource="{Binding Folders}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FolderRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                    <TextBlock Classes="mono-sm" Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="body-sm muted" Text="{l:Tr PFolderByMode}" IsVisible="{Binding ByMode}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Content="{l:Tr PRemove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+
+        <Border Classes="divider" />
+
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PUsbTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PUsbBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding WatchUsb}" VerticalAlignment="Center" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Aplicación -->
+    <Border Classes="card">
+      <StackPanel Spacing="14">
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PStartupTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PStartupBody}" TextWrapping="Wrap" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PStartupDev}" TextWrapping="Wrap" IsVisible="{Binding IsDevelopment}" FontStyle="Italic" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartWithSystem}" VerticalAlignment="Center" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PTrayTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PTrayBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding CloseToTray}" VerticalAlignment="Center" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PNotifyTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PNotifyBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotificationsEnabled}" VerticalAlignment="Center" />
+        </Grid>
+        <Grid Classes="setting" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsEnabled}" Margin="24,0,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PThreatsOnlyTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PThreatsOnlyBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding ThreatsOnly}" VerticalAlignment="Center" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

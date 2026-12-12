@@ -167,6 +167,18 @@
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+  <!-- Aviso dentro de una tarjeta (p. ej. antivirus del equipo apagado). -->
+  <Style Selector="Border.alert.error">
+    <Setter Property="Background" Value="{DynamicResource ErrorContainer}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+  <Style Selector="Border.alert.error TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource OnErrorContainer}" />
+  </Style>
+  <Style Selector="Border.alert.error PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource OnErrorContainer}" />
+  </Style>
   <Style Selector="Ellipse.dot">
     <Setter Property="Width" Value="8" />
     <Setter Property="Height" Value="8" />

@@ -37,6 +37,11 @@ public partial class DashboardViewModel : PageViewModel
         Refresh();
     }
 
+    /// <summary>Tarjeta "Protección" (null en el diseñador).</summary>
+    public ProtectionCardViewModel? Protection { get; init; }
+
+    public bool HasProtection => Protection is not null;
+
     public override string Title => Strings.Get("PageDashboardTitle");
     public override string IconKey => "dashboard";
     public override string NavTitle => Strings.Get("NavDashboard");

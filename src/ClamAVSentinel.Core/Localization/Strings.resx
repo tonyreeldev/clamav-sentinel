@@ -757,16 +757,16 @@
     <value>ClamAV Sentinel ya está abierto, pero no respondió. Espera unos segundos e inténtalo de nuevo; si sigue igual, ciérralo y vuelve a abrirlo.</value>
   </data>
   <data name="RealTimeStateOff" xml:space="preserve">
-    <value>Apagada</value>
+    <value>Apagado</value>
   </data>
   <data name="RealTimeStateStarting" xml:space="preserve">
     <value>Iniciando…</value>
   </data>
   <data name="RealTimeStateActive" xml:space="preserve">
-    <value>Activa</value>
+    <value>Activo</value>
   </data>
   <data name="RealTimeStateError" xml:space="preserve">
-    <value>Error</value>
+    <value>Con error</value>
   </data>
   <data name="RealTimePausedUntil" xml:space="preserve">
     <value>En pausa hasta las {0}</value>
@@ -887,5 +887,266 @@
   </data>
   <data name="TrayTipError" xml:space="preserve">
     <value>ClamAV Sentinel: protección con problemas</value>
+  </data>
+  <data name="ProtCardTitle" xml:space="preserve">
+    <value>Protección</value>
+  </data>
+  <data name="ProtModeComplement" xml:space="preserve">
+    <value>Modo complemento</value>
+  </data>
+  <data name="ProtModeSuite" xml:space="preserve">
+    <value>Modo suite</value>
+  </data>
+  <data name="ProtChecking" xml:space="preserve">
+    <value>Comprobando la protección del equipo…</value>
+  </data>
+  <data name="ProtAntivirus" xml:space="preserve">
+    <value>Antivirus del equipo</value>
+  </data>
+  <data name="ProtAntivirusActive" xml:space="preserve">
+    <value>{0} (activo)</value>
+  </data>
+  <data name="ProtAntivirusOff" xml:space="preserve">
+    <value>{0} (apagado)</value>
+  </data>
+  <data name="ProtAntivirusNone" xml:space="preserve">
+    <value>No se detectó ninguno activo</value>
+  </data>
+  <data name="ProtAntivirusMac" xml:space="preserve">
+    <value>XProtect de macOS (básico)</value>
+  </data>
+  <data name="ProtRealTime" xml:space="preserve">
+    <value>Tiempo real</value>
+  </data>
+  <data name="ProtWatching" xml:space="preserve">
+    <value>Vigila: {0}</value>
+  </data>
+  <data name="ProtTurnOn" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="ProtTurnOff" xml:space="preserve">
+    <value>Apagar</value>
+  </data>
+  <data name="ProtPause" xml:space="preserve">
+    <value>Pausar 1 h</value>
+  </data>
+  <data name="ProtResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="ProtRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="ProtConfigure" xml:space="preserve">
+    <value>Configurar</value>
+  </data>
+  <data name="ProtLimitsComplement" xml:space="preserve">
+    <value>Segunda opinión: {0} sigue siendo tu protección principal. ClamAV revisa los archivos después de guardarse; no bloquea programas antes de abrirse.</value>
+  </data>
+  <data name="ProtLimitsSuite" xml:space="preserve">
+    <value>Protección básica: ClamAV revisa los archivos después de guardarse y no bloquea programas antes de abrirse. No reemplaza a un antivirus completo.</value>
+  </data>
+  <data name="PageProtectionTitle" xml:space="preserve">
+    <value>Protección y ajustes</value>
+  </data>
+  <data name="NavProtection" xml:space="preserve">
+    <value>Protección</value>
+  </data>
+  <data name="PModeTitle" xml:space="preserve">
+    <value>Modo de protección</value>
+  </data>
+  <data name="PModeBody" xml:space="preserve">
+    <value>Automático: complemento si hay otro antivirus activo, suite si no.</value>
+  </data>
+  <data name="PModeAuto" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="PModeComplement" xml:space="preserve">
+    <value>Complemento</value>
+  </data>
+  <data name="PModeSuite" xml:space="preserve">
+    <value>Suite</value>
+  </data>
+  <data name="PModeNow" xml:space="preserve">
+    <value>Ahora: {0}</value>
+  </data>
+  <data name="PRealTimeTitle" xml:space="preserve">
+    <value>Protección en tiempo real</value>
+  </data>
+  <data name="PRealTimeBody" xml:space="preserve">
+    <value>Revisa los archivos nuevos o modificados en las carpetas vigiladas.</value>
+  </data>
+  <data name="PLevelTitle" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="LevelSafe" xml:space="preserve">
+    <value>Seguro</value>
+  </data>
+  <data name="LevelSafeBody" xml:space="preserve">
+    <value>Solo ejecutables y scripts; sin cuarentena automática.</value>
+  </data>
+  <data name="LevelBalanced" xml:space="preserve">
+    <value>Equilibrado</value>
+  </data>
+  <data name="LevelBalancedBody" xml:space="preserve">
+    <value>Ejecutables, documentos con macros, PDF y comprimidos; cuarentena automática.</value>
+  </data>
+  <data name="LevelStrict" xml:space="preserve">
+    <value>Estricto</value>
+  </data>
+  <data name="LevelStrictBody" xml:space="preserve">
+    <value>Lo anterior más texto, y vuelve a revisar al modificar; cuarentena automática.</value>
+  </data>
+  <data name="LevelExpert" xml:space="preserve">
+    <value>Experto</value>
+  </data>
+  <data name="LevelExpertBody" xml:space="preserve">
+    <value>Todos los archivos; sin cuarentena automática (decides tú).</value>
+  </data>
+  <data name="PFoldersTitle" xml:space="preserve">
+    <value>Carpetas vigiladas</value>
+  </data>
+  <data name="PFoldersBody" xml:space="preserve">
+    <value>Las del modo se vigilan siempre; puedes sumar otras.</value>
+  </data>
+  <data name="PFolderByMode" xml:space="preserve">
+    <value>por el modo</value>
+  </data>
+  <data name="PAddFolder" xml:space="preserve">
+    <value>Añadir carpeta</value>
+  </data>
+  <data name="PRemove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="PUsbTitle" xml:space="preserve">
+    <value>Unidades USB</value>
+  </data>
+  <data name="PUsbBody" xml:space="preserve">
+    <value>Al conectar una, analiza el primer nivel y los archivos de riesgo.</value>
+  </data>
+  <data name="PStartupTitle" xml:space="preserve">
+    <value>Iniciar con el sistema</value>
+  </data>
+  <data name="PStartupBody" xml:space="preserve">
+    <value>Arranca en la bandeja al iniciar sesión.</value>
+  </data>
+  <data name="PStartupDev" xml:space="preserve">
+    <value>Compilación de desarrollo: no se registra al iniciar sesión.</value>
+  </data>
+  <data name="PTrayTitle" xml:space="preserve">
+    <value>Cerrar a la bandeja</value>
+  </data>
+  <data name="PTrayBody" xml:space="preserve">
+    <value>Al cerrar la ventana, la protección sigue activa en la bandeja.</value>
+  </data>
+  <data name="PNotifyTitle" xml:space="preserve">
+    <value>Notificaciones</value>
+  </data>
+  <data name="PNotifyBody" xml:space="preserve">
+    <value>Avisos del sistema para amenazas, antivirus apagado y análisis programados.</value>
+  </data>
+  <data name="PThreatsOnlyTitle" xml:space="preserve">
+    <value>Solo amenazas y alertas</value>
+  </data>
+  <data name="PThreatsOnlyBody" xml:space="preserve">
+    <value>Sin avisos de análisis limpios ni de unidades conectadas.</value>
+  </data>
+  <data name="PageSchedulerTitle" xml:space="preserve">
+    <value>Análisis programados</value>
+  </data>
+  <data name="NavScheduler" xml:space="preserve">
+    <value>Programador</value>
+  </data>
+  <data name="SchNew" xml:space="preserve">
+    <value>Nuevo análisis programado</value>
+  </data>
+  <data name="SchEmpty" xml:space="preserve">
+    <value>No hay análisis programados</value>
+  </data>
+  <data name="SchEmptyBody" xml:space="preserve">
+    <value>Programa un análisis rápido diario o uno completo semanal para revisar el equipo aunque no te acuerdes.</value>
+  </data>
+  <data name="SchNext" xml:space="preserve">
+    <value>Próximo: {0}</value>
+  </data>
+  <data name="SchNextNone" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="SchRunNow" xml:space="preserve">
+    <value>Ejecutar ahora</value>
+  </data>
+  <data name="SchEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="SchDelete" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="SchDeleteConfirmTitle" xml:space="preserve">
+    <value>¿Borrar este análisis programado?</value>
+  </data>
+  <data name="SchDeleteConfirmBody" xml:space="preserve">
+    <value>{0}. También se quita del programador del sistema.</value>
+  </data>
+  <data name="SchEditorEdit" xml:space="preserve">
+    <value>Editar análisis programado</value>
+  </data>
+  <data name="SchType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="SchFolders" xml:space="preserve">
+    <value>Carpetas</value>
+  </data>
+  <data name="SchNeedFolders" xml:space="preserve">
+    <value>Elige al menos una carpeta.</value>
+  </data>
+  <data name="SchFrequency" xml:space="preserve">
+    <value>Frecuencia</value>
+  </data>
+  <data name="FreqDaily" xml:space="preserve">
+    <value>Diario</value>
+  </data>
+  <data name="FreqWeekly" xml:space="preserve">
+    <value>Semanal</value>
+  </data>
+  <data name="FreqMonthly" xml:space="preserve">
+    <value>Mensual</value>
+  </data>
+  <data name="SchTime" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="SchDay" xml:space="preserve">
+    <value>Día</value>
+  </data>
+  <data name="SchDayOfMonth" xml:space="preserve">
+    <value>Día del mes</value>
+  </data>
+  <data name="SchDayOfMonthHint" xml:space="preserve">
+    <value>Si el mes es más corto, se usa su último día.</value>
+  </data>
+  <data name="SchAction" xml:space="preserve">
+    <value>Si encuentra amenazas</value>
+  </data>
+  <data name="ActQuarantine" xml:space="preserve">
+    <value>Ponerlas en cuarentena</value>
+  </data>
+  <data name="ActReport" xml:space="preserve">
+    <value>Solo avisar</value>
+  </data>
+  <data name="SchActionQuarantineShort" xml:space="preserve">
+    <value>cuarentena</value>
+  </data>
+  <data name="SchActionReportShort" xml:space="preserve">
+    <value>solo aviso</value>
+  </data>
+  <data name="SchEnabled" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="SchSave" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="SchCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="SchStarted" xml:space="preserve">
+    <value>Análisis iniciado: míralo en Análisis.</value>
   </data>
 </root>

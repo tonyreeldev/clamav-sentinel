@@ -8,6 +8,7 @@ using ClamAVSentinel.App.Views;
 using ClamAVSentinel.Core.Paths;
 using ClamAVSentinel.Core.Quarantine;
 using ClamAVSentinel.Core.Scanning;
+using ClamAVSentinel.Core.Settings;
 using ClamAVSentinel.App.ViewModels;
 
 namespace ClamAVSentinel.App.Tests;
@@ -64,10 +65,10 @@ public class Screenshots
         {
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             foreach (var (w, h) in new[] { (1120, 720), (900, 620) })
-            foreach (var page in new[] { 0, 1, 2, 3 })
+            foreach (var page in new[] { 0, 1, 2, 3, 4, 5 })
             {
                 Application.Current!.RequestedThemeVariant = theme;
-                var vm = App.CreateMainViewModel(services, new NullDialogs());
+                var vm = App.CreateMainViewModel(services, new NullDialogs(), FakeProtection.WithDefender());
                 vm.CurrentPage = vm.Pages[page];
                 var window = new MainWindow { DataContext = vm, Width = w, Height = h };
                 window.Show();
@@ -76,12 +77,41 @@ public class Screenshots
                 frame?.Save(Path.Combine(dir, $"{theme}-{w}x{h}-p{page}.png"), new PngBitmapEncoderOptions());
                 window.Close();
             }
+            // Pantallas de protección con datos de ejemplo: antivirus apagado (banner rojo) y el programador editando.
+            services.Settings.Update(s => s with
+            {
+                Schedules =
+                [
+                    new ScheduledScanSettings { Type = ScanType.Quick, Frequency = ScheduleFrequency.Daily, Time = new TimeOnly(12, 30) },
+                    new ScheduledScanSettings { Type = ScanType.Full, Frequency = ScheduleFrequency.Weekly, DayOfWeek = DayOfWeek.Friday, Time = new TimeOnly(21, 0), Action = ScheduledAction.ReportOnly },
+                ],
+            });
+            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            foreach (var state in new[] { "lost", "editor" })
+            {
+                Application.Current!.RequestedThemeVariant = theme;
+                var fake = FakeProtection.WithDefender(on: state != "lost");
+                fake.AntivirusLost = state == "lost";
+                var vm = App.CreateMainViewModel(services, new NullDialogs(), fake);
+                if (state == "editor")
+                {
+                    var scheduler = vm.Pages.OfType<SchedulerViewModel>().Single();
+                    vm.CurrentPage = scheduler;
+                    scheduler.Rows[1].EditCommand.Execute(null);
+                }
+                var window = new MainWindow { DataContext = vm, Width = 1120, Height = 900 };
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+                using var frame = window.CaptureRenderedFrame();
+                frame?.Save(Path.Combine(dir, $"{theme}-prot-{state}.png"), new PngBitmapEncoderOptions());
+                window.Close();
+            }
             // Estados del análisis con datos de ejemplo (no hace falta ClamAV para revisar el diseño).
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             foreach (var state in new[] { "running", "result" })
             {
                 Application.Current!.RequestedThemeVariant = theme;
-                var vm = App.CreateMainViewModel(services, new NullDialogs());
+                var vm = App.CreateMainViewModel(services, new NullDialogs(), FakeProtection.WithDefender());
                 var scan = vm.Pages.OfType<ScanViewModel>().Single();
                 vm.CurrentPage = scan;
                 vm.AdvancedMode = true;
