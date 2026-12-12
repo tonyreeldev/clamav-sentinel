@@ -1,5 +1,6 @@
 using ClamAVSentinel.Core.Engine;
 using ClamAVSentinel.Core.Engine.Clamd;
+using ClamAVSentinel.Core.Protection;
 using ClamAVSentinel.Platform.MacOS;
 using ClamAVSentinel.Platform.Windows;
 
@@ -68,6 +69,16 @@ public static class PlatformDefaults
         if (OperatingSystem.IsMacOS())
             return new MacStartupRegistration();
         return null;
+    }
+
+    /// <summary>Sonda de la protección del equipo (spec 5.0). Linux, por ahora, como macOS: sin antivirus del sistema.</summary>
+    public static IProtectionProbe CreateProtectionProbe()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return new WindowsProtectionProbe();
+        }
+        return new MacProtectionProbe();
     }
 }
 

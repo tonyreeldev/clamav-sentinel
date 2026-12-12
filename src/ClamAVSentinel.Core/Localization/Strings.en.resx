@@ -720,4 +720,31 @@
   <data name="ScheduleMonthlyOrLast" xml:space="preserve">
     <value>On day {0} of every month (or the last day) at {1}</value>
   </data>
+  <data name="ProtectionReasonForcedComplement" xml:space="preserve">
+    <value>Complement mode chosen in settings.</value>
+  </data>
+  <data name="ProtectionReasonForcedSuite" xml:space="preserve">
+    <value>Suite mode chosen in settings.</value>
+  </data>
+  <data name="ProtectionReasonMacOS" xml:space="preserve">
+    <value>macOS has no full antivirus (XProtect is basic): ClamAV Sentinel works as a suite, with basic protection.</value>
+  </data>
+  <data name="ProtectionReasonActiveAntivirus" xml:space="preserve">
+    <value>{0} is active with real-time protection: ClamAV Sentinel works as a complement (second opinion).</value>
+  </data>
+  <data name="ProtectionReasonNoActiveAntivirus" xml:space="preserve">
+    <value>No antivirus with real-time protection is active: ClamAV Sentinel works as a suite, with basic protection.</value>
+  </data>
+  <data name="ProtectionReasonDetectionFailed" xml:space="preserve">
+    <value>The computer's protection could not be checked: to be safe, ClamAV Sentinel works as a suite.</value>
+  </data>
+  <data name="ProtectionLostTitle" xml:space="preserve">
+    <value>The computer's antivirus was turned off</value>
+  </data>
+  <data name="ProtectionLostText" xml:space="preserve">
+    <value>{0} stopped protecting in real time. If you didn't turn it off, it may be a sign of malware: check it as soon as possible.</value>
+  </data>
+  <data name="ProtectionRestoredText" xml:space="preserve">
+    <value>{0} is protecting in real time again.</value>
+  </data>
 </root>

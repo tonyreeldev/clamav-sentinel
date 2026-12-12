@@ -10,4 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ClamAVSentinel.Core\ClamAVSentinel.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="11.0.1" />
+  </ItemGroup>
 </Project>
