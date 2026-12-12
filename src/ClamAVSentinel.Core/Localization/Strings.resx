@@ -816,4 +816,76 @@
   <data name="SchedulerCommandTimedOut" xml:space="preserve">
     <value>{0} no respondió a tiempo.</value>
   </data>
+  <data name="NotifyThreatBlockedTitle" xml:space="preserve">
+    <value>Amenaza bloqueada</value>
+  </data>
+  <data name="NotifyThreatBlockedBody" xml:space="preserve">
+    <value>{0} se movió a cuarentena ({1}).</value>
+  </data>
+  <data name="NotifyThreatDetectedTitle" xml:space="preserve">
+    <value>Amenaza detectada</value>
+  </data>
+  <data name="NotifyThreatDetectedBody" xml:space="preserve">
+    <value>{0} ({1}). No se puso en cuarentena: revísalo en el historial.</value>
+  </data>
+  <data name="NotifyThreatNotIsolatedBody" xml:space="preserve">
+    <value>{0} ({1}). No se pudo poner en cuarentena: {2}</value>
+  </data>
+  <data name="ProtectionRestoredTitle" xml:space="preserve">
+    <value>El antivirus del equipo volvió a protegerte</value>
+  </data>
+  <data name="NotifyUsbTitle" xml:space="preserve">
+    <value>Unidad conectada: {0}</value>
+  </data>
+  <data name="NotifyUsbBody" xml:space="preserve">
+    <value>Analizando el primer nivel y los archivos de riesgo ({0}).</value>
+  </data>
+  <data name="NotifyUsbBusyBody" xml:space="preserve">
+    <value>Hay otro análisis en curso; analízala desde Análisis cuando termine.</value>
+  </data>
+  <data name="NotifyScheduledCleanTitle" xml:space="preserve">
+    <value>Análisis programado: sin amenazas</value>
+  </data>
+  <data name="NotifyScheduledCleanBody" xml:space="preserve">
+    <value>{0} archivos analizados.</value>
+  </data>
+  <data name="NotifyScheduledThreatsTitle" xml:space="preserve">
+    <value>Análisis programado: {0} amenazas</value>
+  </data>
+  <data name="NotifyScheduledThreatsBody" xml:space="preserve">
+    <value>{0} archivos analizados; {1} en cuarentena.</value>
+  </data>
+  <data name="NotifyScheduledFailedTitle" xml:space="preserve">
+    <value>El análisis programado no pudo terminar</value>
+  </data>
+  <data name="ScheduledNotFound" xml:space="preserve">
+    <value>El análisis programado {0} ya no existe en los ajustes; se quita del programador del sistema.</value>
+  </data>
+  <data name="ScheduledDisabled" xml:space="preserve">
+    <value>El análisis programado {0} está desactivado; no se ejecuta.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Abrir ClamAV Sentinel</value>
+  </data>
+  <data name="TrayQuickScan" xml:space="preserve">
+    <value>Análisis rápido</value>
+  </data>
+  <data name="TrayPause" xml:space="preserve">
+    <value>Pausar tiempo real 1 h</value>
+  </data>
+  <data name="TrayResume" xml:space="preserve">
+    <value>Reanudar tiempo real</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Salir</value>
+  </data>
+  <data name="TrayTipOk" xml:space="preserve">
+    <value>ClamAV Sentinel: protección activa</value>
+  </data>
+  <data name="TrayTipWarning" xml:space="preserve">
+    <value>ClamAV Sentinel: requiere atención</value>
+  </data>
+  <data name="TrayTipError" xml:space="preserve">
+    <value>ClamAV Sentinel: protección con problemas</value>
+  </data>
 </root>

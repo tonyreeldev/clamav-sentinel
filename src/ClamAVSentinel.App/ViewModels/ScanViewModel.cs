@@ -45,6 +45,12 @@ public partial class ScanViewModel : PageViewModel
         scans.ProgressChanged += (_, p) => Dispatcher.UIThread.Post(() => OnProgress(p));
         scans.StateChanged += (_, e) => Dispatcher.UIThread.Post(() => OnState(e));
         scans.Finished += (_, r) => Dispatcher.UIThread.Post(() => OnFinished(r));
+        // Una sesión que no arrancó esta pantalla (bandeja, programador, USB) también se muestra aquí.
+        scans.SessionStarted += (_, s) => Dispatcher.UIThread.Post(() =>
+        {
+            if (s.Id != _sessionId && s.IsActive)
+                Follow(s);
+        });
         settings.Changed += (_, s) => Dispatcher.UIThread.Post(() => LoadOptions(s));
     }
 
@@ -227,8 +233,15 @@ public partial class ScanViewModel : PageViewModel
             Phase = ScanPhase.Idle;
             return;
         }
-        var session = started.Session!;
+        Follow(started.Session!);
+    }
+
+    /// <summary>Pasa a mostrar <paramref name="session"/> (la propia o una lanzada desde la bandeja, el programador o un USB).</summary>
+    private void Follow(ScanSession session)
+    {
         _sessionId = session.Id;
+        StartError = null;
+        Result = null;
         IsPaused = false;
         Threats = 0;
         ScannedText = "0";

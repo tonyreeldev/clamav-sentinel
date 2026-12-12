@@ -6,8 +6,11 @@ using Avalonia.Styling;
 using ClamAVSentinel.App.Services;
 using ClamAVSentinel.App.ViewModels;
 using ClamAVSentinel.App.Views;
+using Avalonia.Threading;
+using ClamAVSentinel.Core.Instance;
 using ClamAVSentinel.Core.Localization;
 using ClamAVSentinel.Core.Settings;
+using ClamAVSentinel.Platform;
 
 namespace ClamAVSentinel.App;
 
@@ -15,23 +18,168 @@ public partial class App : Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
+    /// <summary>Instancia única ya adquirida por <see cref="Program"/> (null en pruebas y en el diseñador).</summary>
+    internal static SingleInstance? Instance { get; set; }
+
+    /// <summary>Arranque con <c>--background</c> (inicio con el sistema): solo bandeja, sin ventana.</summary>
+    internal static bool StartInBackground { get; set; }
+
+    private IClassicDesktopStyleApplicationLifetime? _desktop;
+    private AppServices? _services;
+    private ProtectionService? _protection;
+    private TrayController? _tray;
+    private MainWindow? _window;
+    private MainWindowViewModel? _main;
+    private bool _exiting;
+
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var services = AppServices.ForCurrentUser();
+            _desktop = desktop;
+            // La app sigue en la bandeja con la ventana cerrada; solo "Salir" la termina.
+            desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+            var services = _services = AppServices.ForCurrentUser();
             ApplyLanguage(services.Settings.Current);
             ApplyTheme(services.Settings.Current.Theme);
             services.Settings.Changed += (_, s) => ApplyTheme(s.Theme);
 
-            var window = new MainWindow();
-            window.DataContext = CreateMainViewModel(services, new Dialogs(() => window));
+            var notifier = PlatformDefaults.CreateNotifier(services.Engine.Runner);
+            notifier.Activated += argument => Dispatcher.UIThread.Post(() => ShowWindow(argument));
+            _protection = new ProtectionService(
+                services,
+                notifier,
+                PlatformDefaults.CreateProtectionProbe(),
+                PlatformDefaults.CreateStartupRegistration(),
+                PlatformDefaults.CreateSchedulerBackend(services.Engine.Runner));
+
+            var window = _window = new MainWindow();
+            _main = CreateMainViewModel(services, new Dialogs(() => window));
+            window.DataContext = _main;
             window.Attach(services.Settings);
-            desktop.MainWindow = window;
-            // Al salir se apaga el clamd propio (si no, quedaría vivo ocupando memoria).
-            desktop.Exit += (_, _) => services.Engine.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(20));
+            window.Closing += OnWindowClosing;
+
+            _tray = new TrayController(_protection, () => ShowWindow(null), StartQuickScan, () => _ = ExitAsync());
+
+            // Resultado de un análisis programado que corrió en esta instancia.
+            services.Scans.Finished += (_, r) =>
+            {
+                if (r.Request.Scheduled && ScheduledScans.ResultNotification(r, services.Settings.Current.Notifications) is { } n)
+                    _protection.Notify(n);
+            };
+
+            if (Instance is { } instance)
+                instance.CommandReceived += command => Dispatcher.UIThread.Post(() => _ = OnInstanceCommandAsync(command));
+
+            if (!StartInBackground)
+                window.Show();
+            _ = StartProtectionAsync();
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private async Task StartProtectionAsync()
+    {
+        try
+        {
+            await _protection!.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine("Protección: " + ex);
+        }
+    }
+
+    private async Task OnInstanceCommandAsync(InstanceCommand command)
+    {
+        switch (command.Kind)
+        {
+            case InstanceCommandKind.ScanScheduled when command.Id is { } id:
+                // Con la app abierta el análisis programado corre aquí y se ve en la pantalla Análisis.
+                var error = await _protection!.StartScheduledAsync(id);
+                if (error is not null)
+                    System.Diagnostics.Trace.WriteLine("Programado: " + error);
+                _main?.NavigateTo<ScanViewModel>();
+                break;
+            default:
+                ShowWindow(null);
+                break;
+        }
+    }
+
+    /// <summary>Muestra la ventana (desde la bandeja, otra instancia o una notificación) y va a la página pedida.</summary>
+    private void ShowWindow(string? argument)
+    {
+        if (_window is null || _exiting)
+            return;
+        switch (argument)
+        {
+            case "page=quarantine":
+                _main?.NavigateTo<QuarantineViewModel>();
+                break;
+            case "page=history":
+                _main?.NavigateTo<HistoryViewModel>();
+                break;
+            case "page=scan":
+                _main?.NavigateTo<ScanViewModel>();
+                break;
+        }
+        if (!_window.IsVisible)
+            _window.Show();
+        if (_window.WindowState == WindowState.Minimized)
+            _window.WindowState = WindowState.Normal;
+        _window.Activate();
+    }
+
+    private void StartQuickScan()
+    {
+        if (_main?.Pages.OfType<ScanViewModel>().FirstOrDefault() is not { } scan)
+            return;
+        ShowWindow("page=scan");
+        scan.Prepare(Core.History.HistoryScanType.Quick);
+        if (scan.StartCommand.CanExecute(null))
+            scan.StartCommand.Execute(null);
+    }
+
+    private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_exiting)
+            return;
+        if (_services?.Settings.Current.CloseToTray == true)
+        {
+            // Cerrar la ventana la oculta: la protección sigue en la bandeja.
+            e.Cancel = true;
+            _window?.Hide();
+            return;
+        }
+        e.Cancel = true;
+        _ = ExitAsync();
+    }
+
+    /// <summary>"Salir": detiene tiempo real, clamd y el canal de instancia única, y cierra la app.</summary>
+    private async Task ExitAsync()
+    {
+        if (_exiting)
+            return;
+        _exiting = true;
+        _tray?.Dispose();
+        _window?.Close();
+        try
+        {
+            if (_protection is not null)
+                await _protection.DisposeAsync();
+            // Si no se apaga, el clamd propio quedaría vivo ocupando memoria.
+            if (_services is not null)
+                await _services.Engine.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(20));
+            if (Instance is not null)
+                await Instance.DisposeAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine("Salir: " + ex);
+        }
+        _desktop?.Shutdown();
     }
 
     /// <summary>El idioma se fija antes de crear cualquier vista: los textos se leen al construirlas.</summary>

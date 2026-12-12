@@ -816,4 +816,76 @@
   <data name="SchedulerCommandTimedOut" xml:space="preserve">
     <value>{0} did not respond in time.</value>
   </data>
+  <data name="NotifyThreatBlockedTitle" xml:space="preserve">
+    <value>Threat blocked</value>
+  </data>
+  <data name="NotifyThreatBlockedBody" xml:space="preserve">
+    <value>{0} was moved to quarantine ({1}).</value>
+  </data>
+  <data name="NotifyThreatDetectedTitle" xml:space="preserve">
+    <value>Threat detected</value>
+  </data>
+  <data name="NotifyThreatDetectedBody" xml:space="preserve">
+    <value>{0} ({1}). It was not quarantined: check it in History.</value>
+  </data>
+  <data name="NotifyThreatNotIsolatedBody" xml:space="preserve">
+    <value>{0} ({1}). It could not be quarantined: {2}</value>
+  </data>
+  <data name="ProtectionRestoredTitle" xml:space="preserve">
+    <value>Your antivirus is protecting you again</value>
+  </data>
+  <data name="NotifyUsbTitle" xml:space="preserve">
+    <value>Drive connected: {0}</value>
+  </data>
+  <data name="NotifyUsbBody" xml:space="preserve">
+    <value>Scanning the top level and risky files ({0}).</value>
+  </data>
+  <data name="NotifyUsbBusyBody" xml:space="preserve">
+    <value>Another scan is running; scan it from Scan when it finishes.</value>
+  </data>
+  <data name="NotifyScheduledCleanTitle" xml:space="preserve">
+    <value>Scheduled scan: no threats</value>
+  </data>
+  <data name="NotifyScheduledCleanBody" xml:space="preserve">
+    <value>{0} files scanned.</value>
+  </data>
+  <data name="NotifyScheduledThreatsTitle" xml:space="preserve">
+    <value>Scheduled scan: {0} threats</value>
+  </data>
+  <data name="NotifyScheduledThreatsBody" xml:space="preserve">
+    <value>{0} files scanned; {1} quarantined.</value>
+  </data>
+  <data name="NotifyScheduledFailedTitle" xml:space="preserve">
+    <value>The scheduled scan could not finish</value>
+  </data>
+  <data name="ScheduledNotFound" xml:space="preserve">
+    <value>Scheduled scan {0} no longer exists in the settings; it is removed from the system scheduler.</value>
+  </data>
+  <data name="ScheduledDisabled" xml:space="preserve">
+    <value>Scheduled scan {0} is disabled; it does not run.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open ClamAV Sentinel</value>
+  </data>
+  <data name="TrayQuickScan" xml:space="preserve">
+    <value>Quick scan</value>
+  </data>
+  <data name="TrayPause" xml:space="preserve">
+    <value>Pause real-time for 1 h</value>
+  </data>
+  <data name="TrayResume" xml:space="preserve">
+    <value>Resume real-time</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="TrayTipOk" xml:space="preserve">
+    <value>ClamAV Sentinel: protection on</value>
+  </data>
+  <data name="TrayTipWarning" xml:space="preserve">
+    <value>ClamAV Sentinel: needs attention</value>
+  </data>
+  <data name="TrayTipError" xml:space="preserve">
+    <value>ClamAV Sentinel: protection problem</value>
+  </data>
 </root>
