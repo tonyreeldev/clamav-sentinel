@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>ClamAVSentinel.Core</RootNamespace>
+    <!-- Strings.resx (sin cultura) es español; el inglés va en el ensamblado satélite "en". -->
+    <NeutralLanguage>es</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ClamAVSentinel.Core.Tests" />
