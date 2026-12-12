@@ -390,4 +390,151 @@
   <data name="HScanSummary" xml:space="preserve">
     <value>{0} archivos · {1} amenazas · {2} omitidos · {3} errores</value>
   </data>
+  <data name="EngineError" xml:space="preserve">
+    <value>clamd con error</value>
+  </data>
+  <data name="BadgeReady" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="BadgeAttention" xml:space="preserve">
+    <value>Requiere atención</value>
+  </data>
+  <data name="BadgeNoEngine" xml:space="preserve">
+    <value>Sin motor</value>
+  </data>
+  <data name="DashReadyTitle" xml:space="preserve">
+    <value>Listo para analizar</value>
+  </data>
+  <data name="DashLastScan" xml:space="preserve">
+    <value>Último análisis: {0}, {1}.</value>
+  </data>
+  <data name="DashNoScanYet" xml:space="preserve">
+    <value>Aún no se ha hecho ningún análisis.</value>
+  </data>
+  <data name="DashResultClean" xml:space="preserve">
+    <value>sin amenazas</value>
+  </data>
+  <data name="DashResultThreats" xml:space="preserve">
+    <value>{0} amenazas</value>
+  </data>
+  <data name="DashResultIncomplete" xml:space="preserve">
+    <value>incompleto</value>
+  </data>
+  <data name="DashMissingTitle" xml:space="preserve">
+    <value>ClamAV no está instalado</value>
+  </data>
+  <data name="DashMissingBodyWindows" xml:space="preserve">
+    <value>Instálalo con «winget install --id Cisco.ClamAV --exact» y pulsa «Buscar de nuevo».</value>
+  </data>
+  <data name="DashMissingBodyMac" xml:space="preserve">
+    <value>Instálalo con «brew install clamav» y pulsa «Buscar de nuevo».</value>
+  </data>
+  <data name="DashRetryLocate" xml:space="preserve">
+    <value>Buscar de nuevo</value>
+  </data>
+  <data name="DashNoSigsTitle" xml:space="preserve">
+    <value>Faltan las firmas de virus</value>
+  </data>
+  <data name="DashNoSigsBody" xml:space="preserve">
+    <value>Sin firmas ClamAV no puede detectar nada. La primera descarga ocupa unos 300 MB.</value>
+  </data>
+  <data name="DashDownloadSigs" xml:space="preserve">
+    <value>Descargar firmas</value>
+  </data>
+  <data name="DashOldSigsTitle" xml:space="preserve">
+    <value>Las firmas tienen {0} días</value>
+  </data>
+  <data name="DashOldSigsBody" xml:space="preserve">
+    <value>Actualízalas antes de analizar para detectar las amenazas recientes.</value>
+  </data>
+  <data name="DashEngineErrorTitle" xml:space="preserve">
+    <value>clamd no pudo arrancar</value>
+  </data>
+  <data name="DashEngineErrorBody" xml:space="preserve">
+    <value>{0}. Los análisis usarán clamscan, que es más lento.</value>
+  </data>
+  <data name="DashQuickScan" xml:space="preserve">
+    <value>Iniciar análisis rápido</value>
+  </data>
+  <data name="DashPickScan" xml:space="preserve">
+    <value>Analizar carpeta o archivo</value>
+  </data>
+  <data name="TileQuickTitle" xml:space="preserve">
+    <value>Análisis rápido</value>
+  </data>
+  <data name="TileQuickBody" xml:space="preserve">
+    <value>Descargas, escritorio, documentos y carpetas temporales.</value>
+  </data>
+  <data name="TileFullTitle" xml:space="preserve">
+    <value>Análisis completo</value>
+  </data>
+  <data name="TileFullBody" xml:space="preserve">
+    <value>Todas las unidades locales.</value>
+  </data>
+  <data name="TileCustomTitle" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="TileCustomBody" xml:space="preserve">
+    <value>Elige carpetas o archivos concretos.</value>
+  </data>
+  <data name="SigCardTitle" xml:space="preserve">
+    <value>Firmas de virus</value>
+  </data>
+  <data name="SigTotal" xml:space="preserve">
+    <value>Firmas totales</value>
+  </data>
+  <data name="SigPublished" xml:space="preserve">
+    <value>Publicadas: {0}</value>
+  </data>
+  <data name="SigUpdate" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="SigUpdating" xml:space="preserve">
+    <value>Actualizando…</value>
+  </data>
+  <data name="SigFresh" xml:space="preserve">
+    <value>Al día</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>Desactualizadas</value>
+  </data>
+  <data name="SigMissing" xml:space="preserve">
+    <value>Sin firmas</value>
+  </data>
+  <data name="SigUpdated" xml:space="preserve">
+    <value>Firmas actualizadas.</value>
+  </data>
+  <data name="SigUpToDate" xml:space="preserve">
+    <value>Las firmas ya estaban al día.</value>
+  </data>
+  <data name="SigUpdateFailed" xml:space="preserve">
+    <value>No se pudo actualizar: {0}</value>
+  </data>
+  <data name="QCardTitle" xml:space="preserve">
+    <value>Elementos en cuarentena</value>
+  </data>
+  <data name="QCardBody" xml:space="preserve">
+    <value>{0} archivos aislados ({1}). No pueden ejecutarse mientras estén en la cuarentena.</value>
+  </data>
+  <data name="QCardEmpty" xml:space="preserve">
+    <value>No hay archivos en cuarentena.</value>
+  </data>
+  <data name="QCardReview" xml:space="preserve">
+    <value>Revisar cuarentena</value>
+  </data>
+  <data name="RecentTitle" xml:space="preserve">
+    <value>Actividad reciente</value>
+  </data>
+  <data name="RecentAll" xml:space="preserve">
+    <value>Ver historial completo</value>
+  </data>
+  <data name="RecentEmpty" xml:space="preserve">
+    <value>Sin actividad todavía.</value>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>MODO / ORIGEN</value>
+  </data>
+  <data name="ColFiles" xml:space="preserve">
+    <value>ARCHIVOS</value>
+  </data>
 </root>

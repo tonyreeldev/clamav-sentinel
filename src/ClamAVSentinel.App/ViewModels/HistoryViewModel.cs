@@ -160,12 +160,12 @@ public partial class HistoryViewModel : PageViewModel
     }
 }
 
-public partial class HistoryRowViewModel(HistoryEntry entry, HistoryViewModel owner) : ObservableObject
+public partial class HistoryRowViewModel(HistoryEntry entry, HistoryViewModel? owner) : ObservableObject
 {
     public HistoryEntry Entry { get; } = entry;
     public string Date => Format.DateTime(Entry.Timestamp);
     public string Operation => Strings.Get("Kind" + Entry.Kind);
-    public bool HasLog => Entry.LogId is not null;
+    public bool HasLog => owner is not null && Entry.LogId is not null;
 
     public string Detail
     {
@@ -207,5 +207,5 @@ public partial class HistoryRowViewModel(HistoryEntry entry, HistoryViewModel ow
         _ => "info",
     };
 
-    [RelayCommand] private void ViewLog() => owner.OpenLog(this);
+    [RelayCommand] private void ViewLog() => owner?.OpenLog(this);
 }

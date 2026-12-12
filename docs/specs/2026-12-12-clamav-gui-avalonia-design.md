@@ -202,13 +202,14 @@ y sus capturas en `docs/diseno/capturas/`. Se traduce a estilos y controles de A
   1120 × ~620; en un monitor 4K abre con su tamaño estándar, no a pantalla completa.
 - Mínimo **860 × 560**. Recuerda tamaño, posición y si estaba maximizada; si la pantalla guardada ya no existe
   (monitor desconectado), vuelve a centrarse en la principal.
-- Diseño adaptable al ancho del área de contenido (container queries de Avalonia):
+- Diseño adaptable al ancho real de la ventana (no a la resolución de la pantalla); ajustado en la etapa 1 tras ver
+  las capturas:
 
-| Ancho del contenido | Barra lateral | Rejillas |
+| Medida | Corte | Efecto |
 |---|---|---|
-| ≥ 1100 px | completa, 240 px | como el diseño: 8/4 columnas, 3 tarjetas por fila |
-| 860-1100 px | completa | la columna derecha pasa debajo; tarjetas de modos en 3 o 2 columnas |
-| < 860 px (ventana estrecha) | solo íconos, 64 px, con tooltip | una columna; tablas con columnas secundarias ocultas |
+| Ancho de la ventana | < 1000 px | barra lateral solo con íconos (64 px, con tooltip); si no, completa (240 px) |
+| Ancho del contenido (ventana − barra − 48) | ≥ 800 px | dos columnas (principal + lateral de 320 px) |
+| Ancho del contenido | < 800 px | una columna: la lateral pasa debajo; tablas con columnas secundarias recortadas |
 
 - Tablas con columnas prioritarias (firma, ruta, acción) y rutas largas recortadas al medio con la completa en tooltip.
 

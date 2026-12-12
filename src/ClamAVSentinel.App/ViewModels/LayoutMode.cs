@@ -10,7 +10,7 @@ public static class LayoutBreakpoints
     public const double CompactSidebarBelow = 1000;
 
     /// <summary>Ancho mínimo del área de contenido para usar dos columnas (8/4 del diseño).</summary>
-    public const double TwoColumnsFrom = 840;
+    public const double TwoColumnsFrom = 800;
 
     public static bool IsCompactSidebar(double windowWidth) => windowWidth < CompactSidebarBelow;
 

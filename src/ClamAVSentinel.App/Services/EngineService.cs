@@ -1,0 +1,176 @@
+using ClamAVSentinel.Core.Engine;
+using ClamAVSentinel.Core.Engine.Clamd;
+using ClamAVSentinel.Core.Engine.Signatures;
+using ClamAVSentinel.Core.History;
+using ClamAVSentinel.Core.Logging;
+using ClamAVSentinel.Core.Paths;
+using ClamAVSentinel.Core.Settings;
+using ClamAVSentinel.Platform;
+
+namespace ClamAVSentinel.App.Services;
+
+public enum EngineState { Missing, Stopped, Starting, Running, Error }
+
+/// <summary>
+/// ClamAV para la interfaz: dónde está, si clamd responde, qué firmas hay y cómo actualizarlas.
+/// El estado que se muestra es siempre el real (si clamd no arrancó, se dice y por qué).
+/// </summary>
+public sealed class EngineService : IAsyncDisposable
+{
+    private readonly AppPaths _paths;
+    private readonly SettingsStore _settings;
+    private readonly HistoryStore _history;
+    private readonly IProcessRunner _runner = new ProcessRunner();
+    private FreshclamUpdater? _updater;
+
+    public EngineService(AppPaths paths, SettingsStore settings, HistoryStore history)
+    {
+        _paths = paths;
+        _settings = settings;
+        _history = history;
+        Refresh();
+    }
+
+    public event EventHandler? Changed;
+
+    public ClamAvInstallation? Installation { get; private set; }
+    public ClamdManager? Clamd { get; private set; }
+    public EngineState State { get; private set; } = EngineState.Missing;
+    public string? StateDetail { get; private set; }
+    public string? ClamdVersion { get; private set; }
+    public SignatureInfo Signatures { get; private set; } = new([]);
+    public bool IsUpdating => _updater?.IsRunning ?? false;
+    public IProcessRunner Runner => _runner;
+    public AppPaths Paths => _paths;
+
+    /// <summary>Vuelve a buscar ClamAV (p. ej. después de instalarlo) y relee las firmas.</summary>
+    public void Refresh()
+    {
+        Installation = PlatformDefaults.CreateClamAvLocator().Locate();
+        Signatures = SignatureInfo.Read(_paths.DatabaseDir);
+        if (Installation is null)
+        {
+            State = EngineState.Missing;
+            StateDetail = null;
+        }
+        else if (State == EngineState.Missing)
+        {
+            State = EngineState.Stopped;
+        }
+        Raise();
+    }
+
+    /// <summary>Arranca (o reutiliza, si es de confianza) el clamd propio. Devuelve el endpoint o null con el motivo en StateDetail.</summary>
+    public async Task<ClamdEndpoint?> EnsureClamdAsync(CancellationToken ct = default)
+    {
+        if (Installation?.ClamdPath is not { } clamdPath)
+        {
+            State = Installation is null ? EngineState.Missing : EngineState.Error;
+            StateDetail = Installation is null ? null : "clamd no está instalado junto a clamscan";
+            Raise();
+            return null;
+        }
+        if (!Signatures.HasSignatures)
+        {
+            State = EngineState.Stopped;
+            StateDetail = "Sin firmas: primero hay que descargarlas";
+            Raise();
+            return null;
+        }
+        Clamd ??= CreateManager(clamdPath);
+        State = EngineState.Starting;
+        StateDetail = null;
+        Raise();
+        try
+        {
+            var endpoint = await Clamd.EnsureRunningAsync(ct);
+            ClamdVersion = await TryVersionAsync(endpoint, ct);
+            State = EngineState.Running;
+            Raise();
+            return endpoint;
+        }
+        catch (ClamdStartException ex)
+        {
+            State = EngineState.Error;
+            StateDetail = ex.LastOutput.Count > 0 ? $"{ex.Message}: {ex.LastOutput[^1]}" : ex.Message;
+            Raise();
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
+        {
+            State = EngineState.Error;
+            StateDetail = ex.Message;
+            Raise();
+            return null;
+        }
+    }
+
+    private ClamdManager CreateManager(string clamdPath)
+    {
+        var s = _settings.Current;
+        var options = new ClamdManagerOptions(clamdPath, _paths.ClamAvDir, _paths.DatabaseDir,
+            s.MaxFileSizeMb * 1024L * 1024L, s.MaxScanSizeMb * 1024L * 1024L)
+        {
+            UseUnixSocket = PlatformDefaults.ClamdUsesUnixSocket,
+            MaxConnections = s.ScanConnections,
+            MaxThreads = Math.Max(8, s.ScanConnections * 2),
+        };
+        return new ClamdManager(options, _runner, PlatformDefaults.CreateClamdOwnershipVerifier());
+    }
+
+    private static async Task<string?> TryVersionAsync(ClamdEndpoint endpoint, CancellationToken ct)
+    {
+        try
+        {
+            return await new ClamdClient(endpoint).VersionAsync(ct);
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or System.Net.Sockets.SocketException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Descarga/actualiza las firmas con freshclam y deja el resultado en el historial con su log.</summary>
+    public async Task<UpdateResult?> UpdateSignaturesAsync(Action<string>? onLine = null, CancellationToken ct = default)
+    {
+        if (Installation?.FreshclamPath is not { } freshclam)
+            return null;
+        _updater ??= new FreshclamUpdater(_runner, freshclam, _paths.DatabaseDir, Path.Combine(_paths.ClamAvDir, "freshclam.conf"));
+        using var log = OperationLog.Create(_paths.LogsDir, "update");
+        void Line(string l)
+        {
+            log.Write(l);
+            onLine?.Invoke(l);
+        }
+        _updater.OutputLine += Line;
+        Raise();
+        UpdateResult result;
+        try
+        {
+            result = await _updater.UpdateAsync(ct);
+        }
+        finally
+        {
+            _updater.OutputLine -= Line;
+        }
+        var failed = result as UpdateResult.Failed;
+        _history.Append(new HistoryEntry
+        {
+            Kind = failed is null ? HistoryKind.SignatureUpdate : HistoryKind.SignatureUpdateFailed,
+            Status = failed is null ? HistoryStatus.Success : HistoryStatus.Error,
+            LogId = log.Id,
+            Details = failed is null ? [] : new() { [HistoryDetailKeys.ErrorMessage] = failed.Reason },
+        });
+        Signatures = SignatureInfo.Read(_paths.DatabaseDir);
+        Raise();
+        return result;
+    }
+
+    private void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+
+    public async ValueTask DisposeAsync()
+    {
+        if (Clamd is not null)
+            await Clamd.DisposeAsync();
+    }
+}

@@ -74,7 +74,11 @@ public partial class MainWindow : Window
     private void OnWidthChanged(double width)
     {
         if (DataContext is MainWindowViewModel vm)
+        {
             vm.IsCompact = LayoutBreakpoints.IsCompactSidebar(width);
+            // Ancho útil = ventana − barra lateral − márgenes del contenido (24 + 24).
+            vm.IsTwoColumns = LayoutBreakpoints.IsTwoColumns(width - (vm.IsCompact ? 64 : 240) - 48);
+        }
     }
 
     private sealed class BoundsObserver(MainWindow owner) : IObserver<Rect>

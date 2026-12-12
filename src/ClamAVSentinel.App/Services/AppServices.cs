@@ -15,12 +15,14 @@ public sealed class AppServices
         Settings = new SettingsStore(paths);
         History = new HistoryStore(paths.HistoryDir);
         Quarantine = new QuarantineService(new QuarantineStore(paths.QuarantineDir), History);
+        Engine = new EngineService(paths, Settings, History);
     }
 
     public AppPaths Paths { get; }
     public SettingsStore Settings { get; }
     public HistoryStore History { get; }
     public QuarantineService Quarantine { get; }
+    public EngineService Engine { get; }
 
     public static AppServices ForCurrentUser() => new(AppPaths.ForCurrentUser());
 }

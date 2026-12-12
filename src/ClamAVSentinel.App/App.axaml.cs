@@ -28,6 +28,8 @@ public partial class App : Application
             window.DataContext = CreateMainViewModel(services, new Dialogs(() => window));
             window.Attach(services.Settings);
             desktop.MainWindow = window;
+            // Al salir se apaga el clamd propio (si no, quedaría vivo ocupando memoria).
+            desktop.Exit += (_, _) => services.Engine.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(20));
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -51,8 +53,32 @@ public partial class App : Application
 
     internal static MainWindowViewModel CreateMainViewModel(AppServices services, IDialogs dialogs)
     {
+        var scan = new ScanViewModel();
+        MainWindowViewModel? main = null;
+        var dashboard = new DashboardViewModel(services.Engine, services.History, services.Quarantine, type =>
+        {
+            scan.Prepare(type);
+            main?.NavigateTo<ScanViewModel>();
+        });
         var quarantine = new QuarantineViewModel(services.Quarantine, services.History, dialogs);
-        var main = new MainWindowViewModel([new DashboardViewModel(), new ScanViewModel(), quarantine, new HistoryViewModel(services.History, services.Paths.LogsDir, dialogs)]);
+        main = new MainWindowViewModel([dashboard, scan, quarantine, new HistoryViewModel(services.History, services.Paths.LogsDir, dialogs)]);
+        void ShowEngine()
+        {
+            var e = services.Engine;
+            (main.EngineStatusText, main.EngineStatusKind) = e.State switch
+            {
+                EngineState.Running => (Strings.Get("EngineRunning"), "ok"),
+                EngineState.Starting => (Strings.Get("EngineStarting"), "warning"),
+                EngineState.Missing => (Strings.Get("EngineMissing"), "error"),
+                EngineState.Error => (Strings.Get("EngineError"), "error"),
+                _ => (Strings.Get("EngineStopped"), "warning"),
+            };
+            main.EngineVersion = e.ClamdVersion ?? "";
+            var daily = e.Signatures.Get("daily") ?? e.Signatures.Get("main");
+            main.SignaturesText = daily is null ? Strings.Get("SignaturesNone") : Strings.Format("SignaturesRevision", daily.Version);
+        }
+        services.Engine.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(ShowEngine);
+        ShowEngine();
         main.AdvancedMode = services.Settings.Current.AdvancedMode;
         main.PropertyChanged += (_, e) =>
         {

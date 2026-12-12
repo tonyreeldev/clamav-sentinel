@@ -1,7 +1,199 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ClamAVSentinel.App.ViewModels"
+             xmlns:l="using:ClamAVSentinel.App.Localization"
+             xmlns:c="using:ClamAVSentinel.App.Converters"
+             xmlns:h="using:ClamAVSentinel.Core.History"
              x:Class="ClamAVSentinel.App.Views.Pages.DashboardView"
              x:DataType="vm:DashboardViewModel">
-  <TextBlock Classes="muted" Text="{Binding Title}" />
+  <UserControl.Styles>
+    <!-- Una sola columna: la columna lateral (firmas, cuarentena) baja debajo de la principal. -->
+    <Style Selector="StackPanel.side">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Width" Value="320" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <Style Selector="Grid.single > StackPanel.side">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Margin" Value="0,16,0,0" />
+      <Setter Property="Width" Value="NaN" />
+    </Style>
+    <Style Selector="Border.status-icon">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+      <Setter Property="Background" Value="{DynamicResource SuccessContainer}" />
+    </Style>
+    <Style Selector="Border.status-icon PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource OnSuccessContainer}" />
+    </Style>
+    <Style Selector="Border.status-icon.warning">
+      <Setter Property="Background" Value="{DynamicResource WarningContainer}" />
+    </Style>
+    <Style Selector="Border.status-icon.warning PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource OnWarningContainer}" />
+    </Style>
+    <Style Selector="Border.status-icon.error">
+      <Setter Property="Background" Value="{DynamicResource ErrorContainer}" />
+    </Style>
+    <Style Selector="Border.status-icon.error PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource OnErrorContainer}" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="24">
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Classes.single="{Binding !IsTwoColumns}">
+      <!-- Columna principal -->
+      <StackPanel Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="status-icon" VerticalAlignment="Top" Margin="0,0,16,0"
+                      Classes.warning="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                      Classes.error="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                <PathIcon Width="26" Height="26"
+                          Data="{Binding StatusIcon, Converter={x:Static c:IconConverter.Instance}, ConverterParameter=.Fill}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Classes="display" Text="{Binding StatusTitle}" TextWrapping="Wrap" />
+                <SelectableTextBlock Classes="body-lg muted" Text="{Binding StatusBody}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="divider" />
+            <WrapPanel>
+              <Button Classes="primary" Command="{Binding QuickScanCommand}" Margin="0,0,8,8" IsVisible="{Binding CanScan}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Classes="sm" Data="{StaticResource Icon.radar}" />
+                  <TextBlock Text="{l:Tr DashQuickScan}" />
+                </StackPanel>
+              </Button>
+              <Button Content="{l:Tr DashPickScan}" Command="{Binding PickScanCommand}" Margin="0,0,8,8" IsVisible="{Binding CanScan}" />
+              <Button Classes="primary" Command="{Binding UpdateSignaturesCommand}" Margin="0,0,8,8" IsVisible="{Binding ShowDownload}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Classes="sm" Data="{StaticResource Icon.sync}" />
+                  <TextBlock Text="{l:Tr DashDownloadSigs}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="primary" Content="{l:Tr DashRetryLocate}" Command="{Binding RetryLocateCommand}" Margin="0,0,8,8" IsVisible="{Binding ShowRetryLocate}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Modos de análisis -->
+        <UniformGrid Columns="3" IsEnabled="{Binding CanScan}">
+          <Button Classes="tile" Margin="0,0,8,0" Command="{Binding StartTypeCommand}" CommandParameter="{x:Static h:HistoryScanType.Quick}">
+            <StackPanel Spacing="6">
+              <PathIcon Data="{StaticResource Icon.bolt}" HorizontalAlignment="Left" />
+              <TextBlock Classes="title" Text="{l:Tr TileQuickTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="body-sm muted" Text="{l:Tr TileQuickBody}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tile" Margin="4,0" Command="{Binding StartTypeCommand}" CommandParameter="{x:Static h:HistoryScanType.Full}">
+            <StackPanel Spacing="6">
+              <PathIcon Data="{StaticResource Icon.hard_drive}" HorizontalAlignment="Left" />
+              <TextBlock Classes="title" Text="{l:Tr TileFullTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="body-sm muted" Text="{l:Tr TileFullBody}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Classes="tile" Margin="8,0,0,0" Command="{Binding StartTypeCommand}" CommandParameter="{x:Static h:HistoryScanType.Custom}">
+            <StackPanel Spacing="6">
+              <PathIcon Data="{StaticResource Icon.folder_open}" HorizontalAlignment="Left" />
+              <TextBlock Classes="title" Text="{l:Tr TileCustomTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="body-sm muted" Text="{l:Tr TileCustomBody}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+        </UniformGrid>
+      </StackPanel>
+
+      <!-- Columna lateral -->
+      <StackPanel Classes="side" Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="title" Text="{l:Tr SigCardTitle}" VerticalAlignment="Center" />
+              <Border Grid.Column="1" Classes="badge"
+                      Classes.success="{Binding SignatureBadgeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
+                      Classes.warning="{Binding SignatureBadgeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                      Classes.error="{Binding SignatureBadgeKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                <TextBlock Text="{Binding SignatureBadge}" />
+              </Border>
+            </Grid>
+            <Border Classes="sunken" IsVisible="{Binding SignatureRows.Count, Converter={x:Static c:PositiveConverter.Instance}}">
+              <ItemsControl ItemsSource="{Binding SignatureRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SignatureRow">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                      <TextBlock Classes="mono-sm muted" Text="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Classes="mono-sm" Text="{Binding Value}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="body-sm muted" Text="{Binding SignaturePublished}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Grid.Column="1" Classes="link" Content="{l:Tr SigUpdate}" Command="{Binding UpdateSignaturesCommand}" />
+            </Grid>
+            <TextBlock Classes="body-sm muted" Text="{Binding UpdateMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding UpdateMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsUpdating}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="title" Text="{l:Tr QCardTitle}" />
+              <TextBlock Grid.Column="1" Classes="headline-md danger" Text="{Binding QuarantineCount}"
+                         IsVisible="{Binding QuarantineCount, Converter={x:Static c:PositiveConverter.Instance}}" />
+            </Grid>
+            <TextBlock Classes="muted" Text="{Binding QuarantineText}" TextWrapping="Wrap" />
+            <Button Content="{l:Tr QCardReview}" Command="{Binding ReviewQuarantineCommand}" HorizontalAlignment="Right"
+                    IsVisible="{Binding QuarantineCount, Converter={x:Static c:PositiveConverter.Instance}}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <!-- Actividad reciente -->
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="headline-md" Text="{l:Tr RecentTitle}" />
+        <Button Grid.Column="1" Classes="link" Content="{l:Tr RecentAll}" Command="{Binding ViewHistoryCommand}" />
+      </Grid>
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <StackPanel>
+          <Border Background="{DynamicResource SurfaceLow}" Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="140,200,*,130">
+              <TextBlock Classes="caps" Text="{l:Tr HColDate}" />
+              <TextBlock Grid.Column="1" Classes="caps" Text="{l:Tr HColOperation}" />
+              <TextBlock Grid.Column="2" Classes="caps" Text="{l:Tr HColDetail}" />
+              <TextBlock Grid.Column="3" Classes="caps" Text="{l:Tr HColStatus}" />
+            </Grid>
+          </Border>
+          <TextBlock Classes="muted" Text="{l:Tr RecentEmpty}" Margin="16" IsVisible="{Binding !HasRecent}" />
+          <ItemsControl ItemsSource="{Binding Recent}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HistoryRowViewModel">
+                <Border Padding="16,12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="140,200,*,130">
+                    <TextBlock Classes="mono" Text="{Binding Date}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Operation}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Border Grid.Column="3" Classes="badge"
+                            Classes.success="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=success}"
+                            Classes.warning="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                            Classes.error="{Binding StatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                      <TextBlock Text="{Binding StatusText}" />
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </StackPanel>
 </UserControl>

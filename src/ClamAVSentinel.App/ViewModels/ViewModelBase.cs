@@ -22,6 +22,12 @@ public abstract partial class PageViewModel : ViewModelBase
     /// <summary>Contador junto al nombre en la barra lateral (cuarentena); 0 = oculto.</summary>
     [ObservableProperty] private int _navCount;
 
+    /// <summary>Ir a otra página (lo asigna la ventana principal).</summary>
+    public Action<Type>? Navigate { get; set; }
+
+    /// <summary>Hay ancho para dos columnas (spec 6.3); lo actualiza la ventana al cambiar de tamaño.</summary>
+    [ObservableProperty] private bool _isTwoColumns = true;
+
     /// <summary>Botones de la cabecera de esta página.</summary>
     public virtual IReadOnlyList<HeaderAction> HeaderActions => [];
 }

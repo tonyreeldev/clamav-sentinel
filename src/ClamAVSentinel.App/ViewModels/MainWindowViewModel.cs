@@ -11,6 +11,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         Pages = new ObservableCollection<PageViewModel>(pages);
         _currentPage = Pages[0];
+        foreach (var page in Pages)
+            page.Navigate = type => CurrentPage = Pages.FirstOrDefault(type.IsInstanceOfType) ?? CurrentPage;
     }
 
     public ObservableCollection<PageViewModel> Pages { get; }
@@ -19,6 +21,15 @@ public partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>Barra lateral solo con íconos (ventana estrecha).</summary>
     [ObservableProperty] private bool _isCompact;
+
+    /// <summary>El contenido tiene ancho para dos columnas; se reparte a todas las páginas.</summary>
+    [ObservableProperty] private bool _isTwoColumns = true;
+
+    partial void OnIsTwoColumnsChanged(bool value)
+    {
+        foreach (var page in Pages)
+            page.IsTwoColumns = value;
+    }
 
     /// <summary>Muestra detalles técnicos de ClamAV (rutas, comandos, revisiones CVD).</summary>
     [ObservableProperty] private bool _advancedMode;
