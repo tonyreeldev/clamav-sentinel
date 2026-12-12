@@ -708,4 +708,16 @@
   <data name="SNewScan" xml:space="preserve">
     <value>New scan</value>
   </data>
+  <data name="ScheduleDaily" xml:space="preserve">
+    <value>Daily at {0}</value>
+  </data>
+  <data name="ScheduleWeekly" xml:space="preserve">
+    <value>Every {0} at {1}</value>
+  </data>
+  <data name="ScheduleMonthly" xml:space="preserve">
+    <value>On day {0} of every month at {1}</value>
+  </data>
+  <data name="ScheduleMonthlyOrLast" xml:space="preserve">
+    <value>On day {0} of every month (or the last day) at {1}</value>
+  </data>
 </root>

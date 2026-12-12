@@ -708,4 +708,16 @@
   <data name="SNewScan" xml:space="preserve">
     <value>Nuevo análisis</value>
   </data>
+  <data name="ScheduleDaily" xml:space="preserve">
+    <value>Diario a las {0}</value>
+  </data>
+  <data name="ScheduleWeekly" xml:space="preserve">
+    <value>Cada {0} a las {1}</value>
+  </data>
+  <data name="ScheduleMonthly" xml:space="preserve">
+    <value>El día {0} de cada mes a las {1}</value>
+  </data>
+  <data name="ScheduleMonthlyOrLast" xml:space="preserve">
+    <value>El día {0} de cada mes (o el último) a las {1}</value>
+  </data>
 </root>
