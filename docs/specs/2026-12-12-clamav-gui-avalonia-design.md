@@ -3,13 +3,15 @@
 Fecha: 12/12/2026 · Equipo: TR-DEV-WK · Estado: **borrador, pendiente de aprobación**
 
 Port de [tonyreeldev/clamav-gui](https://github.com/tonyreeldev/clamav-gui) (Tauri 2 + React, solo Windows, v1.0.11) a
-**Avalonia + .NET 10**, multiplataforma (Windows, macOS, Linux), con los fallos de la revisión del 12/12/2026
+**Avalonia + .NET 10**, multiplataforma (**Windows y macOS** en la v1; Linux como etapa futura), con los fallos de la revisión del 12/12/2026
 corregidos. Repo nuevo y aparte; el de Tauri queda como está hasta que este lo iguale.
 
 ## 1. Objetivos
 
 - Misma propuesta: antivirus libre con el motor de ClamAV que se instala, se configura y se actualiza solo.
 - Una sola base de código para Windows, macOS y Linux; lo propio de cada sistema queda detrás de interfaces.
+- **Linux queda para el final** (decisión del 12/12/2026): la arquitectura ya lo contempla (interfaces, rutas,
+  socket Unix) y lo que aquí se describe para Linux es el diseño de esa etapa futura; la v1 no lo compila ni lo prueba.
 - Nunca decir "resuelto", "limpio" o "protegido" sin que lo esté (principio que guía todas las correcciones).
 - Mismo stack y convenciones que SentryBox-Windows: Avalonia 12, CommunityToolkit.Mvvm, xUnit, `Directory.Build.props`
   con `TreatWarningsAsErrors`, solución `.slnx`, núcleo sin UI probado aparte.
@@ -242,9 +244,10 @@ clamonacc); las cifras de ejemplo (rutas de "Carlos", revisiones) se reemplazan 
 
 | Etapa | Contenido | Se puede probar |
 |---|---|---|
-| 1. Núcleo | Localizar ClamAV, clamd propio, firmas, escaneos (sesiones, exclusiones, plan B), cuarentena ofuscada, historial, ajustes; UI con el diseño nuevo (claro/oscuro, ventana estándar): Panel general, Análisis, Cuarentena, Historial | Escanear una carpeta con EICAR en los tres SO |
-| 2. Protección continua | Tiempo real, programador (3 SO), escaneo programado con historial y aviso, bandeja, inicio con el sistema, notificaciones, instancia única | Dejarla en bandeja y descargar EICAR |
-| 3. Completa | Instalar ClamAV (3 SO), panel de seguridad, estadísticas, ajustes completos, temas, instaladores, README y release | Paridad con la v1.0.11 + correcciones |
+| 1. Núcleo | Localizar ClamAV, clamd propio, firmas, escaneos (sesiones, exclusiones, plan B), cuarentena ofuscada, historial, ajustes; UI con el diseño nuevo (claro/oscuro, ventana estándar): Panel general, Análisis, Cuarentena, Historial | Escanear una carpeta con EICAR en Windows y macOS |
+| 2. Protección continua | Tiempo real, programador (Windows y macOS), escaneo programado con historial y aviso, bandeja, inicio con el sistema, notificaciones, instancia única | Dejarla en bandeja y descargar EICAR |
+| 3. Completa | Instalar ClamAV (Windows y macOS), panel de seguridad, estadísticas, ajustes completos, temas, instaladores, README y release | Paridad con la v1.0.11 + correcciones |
+| 4. Linux (futuro) | Implementaciones Linux de 4.1, 4.2, 5.1-5.7 (inotify, systemd, autostart, D-Bus, apt/dnf/pacman, ufw), paquete AppImage/tar.gz | EICAR en VM Ubuntu 24.04 y Fedora |
 
 Cada etapa: plan propio, rama `etapa-N`, pruebas, revisión final y fusión a `main` con tu OK. GitHub
 (`tonyreeldev/clamav-gui-avalonia`, público) solo cuando lo digas.
@@ -255,11 +258,11 @@ Cada etapa: plan propio, rama `etapa-N`, pruebas, revisión final y fusión a `m
   borrar el original), historial concurrente, acciones masivas parciales.
 - Integración con ClamAV real (opcional, por variable de entorno): EICAR por clamd y por clamscan.
 - Plataforma: generación de XML de tarea, plist de launchd y unidades systemd comparadas con archivos esperados.
-- Pruebas manuales por etapa en Windows (TR-DEV-WK), macOS (Mac mini) y Linux (VM o equipo a definir).
+- Pruebas manuales por etapa en Windows (TR-DEV-WK), macOS (Mac mini); Linux en la etapa 4.
 
 ## 9. Riesgos y decisiones abiertas
 
-- **Linux para probar**: hace falta una máquina o VM; propuesta: VM Ubuntu 24.04 + una con Fedora.
+- **Linux para probar** (etapa 4): VM Ubuntu 24.04 + una con Fedora, cuando se retome.
 - **macOS sin firma**: la app pedirá "Abrir de todas formas" la primera vez (igual que SentryBox).
 - **Nombre**: el diseño dice "ClamAV Sentinel"; el repo actual, "ClamAV GUI". Falta que el usuario elija. "ClamAV"
   es marca de Cisco: en ambos casos se aclara que no es un producto oficial.
