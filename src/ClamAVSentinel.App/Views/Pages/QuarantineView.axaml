@@ -19,7 +19,7 @@
         </StackPanel>
       </Border>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-        <TextBox Width="240" Watermark="{l:Tr QSearch}" Text="{Binding SearchText}" VerticalContentAlignment="Center">
+        <TextBox Width="240" PlaceholderText="{l:Tr QSearch}" Text="{Binding SearchText}" VerticalContentAlignment="Center">
           <TextBox.InnerLeftContent>
             <PathIcon Classes="sm" Data="{StaticResource Icon.search}" Margin="8,0,0,0" />
           </TextBox.InnerLeftContent>

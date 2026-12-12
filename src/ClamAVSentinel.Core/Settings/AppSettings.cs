@@ -25,11 +25,11 @@ public sealed record WindowPlacement
 }
 
 /// <summary>
-/// Ajustes de la etapa 1. Inmutable: los cambios se hacen con <c>with</c> y se guardan con <see cref="SettingsStore"/>.
+/// Ajustes de la app (etapa 2: esquema 2; un archivo de la versión 1 carga con los valores por defecto de lo nuevo). Inmutable: los cambios se hacen con <c>with</c> y se guardan con <see cref="SettingsStore"/>.
 /// </summary>
 public sealed record AppSettings
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public static AppSettings Default { get; } = new();
 
@@ -61,6 +61,22 @@ public sealed record AppSettings
 
     public WindowPlacement? WindowPlacement { get; init; }
 
+    public ProtectionModeSetting ProtectionMode { get; init; } = ProtectionModeSetting.Auto;
+
+    public RealTimeSettings RealTime { get; init; } = new();
+
+    public IReadOnlyList<ScheduledScanSettings> Schedules { get; init; } = [];
+
+    public bool StartWithSystem { get; init; } = true;
+
+    /// <summary>Cerrar la ventana la oculta en la bandeja; "Salir" desde la bandeja cierra de verdad.</summary>
+    public bool CloseToTray { get; init; } = true;
+
+    public NotificationSettings Notifications { get; init; } = new();
+
+    /// <summary>Ya se propusieron los valores del modo suite (<see cref="ProtectionDefaults"/>).</summary>
+    public bool SuiteDefaultsApplied { get; init; }
+
     /// <summary>
     /// Claves (camelCase) cuyo valor es del tipo correcto pero está fuera de rango. Se usa al importar y al cargar
     /// para rechazar solo esa clave y conservar el resto.
@@ -72,6 +88,10 @@ public sealed record AppSettings
         if (ScanConnections is < 1 or > 64) yield return "scanConnections";
         if (!Enum.IsDefined(Theme)) yield return "theme";
         if (WindowPlacement is { Width: <= 0 } or { Height: <= 0 }) yield return "windowPlacement";
+        if (!Enum.IsDefined(ProtectionMode)) yield return "protectionMode";
+        if (!Enum.IsDefined(RealTime.Level)) yield return "realTime";
+        if (Schedules.Any(s => !s.IsValid) || Schedules.Select(s => s.Id).Distinct().Count() != Schedules.Count)
+            yield return "schedules";
     }
 
     // Igualdad por contenido de la lista: el record por defecto compara referencias.
@@ -89,7 +109,14 @@ public sealed record AppSettings
         && ScanConnections == other.ScanConnections
         && AutoQuarantine == other.AutoQuarantine
         && AdvancedMode == other.AdvancedMode
-        && Equals(WindowPlacement, other.WindowPlacement);
+        && Equals(WindowPlacement, other.WindowPlacement)
+        && ProtectionMode == other.ProtectionMode
+        && RealTime.Equals(other.RealTime)
+        && Schedules.SequenceEqual(other.Schedules)
+        && StartWithSystem == other.StartWithSystem
+        && CloseToTray == other.CloseToTray
+        && Notifications.Equals(other.Notifications)
+        && SuiteDefaultsApplied == other.SuiteDefaultsApplied;
 
     public override int GetHashCode() =>
         HashCode.Combine(Theme, Language, Exclusions.Count, MaxFileSizeMb, MaxScanSizeMb, ScanConnections, WindowPlacement);

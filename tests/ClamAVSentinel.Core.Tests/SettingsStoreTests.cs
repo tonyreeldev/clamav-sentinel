@@ -39,7 +39,7 @@ public class SettingsStoreTests
         new SettingsStore(file).Save(Customized());
 
         var json = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
-        Assert.Equal(1, (int)json["schemaVersion"]!);
+        Assert.Equal(AppSettings.CurrentSchemaVersion, (int)json["schemaVersion"]!);
         Assert.Equal("dark", (string)json["theme"]!);
         Assert.True(json.ContainsKey("maxFileSizeMb"));
 
@@ -112,8 +112,8 @@ public class SettingsStoreTests
         Assert.Empty(result.IgnoredKeys);
         Assert.Equal(Customized(), store.Current);
         Assert.Equal(Customized(), new SettingsStore(tmp.File("settings.json")).Load());
-        // Las 12 claves de ajustes; schemaVersion no se "aplica".
-        Assert.Equal(12, result.AppliedKeys.Count);
+        // Todas las claves de ajustes (19 desde la etapa 2); schemaVersion no se "aplica".
+        Assert.Equal(19, result.AppliedKeys.Count);
     }
 
     [Fact]
