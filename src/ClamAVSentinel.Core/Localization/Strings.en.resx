@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>ClamAV Sentinel</value>
+  </data>
+  <data name="ScanResultClean" xml:space="preserve">
+    <value>No threats found</value>
+  </data>
+  <data name="ScanResultThreats" xml:space="preserve">
+    <value>Threats found</value>
+  </data>
+  <data name="ScanResultCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ScanResultError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ScanResultSkippedSize" xml:space="preserve">
+    <value>Skipped (too large)</value>
+  </data>
+  <data name="ScanResultSkippedExcluded" xml:space="preserve">
+    <value>Skipped (excluded)</value>
+  </data>
+  <data name="ScanTypeQuick" xml:space="preserve">
+    <value>Quick</value>
+  </data>
+  <data name="ScanTypeFull" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="ScanTypeCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="HistoryOpScan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="HistoryOpQuarantine" xml:space="preserve">
+    <value>Quarantine</value>
+  </data>
+  <data name="HistoryOpRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="HistoryOpDelete" xml:space="preserve">
+    <value>Deletion</value>
+  </data>
+  <data name="HistoryOpUpdate" xml:space="preserve">
+    <value>Signature update</value>
+  </data>
+  <data name="QuarantineMoved" xml:space="preserve">
+    <value>Moved to quarantine: {0}</value>
+  </data>
+  <data name="QuarantineFailed" xml:space="preserve">
+    <value>Could not quarantine {0}: {1}</value>
+  </data>
+  <data name="QuarantineRestored" xml:space="preserve">
+    <value>Restored: {0}</value>
+  </data>
+  <data name="QuarantineRestoreFailed" xml:space="preserve">
+    <value>Could not restore {0}: {1}</value>
+  </data>
+  <data name="QuarantineRestoreTargetExists" xml:space="preserve">
+    <value>A file already exists at {0}</value>
+  </data>
+  <data name="QuarantineDeleted" xml:space="preserve">
+    <value>Permanently deleted: {0}</value>
+  </data>
+  <data name="QuarantineDeleteFailed" xml:space="preserve">
+    <value>Could not delete {0}: {1}</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>System language</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Spanish</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SettingsImportInvalidJson" xml:space="preserve">
+    <value>The file is not valid JSON; no settings were changed. ({0})</value>
+  </data>
+  <data name="SettingsImportReadError" xml:space="preserve">
+    <value>The file could not be read; no settings were changed. ({0})</value>
+  </data>
+  <data name="SettingsImportNotObject" xml:space="preserve">
+    <value>The file does not contain ClamAV Sentinel settings; nothing was changed.</value>
+  </data>
+  <data name="SettingsImportUnknownKey" xml:space="preserve">
+    <value>Unknown key ignored: {0}</value>
+  </data>
+  <data name="SettingsImportInvalidValue" xml:space="preserve">
+    <value>Invalid value for "{0}"; the current one was kept.</value>
+  </data>
+  <data name="SettingsImportNewerSchema" xml:space="preserve">
+    <value>The file comes from a newer version ({0}); only known keys were imported.</value>
+  </data>
+  <data name="SettingsLoadCorrupt" xml:space="preserve">
+    <value>The settings file was damaged; a copy was saved to {0} and defaults are in use.</value>
+  </data>
+</root>
