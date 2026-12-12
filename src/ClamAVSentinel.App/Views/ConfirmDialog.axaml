@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="ClamAVSentinel.App.Views.ConfirmDialog"
+        Icon="avares://ClamAVSentinel/Assets/AppIcon.ico"
         Width="440" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" Background="{DynamicResource SurfaceLowest}">
   <StackPanel Margin="24" Spacing="16">

@@ -212,8 +212,18 @@
     <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
     <Setter Property="Opacity" Value="0.9" />
   </Style>
-  <Style Selector="Button.primary PathIcon, Button.danger PathIcon">
+  <!-- Contenido propio (ícono + texto): el estilo general de TextBlock no debe ganarle al color del botón. -->
+  <Style Selector="Button.primary PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+  </Style>
+  <Style Selector="Button.primary TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+  </Style>
+  <Style Selector="Button.danger PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource OnErrorFill}" />
+  </Style>
+  <Style Selector="Button.danger TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource OnErrorFill}" />
   </Style>
   <Style Selector="Button.danger">
     <Setter Property="Background" Value="{DynamicResource ErrorFill}" />
