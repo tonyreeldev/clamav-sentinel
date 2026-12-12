@@ -53,7 +53,7 @@ public partial class App : Application
 
     internal static MainWindowViewModel CreateMainViewModel(AppServices services, IDialogs dialogs)
     {
-        var scan = new ScanViewModel();
+        var scan = new ScanViewModel(services.Scans, services.Engine, services.Settings, services.Quarantine, dialogs);
         MainWindowViewModel? main = null;
         var dashboard = new DashboardViewModel(services.Engine, services.History, services.Quarantine, type =>
         {

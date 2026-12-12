@@ -570,4 +570,142 @@
   <data name="ScanAlreadyRunning" xml:space="preserve">
     <value>A scan is already running.</value>
   </data>
+  <data name="SBadgeRunning" xml:space="preserve">
+    <value>Running · {0}</value>
+  </data>
+  <data name="SBadgePaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="SStart" xml:space="preserve">
+    <value>Start scan</value>
+  </data>
+  <data name="SPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="SResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="SStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="SIdleTitle" xml:space="preserve">
+    <value>Ready to scan</value>
+  </data>
+  <data name="SIdleBody" xml:space="preserve">
+    <value>Pick a scan type and press “Start scan”.</value>
+  </data>
+  <data name="SPreparing" xml:space="preserve">
+    <value>Preparing the engine…</value>
+  </data>
+  <data name="SProgressTitle" xml:space="preserve">
+    <value>Scan in progress</value>
+  </data>
+  <data name="SStartedAt" xml:space="preserve">
+    <value>Started {0} · engine {1}</value>
+  </data>
+  <data name="SPercent" xml:space="preserve">
+    <value>{0}% complete</value>
+  </data>
+  <data name="SCounting" xml:space="preserve">
+    <value>Counting files…</value>
+  </data>
+  <data name="SRemaining" xml:space="preserve">
+    <value>Remaining: ~{0}</value>
+  </data>
+  <data name="SCurrentFile" xml:space="preserve">
+    <value>CURRENT FILE</value>
+  </data>
+  <data name="SScanned" xml:space="preserve">
+    <value>SCANNED</value>
+  </data>
+  <data name="SSpeed" xml:space="preserve">
+    <value>SPEED</value>
+  </data>
+  <data name="SSpeedValue" xml:space="preserve">
+    <value>{0} files/s</value>
+  </data>
+  <data name="SThreats" xml:space="preserve">
+    <value>THREATS</value>
+  </data>
+  <data name="STargets" xml:space="preserve">
+    <value>Selected targets</value>
+  </data>
+  <data name="SAddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="SAddFile" xml:space="preserve">
+    <value>Add file</value>
+  </data>
+  <data name="SDropHere" xml:space="preserve">
+    <value>Drag files or folders here</value>
+  </data>
+  <data name="SNoTargets" xml:space="preserve">
+    <value>Add at least one folder or file.</value>
+  </data>
+  <data name="SRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="SOptionsTitle" xml:space="preserve">
+    <value>Engine options</value>
+  </data>
+  <data name="SOptionsBody" xml:space="preserve">
+    <value>They apply to every scan; changing them restarts clamd.</value>
+  </data>
+  <data name="SOptRecursive" xml:space="preserve">
+    <value>Subfolders</value>
+  </data>
+  <data name="SOptPua" xml:space="preserve">
+    <value>Detect PUA</value>
+  </data>
+  <data name="SOptHeuristic" xml:space="preserve">
+    <value>Heuristic alerts</value>
+  </data>
+  <data name="SOptArchives" xml:space="preserve">
+    <value>Archives</value>
+  </data>
+  <data name="SOptAutoQuarantine" xml:space="preserve">
+    <value>Automatic quarantine</value>
+  </data>
+  <data name="SEquivalent" xml:space="preserve">
+    <value>Equivalent clamscan command (the scan uses clamd when available):</value>
+  </data>
+  <data name="SResultClean" xml:space="preserve">
+    <value>Scan finished: no threats</value>
+  </data>
+  <data name="SResultThreats" xml:space="preserve">
+    <value>Scan finished: {0} threats</value>
+  </data>
+  <data name="SResultIncomplete" xml:space="preserve">
+    <value>Scan finished with warnings</value>
+  </data>
+  <data name="SResultCancelled" xml:space="preserve">
+    <value>Scan stopped</value>
+  </data>
+  <data name="SResultFailed" xml:space="preserve">
+    <value>The scan failed</value>
+  </data>
+  <data name="SResultSummary" xml:space="preserve">
+    <value>{0} files in {1} · {2} skipped · {3} errors</value>
+  </data>
+  <data name="SFallback" xml:space="preserve">
+    <value>clamscan was used: {0}</value>
+  </data>
+  <data name="SQuarantineAll" xml:space="preserve">
+    <value>Quarantine all</value>
+  </data>
+  <data name="SQuarantineOne" xml:space="preserve">
+    <value>Quarantine</value>
+  </data>
+  <data name="SQuarantined" xml:space="preserve">
+    <value>Quarantined</value>
+  </data>
+  <data name="SSkippedTitle" xml:space="preserve">
+    <value>Skipped ({0})</value>
+  </data>
+  <data name="SErrorsTitle" xml:space="preserve">
+    <value>Errors ({0})</value>
+  </data>
+  <data name="SNewScan" xml:space="preserve">
+    <value>New scan</value>
+  </data>
 </root>

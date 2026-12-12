@@ -28,6 +28,9 @@ public abstract partial class PageViewModel : ViewModelBase
     /// <summary>Hay ancho para dos columnas (spec 6.3); lo actualiza la ventana al cambiar de tamaño.</summary>
     [ObservableProperty] private bool _isTwoColumns = true;
 
+    /// <summary>Modo avanzado de la ventana: muestra detalles técnicos (comandos, rutas).</summary>
+    [ObservableProperty] private bool _advancedMode;
+
     /// <summary>Botones de la cabecera de esta página.</summary>
     public virtual IReadOnlyList<HeaderAction> HeaderActions => [];
 }

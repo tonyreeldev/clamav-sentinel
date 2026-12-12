@@ -570,4 +570,142 @@
   <data name="ScanAlreadyRunning" xml:space="preserve">
     <value>Ya hay un análisis en curso.</value>
   </data>
+  <data name="SBadgeRunning" xml:space="preserve">
+    <value>En curso · {0}</value>
+  </data>
+  <data name="SBadgePaused" xml:space="preserve">
+    <value>En pausa</value>
+  </data>
+  <data name="SStart" xml:space="preserve">
+    <value>Iniciar análisis</value>
+  </data>
+  <data name="SPause" xml:space="preserve">
+    <value>Pausar</value>
+  </data>
+  <data name="SResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="SStop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="SIdleTitle" xml:space="preserve">
+    <value>Listo para analizar</value>
+  </data>
+  <data name="SIdleBody" xml:space="preserve">
+    <value>Elige el tipo de análisis y pulsa «Iniciar análisis».</value>
+  </data>
+  <data name="SPreparing" xml:space="preserve">
+    <value>Preparando el motor…</value>
+  </data>
+  <data name="SProgressTitle" xml:space="preserve">
+    <value>Análisis en curso</value>
+  </data>
+  <data name="SStartedAt" xml:space="preserve">
+    <value>Iniciado {0} · motor {1}</value>
+  </data>
+  <data name="SPercent" xml:space="preserve">
+    <value>{0} % completado</value>
+  </data>
+  <data name="SCounting" xml:space="preserve">
+    <value>Contando archivos…</value>
+  </data>
+  <data name="SRemaining" xml:space="preserve">
+    <value>Restante: ~{0}</value>
+  </data>
+  <data name="SCurrentFile" xml:space="preserve">
+    <value>ARCHIVO ACTUAL</value>
+  </data>
+  <data name="SScanned" xml:space="preserve">
+    <value>ANALIZADOS</value>
+  </data>
+  <data name="SSpeed" xml:space="preserve">
+    <value>VELOCIDAD</value>
+  </data>
+  <data name="SSpeedValue" xml:space="preserve">
+    <value>{0} arch/s</value>
+  </data>
+  <data name="SThreats" xml:space="preserve">
+    <value>AMENAZAS</value>
+  </data>
+  <data name="STargets" xml:space="preserve">
+    <value>Objetivos seleccionados</value>
+  </data>
+  <data name="SAddFolder" xml:space="preserve">
+    <value>Añadir carpeta</value>
+  </data>
+  <data name="SAddFile" xml:space="preserve">
+    <value>Añadir archivo</value>
+  </data>
+  <data name="SDropHere" xml:space="preserve">
+    <value>Arrastra archivos o carpetas aquí</value>
+  </data>
+  <data name="SNoTargets" xml:space="preserve">
+    <value>Añade al menos una carpeta o archivo.</value>
+  </data>
+  <data name="SRemove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="SOptionsTitle" xml:space="preserve">
+    <value>Opciones del motor</value>
+  </data>
+  <data name="SOptionsBody" xml:space="preserve">
+    <value>Se aplican a todos los análisis; cambiarlas reinicia clamd.</value>
+  </data>
+  <data name="SOptRecursive" xml:space="preserve">
+    <value>Subcarpetas</value>
+  </data>
+  <data name="SOptPua" xml:space="preserve">
+    <value>Detectar PUA</value>
+  </data>
+  <data name="SOptHeuristic" xml:space="preserve">
+    <value>Alertas heurísticas</value>
+  </data>
+  <data name="SOptArchives" xml:space="preserve">
+    <value>Comprimidos</value>
+  </data>
+  <data name="SOptAutoQuarantine" xml:space="preserve">
+    <value>Cuarentena automática</value>
+  </data>
+  <data name="SEquivalent" xml:space="preserve">
+    <value>Comando clamscan equivalente (el análisis usa clamd cuando está disponible):</value>
+  </data>
+  <data name="SResultClean" xml:space="preserve">
+    <value>Análisis terminado: sin amenazas</value>
+  </data>
+  <data name="SResultThreats" xml:space="preserve">
+    <value>Análisis terminado: {0} amenazas</value>
+  </data>
+  <data name="SResultIncomplete" xml:space="preserve">
+    <value>Análisis terminado con avisos</value>
+  </data>
+  <data name="SResultCancelled" xml:space="preserve">
+    <value>Análisis detenido</value>
+  </data>
+  <data name="SResultFailed" xml:space="preserve">
+    <value>El análisis falló</value>
+  </data>
+  <data name="SResultSummary" xml:space="preserve">
+    <value>{0} archivos en {1} · {2} omitidos · {3} errores</value>
+  </data>
+  <data name="SFallback" xml:space="preserve">
+    <value>Se usó clamscan: {0}</value>
+  </data>
+  <data name="SQuarantineAll" xml:space="preserve">
+    <value>Poner todo en cuarentena</value>
+  </data>
+  <data name="SQuarantineOne" xml:space="preserve">
+    <value>Cuarentena</value>
+  </data>
+  <data name="SQuarantined" xml:space="preserve">
+    <value>En cuarentena</value>
+  </data>
+  <data name="SSkippedTitle" xml:space="preserve">
+    <value>Omitidos ({0})</value>
+  </data>
+  <data name="SErrorsTitle" xml:space="preserve">
+    <value>Errores ({0})</value>
+  </data>
+  <data name="SNewScan" xml:space="preserve">
+    <value>Nuevo análisis</value>
+  </data>
 </root>

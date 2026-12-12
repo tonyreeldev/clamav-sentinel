@@ -1,6 +1,7 @@
 using ClamAVSentinel.Core.History;
 using ClamAVSentinel.Core.Paths;
 using ClamAVSentinel.Core.Quarantine;
+using ClamAVSentinel.Core.Scanning;
 using ClamAVSentinel.Core.Settings;
 
 namespace ClamAVSentinel.App.Services;
@@ -16,6 +17,7 @@ public sealed class AppServices
         History = new HistoryStore(paths.HistoryDir);
         Quarantine = new QuarantineService(new QuarantineStore(paths.QuarantineDir), History);
         Engine = new EngineService(paths, Settings, History);
+        Scans = new ScanCoordinator(() => Engine.CreateScanEnvironment(Quarantine));
     }
 
     public AppPaths Paths { get; }
@@ -23,6 +25,7 @@ public sealed class AppServices
     public HistoryStore History { get; }
     public QuarantineService Quarantine { get; }
     public EngineService Engine { get; }
+    public ScanCoordinator Scans { get; }
 
     public static AppServices ForCurrentUser() => new(AppPaths.ForCurrentUser());
 }

@@ -25,6 +25,12 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>El contenido tiene ancho para dos columnas; se reparte a todas las páginas.</summary>
     [ObservableProperty] private bool _isTwoColumns = true;
 
+    partial void OnAdvancedModeChanged(bool value)
+    {
+        foreach (var page in Pages)
+            page.AdvancedMode = value;
+    }
+
     partial void OnIsTwoColumnsChanged(bool value)
     {
         foreach (var page in Pages)

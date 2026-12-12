@@ -4,6 +4,8 @@ using ClamAVSentinel.Core.Engine.Signatures;
 using ClamAVSentinel.Core.History;
 using ClamAVSentinel.Core.Logging;
 using ClamAVSentinel.Core.Paths;
+using ClamAVSentinel.Core.Quarantine;
+using ClamAVSentinel.Core.Scanning;
 using ClamAVSentinel.Core.Settings;
 using ClamAVSentinel.Platform;
 
@@ -22,12 +24,15 @@ public sealed class EngineService : IAsyncDisposable
     private readonly HistoryStore _history;
     private readonly IProcessRunner _runner = new ProcessRunner();
     private FreshclamUpdater? _updater;
+    private AppSettings _applied;
 
     public EngineService(AppPaths paths, SettingsStore settings, HistoryStore history)
     {
         _paths = paths;
         _settings = settings;
         _history = history;
+        _applied = settings.Current;
+        settings.Changed += (_, s) => _ = OnSettingsChangedAsync(s);
         Refresh();
     }
 
@@ -114,9 +119,37 @@ public sealed class EngineService : IAsyncDisposable
             UseUnixSocket = PlatformDefaults.ClamdUsesUnixSocket,
             MaxConnections = s.ScanConnections,
             MaxThreads = Math.Max(8, s.ScanConnections * 2),
+            ScanArchive = s.ScanArchives,
+            DetectPua = s.DetectPua,
+            HeuristicAlerts = s.HeuristicAlerts,
         };
         return new ClamdManager(options, _runner, PlatformDefaults.CreateClamdOwnershipVerifier());
     }
+
+    /// <summary>clamd lee estas opciones solo al arrancar: si cambian, se apaga y el próximo análisis lo arranca de nuevo.</summary>
+    private async Task OnSettingsChangedAsync(AppSettings s)
+    {
+        var old = _applied;
+        _applied = s;
+        if (Clamd is null || (old.ScanArchives == s.ScanArchives && old.DetectPua == s.DetectPua && old.HeuristicAlerts == s.HeuristicAlerts
+            && old.MaxFileSizeMb == s.MaxFileSizeMb && old.MaxScanSizeMb == s.MaxScanSizeMb && old.ScanConnections == s.ScanConnections))
+            return;
+        var clamd = Clamd;
+        Clamd = null;
+        await clamd.DisposeAsync();
+        State = EngineState.Stopped;
+        Raise();
+    }
+
+    /// <summary>Entorno de un análisis: clamd si está corriendo; si no, la sesión usa clamscan.</summary>
+    public ScanEnvironment CreateScanEnvironment(QuarantineService quarantine) =>
+        ScanEnvironment.Create(_paths, _settings.Current, _history) with
+        {
+            Scanners = State == EngineState.Running && Clamd is not null ? new ClamdFileScannerProvider(Clamd) : null,
+            Installation = Installation,
+            ProcessRunner = _runner,
+            Quarantine = quarantine,
+        };
 
     private static async Task<string?> TryVersionAsync(ClamdEndpoint endpoint, CancellationToken ct)
     {

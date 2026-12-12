@@ -1,7 +1,281 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ClamAVSentinel.App.ViewModels"
+             xmlns:l="using:ClamAVSentinel.App.Localization"
+             xmlns:c="using:ClamAVSentinel.App.Converters"
+             xmlns:s="using:ClamAVSentinel.Core.Scanning"
              x:Class="ClamAVSentinel.App.Views.Pages.ScanView"
              x:DataType="vm:ScanViewModel">
-  <TextBlock Classes="muted" Text="{Binding Title}" />
+  <UserControl.Styles>
+    <Style Selector="Border.side">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Width" Value="340" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <Style Selector="Grid.single > Border.side">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Margin" Value="0,16,0,0" />
+    </Style>
+    <Style Selector="Border.stat">
+      <Setter Property="Background" Value="{DynamicResource SurfaceLow}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OutlineVariant}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.drop">
+      <Setter Property="BorderBrush" Value="{DynamicResource Outline}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceLow}" />
+    </Style>
+    <Style Selector="Border.drop.over">
+      <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+      <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    </Style>
+    <Style Selector="CheckBox.option">
+      <Setter Property="Margin" Value="0,0,16,8" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="16">
+    <!-- Tipo de análisis -->
+    <UniformGrid Columns="3" IsEnabled="{Binding !IsBusy}">
+      <Button Classes="tile" Margin="0,0,8,0" Command="{Binding SelectTypeCommand}" CommandParameter="{x:Static s:ScanType.Quick}"
+              Classes.selected="{Binding SelectedType, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Quick}">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="{l:Tr TileQuickTitle}" TextWrapping="Wrap" />
+            <PathIcon Grid.Column="1" Data="{StaticResource Icon.bolt}" />
+          </Grid>
+          <TextBlock Classes="body-sm muted" Text="{l:Tr TileQuickBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Button>
+      <Button Classes="tile" Margin="4,0" Command="{Binding SelectTypeCommand}" CommandParameter="{x:Static s:ScanType.Full}"
+              Classes.selected="{Binding SelectedType, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Full}">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="{l:Tr TileFullTitle}" TextWrapping="Wrap" />
+            <PathIcon Grid.Column="1" Data="{StaticResource Icon.hard_drive}" />
+          </Grid>
+          <TextBlock Classes="body-sm muted" Text="{l:Tr TileFullBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Button>
+      <Button Classes="tile" Margin="8,0,0,0" Command="{Binding SelectTypeCommand}" CommandParameter="{x:Static s:ScanType.Custom}"
+              Classes.selected="{Binding SelectedType, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Custom}">
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="{l:Tr TileCustomTitle}" TextWrapping="Wrap" />
+            <PathIcon Grid.Column="1" Data="{StaticResource Icon.folder_open}" />
+          </Grid>
+          <TextBlock Classes="body-sm muted" Text="{l:Tr TileCustomBody}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Button>
+    </UniformGrid>
+
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Classes.single="{Binding !IsTwoColumns}">
+      <!-- Progreso / resultado -->
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <!-- Sin análisis -->
+          <StackPanel Spacing="12" IsVisible="{Binding IsIdle}">
+            <TextBlock Classes="headline-md" Text="{l:Tr SIdleTitle}" />
+            <TextBlock Classes="muted" Text="{l:Tr SIdleBody}" TextWrapping="Wrap" />
+            <TextBlock Classes="body-sm danger" Text="{l:Tr SNoTargets}" TextWrapping="Wrap">
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsCustom" />
+                  <Binding Path="!HasTargets" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
+            <TextBlock Classes="body-sm danger" Text="{Binding StartError}" TextWrapping="Wrap"
+                       IsVisible="{Binding StartError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Classes="primary" Command="{Binding StartCommand}" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="sm" Data="{StaticResource Icon.play_arrow}" />
+                <TextBlock Text="{l:Tr SStart}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <!-- En curso -->
+          <StackPanel Spacing="16" IsVisible="{Binding IsBusy}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="headline-md" Text="{l:Tr SProgressTitle}" />
+                <TextBlock Classes="mono-sm muted" Text="{Binding StartedText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <Button Content="{Binding PauseText}" Command="{Binding PauseCommand}" />
+                <Button Classes="danger" Content="{l:Tr SStop}" Command="{Binding StopCommand}" />
+              </StackPanel>
+            </Grid>
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label" Foreground="{DynamicResource PrimaryText}" Text="{Binding PercentText}" />
+                <TextBlock Grid.Column="1" Classes="mono-sm muted" Text="{Binding RemainingText}" />
+              </Grid>
+              <ProgressBar Value="{Binding Percent}" Maximum="100" IsIndeterminate="{Binding TotalUnknown}" />
+            </StackPanel>
+            <Border Classes="sunken">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="caps" Text="{l:Tr SCurrentFile}" />
+                <TextBlock Classes="mono-sm" Text="{Binding CurrentFile}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding CurrentFile}" />
+              </StackPanel>
+            </Border>
+            <UniformGrid Columns="3">
+              <Border Classes="stat" Margin="0,0,6,0">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="caps" Text="{l:Tr SScanned}" />
+                  <TextBlock Classes="headline-md" Text="{Binding ScannedText}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat" Margin="3,0">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="caps" Text="{l:Tr SSpeed}" />
+                  <TextBlock Classes="headline-md" Text="{Binding SpeedText}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat" Margin="6,0,0,0">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="caps" Text="{l:Tr SThreats}" />
+                  <TextBlock Classes="headline-md ok" Text="{Binding Threats}"
+                             Classes.danger="{Binding Threats, Converter={x:Static c:PositiveConverter.Instance}}" />
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+          </StackPanel>
+
+          <!-- Resultado -->
+          <Panel IsVisible="{Binding IsFinished}">
+          <StackPanel Spacing="12" DataContext="{Binding Result}" x:DataType="vm:ScanResultViewModel">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="headline-md" Text="{Binding Title}" TextWrapping="Wrap"
+                         Classes.danger="{Binding Kind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}" />
+              <Button Grid.Column="1" Content="{l:Tr SNewScan}" Command="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).NewScanCommand}" />
+            </Grid>
+            <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+            <TextBlock Classes="body-sm danger" Text="{Binding FailureText}" TextWrapping="Wrap"
+                       IsVisible="{Binding FailureText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="body-sm muted" Text="{Binding FallbackText}" TextWrapping="Wrap"
+                       IsVisible="{Binding FallbackText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <Border Classes="sunken" IsVisible="{Binding Detections.Count, Converter={x:Static c:PositiveConverter.Instance}}">
+              <StackPanel Spacing="8">
+                <ItemsControl ItemsSource="{Binding Detections}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DetectionItemViewModel">
+                      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4">
+                        <StackPanel Spacing="2">
+                          <TextBlock Classes="mono-sm danger" Text="{Binding Detection.Signature}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="mono-sm muted" Text="{Binding Detection.Path}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding Detection.Path}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="badge" Margin="8,0" VerticalAlignment="Center"
+                                Classes.warning="{Binding SeverityKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+                                Classes.error="{Binding SeverityKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}">
+                          <TextBlock Text="{Binding SeverityText}" />
+                        </Border>
+                        <Button Grid.Column="2" Classes="link" Content="{l:Tr SQuarantineOne}" Command="{Binding QuarantineCommand}"
+                                IsVisible="{Binding !IsQuarantined}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="body-sm ok" Text="{l:Tr SQuarantined}" IsVisible="{Binding IsQuarantined}" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="danger" Content="{l:Tr SQuarantineAll}" Command="{Binding QuarantineAllCommand}"
+                        IsVisible="{Binding HasPending}" HorizontalAlignment="Right" />
+                <SelectableTextBlock Classes="body-sm" Text="{Binding QuarantineMessage}" TextWrapping="Wrap"
+                                     IsVisible="{Binding QuarantineMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </Border>
+
+            <Expander Header="{Binding SkippedTitle}" IsVisible="{Binding HasSkipped}" HorizontalAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding Skipped}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <SelectableTextBlock Classes="mono-sm" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Expander>
+            <Expander Header="{Binding ErrorsTitle}" IsVisible="{Binding HasErrors}" HorizontalAlignment="Stretch">
+              <ItemsControl ItemsSource="{Binding Errors}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <SelectableTextBlock Classes="mono-sm" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Expander>
+          </StackPanel>
+          </Panel>
+        </StackPanel>
+      </Border>
+
+      <!-- Objetivos (análisis personalizado) -->
+      <Border Classes="card side" IsEnabled="{Binding !IsBusy}">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="headline-md" Text="{l:Tr STargets}" />
+          <WrapPanel>
+            <Button Classes="primary" Command="{Binding AddFolderCommand}" Margin="0,0,8,8">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Classes="sm" Data="{StaticResource Icon.add}" />
+                <TextBlock Text="{l:Tr SAddFolder}" />
+              </StackPanel>
+            </Button>
+            <Button Content="{l:Tr SAddFile}" Command="{Binding AddFileCommand}" Margin="0,0,8,8" />
+          </WrapPanel>
+          <ItemsControl ItemsSource="{Binding Targets}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="sunken" Margin="0,0,0,8" Padding="12,8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="mono-sm" Text="{Binding}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" ToolTip.Tip="{l:Tr SRemove}" Margin="8,0,0,0"
+                            Command="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).RemoveTargetCommand}" CommandParameter="{Binding}">
+                      <PathIcon Classes="sm" Data="{StaticResource Icon.close}" />
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Name="DropZone" Classes="drop" DragDrop.AllowDrop="True">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource Icon.upload_file}" Foreground="{DynamicResource PrimaryText}" />
+              <TextBlock Classes="label" Text="{l:Tr SDropHere}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Opciones del motor -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="headline-md" Text="{l:Tr SOptionsTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr SOptionsBody}" TextWrapping="Wrap" />
+        </StackPanel>
+        <WrapPanel IsEnabled="{Binding !IsBusy}">
+          <CheckBox Classes="option" Content="{l:Tr SOptRecursive}" IsChecked="{Binding Recursive}" />
+          <CheckBox Classes="option" Content="{l:Tr SOptPua}" IsChecked="{Binding DetectPua}" />
+          <CheckBox Classes="option" Content="{l:Tr SOptHeuristic}" IsChecked="{Binding HeuristicAlerts}" />
+          <CheckBox Classes="option" Content="{l:Tr SOptArchives}" IsChecked="{Binding ScanArchives}" />
+          <CheckBox Classes="option" Content="{l:Tr SOptAutoQuarantine}" IsChecked="{Binding AutoQuarantine}" />
+        </WrapPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding AdvancedMode}">
+          <TextBlock Classes="body-sm muted" Text="{l:Tr SEquivalent}" TextWrapping="Wrap" />
+          <Border Classes="console">
+            <SelectableTextBlock Text="{Binding CommandPreview}" FontFamily="{DynamicResource MonoFont}" FontSize="12"
+                                 Foreground="{DynamicResource OnConsole}" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
 </UserControl>

@@ -6,6 +6,9 @@ using Avalonia.Threading;
 using ClamAVSentinel.App.Services;
 using ClamAVSentinel.App.Views;
 using ClamAVSentinel.Core.Paths;
+using ClamAVSentinel.Core.Quarantine;
+using ClamAVSentinel.Core.Scanning;
+using ClamAVSentinel.App.ViewModels;
 
 namespace ClamAVSentinel.App.Tests;
 
@@ -71,6 +74,44 @@ public class Screenshots
                 Dispatcher.UIThread.RunJobs();
                 using var frame = window.CaptureRenderedFrame();
                 frame?.Save(Path.Combine(dir, $"{theme}-{w}x{h}-p{page}.png"), new PngBitmapEncoderOptions());
+                window.Close();
+            }
+            // Estados del análisis con datos de ejemplo (no hace falta ClamAV para revisar el diseño).
+            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            foreach (var state in new[] { "running", "result" })
+            {
+                Application.Current!.RequestedThemeVariant = theme;
+                var vm = App.CreateMainViewModel(services, new NullDialogs());
+                var scan = vm.Pages.OfType<ScanViewModel>().Single();
+                vm.CurrentPage = scan;
+                vm.AdvancedMode = true;
+                scan.AddTargets([@"C:\Users\Demo\Downloads", @"D:\Proyectos\Builds"]);
+                if (state == "running")
+                {
+                    scan.Phase = ScanPhase.Running;
+                    scan.StartedText = "Iniciado 12/12/2026 05:44 · motor clamd";
+                    scan.Percent = 64; scan.TotalUnknown = false; scan.PercentText = "64 % completado"; scan.RemainingText = "Restante: ~1m 42s";
+                    scan.CurrentFile = @"C:\Users\Demo\Downloads\instaladores\docker-desktop-win-x64.exe";
+                    scan.ScannedText = "28.412"; scan.SpeedText = "340 arch/s"; scan.Threats = 0;
+                }
+                else
+                {
+                    var r = new ScanResult
+                    {
+                        Id = Guid.NewGuid(), Request = ScanRequest.Quick(), State = ScanState.Completed, FilesScanned = 42180,
+                        Skipped = 1, Errors = 0, StartedAt = DateTimeOffset.Now.AddMinutes(-3), FinishedAt = DateTimeOffset.Now,
+                        Detections = [new(@"C:\Users\Demo\Downloads\setup_crack.exe", "Win.Trojan.Agent-98124", Severity.Malware),
+                                      new(@"C:\Users\Demo\Downloads\pdf_bundle.msi", "PUA.Win.Adware.InstallCore", Severity.Pua)],
+                        SkippedFiles = [new(@"C:\Users\Demo\Videos\backup.iso", "Supera el límite de 400 MB: no se analizó.")],
+                    };
+                    scan.Result = new ScanResultViewModel(r, null);
+                    scan.Phase = ScanPhase.Finished;
+                }
+                var window = new MainWindow { DataContext = vm, Width = 1120, Height = 900 };
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+                using var frame = window.CaptureRenderedFrame();
+                frame?.Save(Path.Combine(dir, $"{theme}-scan-{state}.png"), new PngBitmapEncoderOptions());
                 window.Close();
             }
         }, CancellationToken.None);

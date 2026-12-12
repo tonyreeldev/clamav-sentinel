@@ -21,6 +21,12 @@ public static class Format
         return unit == 0 ? $"{bytes} B" : string.Create(CultureInfo.CurrentCulture, $"{size:0.#} {units[unit]}");
     }
 
+    /// <summary>Duración corta: 42s, 3m 05s, 1h 12m.</summary>
+    public static string Duration(TimeSpan t) =>
+        t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m"
+        : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes}m {t.Seconds:00}s"
+        : $"{Math.Max(0, (int)t.TotalSeconds)}s";
+
     public static string Number(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
     /// <summary>"9f8a…41c2": los extremos del hash bastan para reconocerlo; el completo va en el tooltip.</summary>
