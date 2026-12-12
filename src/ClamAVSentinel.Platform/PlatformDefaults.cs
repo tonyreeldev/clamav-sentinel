@@ -59,6 +59,16 @@ public static class PlatformDefaults
         }
         return new NeverTrustClamdOwnershipVerifier();
     }
+
+    /// <summary>Inicio con el sistema; null donde aún no hay implementación (Linux, etapa 4).</summary>
+    public static Core.Startup.IStartupRegistration? CreateStartupRegistration()
+    {
+        if (OperatingSystem.IsWindows())
+            return new WindowsStartupRegistration();
+        if (OperatingSystem.IsMacOS())
+            return new MacStartupRegistration();
+        return null;
+    }
 }
 
 /// <summary>Sin verificación posible (Linux por ahora): nunca reutiliza, siempre arranca uno propio.</summary>
