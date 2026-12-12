@@ -1,0 +1,78 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Tokens del diseño "Technical Grid" (docs/diseno/stitch). Claro = el del diseño; oscuro = derivado (spec 6.2).
+       Las pruebas de contraste leen este archivo: un color de texto nuevo necesita su par en ellas. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Primary" Color="#0037B0" />
+      <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="PrimaryText" Color="#0037B0" />
+      <SolidColorBrush x:Key="PrimaryContainer" Color="#DCE1FF" />
+      <SolidColorBrush x:Key="OnPrimaryContainer" Color="#001551" />
+      <SolidColorBrush x:Key="Secondary" Color="#006A61" />
+      <SolidColorBrush x:Key="Success" Color="#15803D" />
+      <SolidColorBrush x:Key="SuccessContainer" Color="#DCFCE7" />
+      <SolidColorBrush x:Key="OnSuccessContainer" Color="#14532D" />
+      <SolidColorBrush x:Key="Warning" Color="#B45309" />
+      <SolidColorBrush x:Key="WarningContainer" Color="#FEF3C7" />
+      <SolidColorBrush x:Key="OnWarningContainer" Color="#78350F" />
+      <SolidColorBrush x:Key="Error" Color="#BA1A1A" />
+      <SolidColorBrush x:Key="ErrorFill" Color="#BA1A1A" />
+      <SolidColorBrush x:Key="OnErrorFill" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ErrorContainer" Color="#FFDAD6" />
+      <SolidColorBrush x:Key="OnErrorContainer" Color="#410002" />
+      <SolidColorBrush x:Key="Background" Color="#F6F8FA" />
+      <SolidColorBrush x:Key="SurfaceLowest" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceLow" Color="#F3F2FE" />
+      <SolidColorBrush x:Key="SurfaceContainer" Color="#EDEDF9" />
+      <SolidColorBrush x:Key="SurfaceHigh" Color="#E8E7F3" />
+      <SolidColorBrush x:Key="SurfaceHighest" Color="#E2E1ED" />
+      <SolidColorBrush x:Key="OnSurface" Color="#1A1B23" />
+      <SolidColorBrush x:Key="OnSurfaceVariant" Color="#434655" />
+      <SolidColorBrush x:Key="Outline" Color="#747686" />
+      <SolidColorBrush x:Key="OutlineVariant" Color="#C4C5D7" />
+      <SolidColorBrush x:Key="Console" Color="#2E3039" />
+      <SolidColorBrush x:Key="OnConsole" Color="#F0F0FB" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Primary" Color="#3D63DD" />
+      <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="PrimaryText" Color="#9DB4FF" />
+      <SolidColorBrush x:Key="PrimaryContainer" Color="#1E2B55" />
+      <SolidColorBrush x:Key="OnPrimaryContainer" Color="#DCE1FF" />
+      <SolidColorBrush x:Key="Secondary" Color="#4FD8C9" />
+      <SolidColorBrush x:Key="Success" Color="#4ADE80" />
+      <SolidColorBrush x:Key="SuccessContainer" Color="#0F2E1C" />
+      <SolidColorBrush x:Key="OnSuccessContainer" Color="#BBF7D0" />
+      <SolidColorBrush x:Key="Warning" Color="#FBBF24" />
+      <SolidColorBrush x:Key="WarningContainer" Color="#3A2A08" />
+      <SolidColorBrush x:Key="OnWarningContainer" Color="#FDE68A" />
+      <SolidColorBrush x:Key="Error" Color="#F87171" />
+      <SolidColorBrush x:Key="ErrorFill" Color="#DC2626" />
+      <SolidColorBrush x:Key="OnErrorFill" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ErrorContainer" Color="#3F1416" />
+      <SolidColorBrush x:Key="OnErrorContainer" Color="#FECACA" />
+      <SolidColorBrush x:Key="Background" Color="#0F1117" />
+      <SolidColorBrush x:Key="SurfaceLowest" Color="#161922" />
+      <SolidColorBrush x:Key="SurfaceLow" Color="#191D28" />
+      <SolidColorBrush x:Key="SurfaceContainer" Color="#1C2030" />
+      <SolidColorBrush x:Key="SurfaceHigh" Color="#232838" />
+      <SolidColorBrush x:Key="SurfaceHighest" Color="#2A3042" />
+      <SolidColorBrush x:Key="OnSurface" Color="#E3E4EE" />
+      <SolidColorBrush x:Key="OnSurfaceVariant" Color="#A9ADC1" />
+      <SolidColorBrush x:Key="Outline" Color="#6B7086" />
+      <SolidColorBrush x:Key="OutlineVariant" Color="#2E3346" />
+      <SolidColorBrush x:Key="Console" Color="#0A0C12" />
+      <SolidColorBrush x:Key="OnConsole" Color="#E3E4EE" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <FontFamily x:Key="DisplayFont">avares://ClamAVSentinel/Assets/Fonts#Archivo</FontFamily>
+  <FontFamily x:Key="BodyFont">avares://ClamAVSentinel/Assets/Fonts#Lato</FontFamily>
+  <FontFamily x:Key="MonoFont">avares://ClamAVSentinel/Assets/Fonts#Source Code Pro</FontFamily>
+
+  <CornerRadius x:Key="RadiusSm">4</CornerRadius>
+  <CornerRadius x:Key="Radius">6</CornerRadius>
+  <CornerRadius x:Key="RadiusMd">8</CornerRadius>
+  <CornerRadius x:Key="RadiusLg">12</CornerRadius>
+</ResourceDictionary>
