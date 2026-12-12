@@ -22,7 +22,7 @@ Hecho y probado con pruebas automáticas (324 en verde: 261 Core, 58 App, 5 Plat
       reales en la ruta con espacio arranca en ~22 s y da limpio; detección real con firma propia .ndb por clamd y por
       clamscan OK. EICAR no se puede probar: Defender lo borra al escribirlo (la prueba lo detecta y se salta).
       Correr: `CLAMAVSENTINEL_LIVE=1 dotnet test tests/ClamAVSentinel.Core.Tests --filter LiveScanTests`.
-- [ ] Probar a mano la app en Windows: Panel general → Análisis rápido → resultado.
+- [x] Probada a mano en Windows por el usuario (12/12): OK.
 - [ ] Lo mismo en la Mac (lunes 14/12): `brew install clamav`, socket Unix, rutas de macOS.
 - [x] clamd.conf acepta rutas con espacios ("Tony Reel"): verificado en Windows.
 - [ ] Revisión final del código y fusión a `main` (con OK del usuario). Nada en GitHub todavía.
