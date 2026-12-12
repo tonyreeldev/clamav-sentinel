@@ -2,6 +2,7 @@ using ClamAVSentinel.Core.Engine;
 using ClamAVSentinel.Core.Engine.Clamd;
 using ClamAVSentinel.Core.Protection;
 using ClamAVSentinel.Core.Notifications;
+using ClamAVSentinel.Core.Scheduling;
 using ClamAVSentinel.Platform.MacOS;
 using ClamAVSentinel.Platform.Windows;
 
@@ -100,6 +101,21 @@ public static class PlatformDefaults
             return new MacOsascriptNotifier(processRunner ?? new ProcessRunner());
         }
         return new NullNotifier();
+    }
+
+    /// <summary>Tareas del SO para los análisis programados (spec 5.2). Linux: todavía no soportado (etapa 4).</summary>
+    public static ISchedulerBackend CreateSchedulerBackend(IProcessRunner? runner = null)
+    {
+        runner ??= new ProcessRunner();
+        if (OperatingSystem.IsWindows())
+        {
+            return new WindowsSchedulerBackend(runner);
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            return new MacSchedulerBackend(runner);
+        }
+        return new UnsupportedSchedulerBackend();
     }
 }
 

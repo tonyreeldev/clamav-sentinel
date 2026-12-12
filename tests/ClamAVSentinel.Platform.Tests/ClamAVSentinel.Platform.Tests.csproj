@@ -13,6 +13,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Scheduling\Expected\*" CopyToOutputDirectory="PreserveNewest" LinkBase="Scheduling\Expected" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\ClamAVSentinel.Platform\ClamAVSentinel.Platform.csproj" />
   </ItemGroup>
 </Project>

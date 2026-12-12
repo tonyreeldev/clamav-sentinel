@@ -801,4 +801,16 @@
   <data name="RealTimeQuarantineUnavailable" xml:space="preserve">
     <value>Quarantine is not available.</value>
   </data>
+  <data name="SchedulerNotSupported" xml:space="preserve">
+    <value>Scheduled scans are not supported on this system yet.</value>
+  </data>
+  <data name="SchedulerInvalidSchedule" xml:space="preserve">
+    <value>Scheduled scan {0} has invalid data and was not registered with the system.</value>
+  </data>
+  <data name="SchedulerCommandFailed" xml:space="preserve">
+    <value>{0} exited with code {1}: {2}</value>
+  </data>
+  <data name="SchedulerCommandTimedOut" xml:space="preserve">
+    <value>{0} did not respond in time.</value>
+  </data>
 </root>

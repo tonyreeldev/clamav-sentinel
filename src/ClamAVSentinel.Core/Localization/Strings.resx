@@ -801,4 +801,16 @@
   <data name="RealTimeQuarantineUnavailable" xml:space="preserve">
     <value>La cuarentena no está disponible.</value>
   </data>
+  <data name="SchedulerNotSupported" xml:space="preserve">
+    <value>Los análisis programados todavía no son compatibles con este sistema.</value>
+  </data>
+  <data name="SchedulerInvalidSchedule" xml:space="preserve">
+    <value>El análisis programado {0} tiene datos inválidos y no se registró en el sistema.</value>
+  </data>
+  <data name="SchedulerCommandFailed" xml:space="preserve">
+    <value>{0} terminó con código {1}: {2}</value>
+  </data>
+  <data name="SchedulerCommandTimedOut" xml:space="preserve">
+    <value>{0} no respondió a tiempo.</value>
+  </data>
 </root>

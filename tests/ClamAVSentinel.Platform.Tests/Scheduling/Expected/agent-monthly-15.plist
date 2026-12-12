@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>Label</key>
+		<string>com.tonyreel.clamavsentinel.scan.3f2b8c1e-7a4d-4e9b-9c0a-5d6e7f809a1b</string>
+		<key>ProgramArguments</key>
+		<array>
+			<string>/Applications/ClamAV Sentinel &amp; Ñandú &lt;beta&gt;.app/Contents/MacOS/ClamAVSentinel</string>
+			<string>--scheduled</string>
+			<string>3f2b8c1e-7a4d-4e9b-9c0a-5d6e7f809a1b</string>
+		</array>
+		<key>StartCalendarInterval</key>
+		<dict>
+			<key>Day</key>
+			<integer>15</integer>
+			<key>Hour</key>
+			<integer>23</integer>
+			<key>Minute</key>
+			<integer>45</integer>
+		</dict>
+		<key>RunAtLoad</key>
+		<false />
+	</dict>
+</plist>
