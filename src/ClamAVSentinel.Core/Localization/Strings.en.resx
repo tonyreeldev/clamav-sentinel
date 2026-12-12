@@ -148,19 +148,22 @@
     <value>Activity history</value>
   </data>
   <data name="EngineRunning" xml:space="preserve">
-    <value>clamd service running</value>
+    <value>Engine running</value>
   </data>
   <data name="EngineStarting" xml:space="preserve">
-    <value>Starting clamd…</value>
+    <value>Starting engine…</value>
   </data>
   <data name="EngineStopped" xml:space="preserve">
-    <value>clamd stopped</value>
+    <value>Engine on standby</value>
   </data>
   <data name="EngineMissing" xml:space="preserve">
     <value>ClamAV not installed</value>
   </data>
   <data name="SignaturesRevision" xml:space="preserve">
-    <value>CVD database: rev. {0}</value>
+    <value>Signatures: version {0}</value>
+  </data>
+  <data name="SignatureFileVersion" xml:space="preserve">
+    <value>Version {0}</value>
   </data>
   <data name="SignaturesNone" xml:space="preserve">
     <value>No signatures downloaded</value>
@@ -394,7 +397,7 @@
     <value>{0} files · {1} threats · {2} skipped · {3} errors</value>
   </data>
   <data name="EngineError" xml:space="preserve">
-    <value>clamd error</value>
+    <value>Engine error</value>
   </data>
   <data name="BadgeReady" xml:space="preserve">
     <value>Ready</value>
@@ -451,7 +454,7 @@
     <value>Update them before scanning to catch recent threats.</value>
   </data>
   <data name="DashEngineErrorTitle" xml:space="preserve">
-    <value>clamd could not start</value>
+    <value>The scan engine could not start</value>
   </data>
   <data name="DashEngineErrorBody" xml:space="preserve">
     <value>{0}. Scans will use clamscan, which is slower.</value>

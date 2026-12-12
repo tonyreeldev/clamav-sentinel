@@ -71,7 +71,8 @@ public partial class App : Application
                 EngineState.Starting => (Strings.Get("EngineStarting"), "warning"),
                 EngineState.Missing => (Strings.Get("EngineMissing"), "error"),
                 EngineState.Error => (Strings.Get("EngineError"), "error"),
-                _ => (Strings.Get("EngineStopped"), "warning"),
+                // En espera (se arranca al analizar) es lo normal; solo es aviso si faltan las firmas.
+                _ => (Strings.Get("EngineStopped"), e.Signatures.HasSignatures ? "idle" : "warning"),
             };
             main.EngineVersion = e.ClamdVersion ?? "";
             var daily = e.Signatures.Get("daily") ?? e.Signatures.Get("main");

@@ -172,6 +172,9 @@
     <Setter Property="Height" Value="8" />
     <Setter Property="Fill" Value="{DynamicResource Success}" />
   </Style>
+  <Style Selector="Ellipse.dot.idle">
+    <Setter Property="Fill" Value="{DynamicResource OnSurfaceVariant}" />
+  </Style>
   <Style Selector="Ellipse.dot.warning">
     <Setter Property="Fill" Value="{DynamicResource Warning}" />
   </Style>

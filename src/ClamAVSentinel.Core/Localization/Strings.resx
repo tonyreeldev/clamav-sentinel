@@ -148,19 +148,22 @@
     <value>Historial de actividad</value>
   </data>
   <data name="EngineRunning" xml:space="preserve">
-    <value>Servicio clamd activo</value>
+    <value>Motor activo</value>
   </data>
   <data name="EngineStarting" xml:space="preserve">
-    <value>Iniciando clamd…</value>
+    <value>Iniciando el motor…</value>
   </data>
   <data name="EngineStopped" xml:space="preserve">
-    <value>clamd detenido</value>
+    <value>Motor en espera</value>
   </data>
   <data name="EngineMissing" xml:space="preserve">
     <value>ClamAV no instalado</value>
   </data>
   <data name="SignaturesRevision" xml:space="preserve">
-    <value>Base CVD: rev. {0}</value>
+    <value>Firmas: versión {0}</value>
+  </data>
+  <data name="SignatureFileVersion" xml:space="preserve">
+    <value>Versión {0}</value>
   </data>
   <data name="SignaturesNone" xml:space="preserve">
     <value>Sin firmas descargadas</value>
@@ -394,7 +397,7 @@
     <value>{0} archivos · {1} amenazas · {2} omitidos · {3} errores</value>
   </data>
   <data name="EngineError" xml:space="preserve">
-    <value>clamd con error</value>
+    <value>Error del motor</value>
   </data>
   <data name="BadgeReady" xml:space="preserve">
     <value>Listo</value>
@@ -451,7 +454,7 @@
     <value>Actualízalas antes de analizar para detectar las amenazas recientes.</value>
   </data>
   <data name="DashEngineErrorTitle" xml:space="preserve">
-    <value>clamd no pudo arrancar</value>
+    <value>El motor de análisis no pudo arrancar</value>
   </data>
   <data name="DashEngineErrorBody" xml:space="preserve">
     <value>{0}. Los análisis usarán clamscan, que es más lento.</value>

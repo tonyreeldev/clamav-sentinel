@@ -63,7 +63,8 @@
         <Border DockPanel.Dock="Bottom" Padding="12" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,1,0,0">
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="Auto,*,Auto">
-              <Ellipse Classes="dot" Classes.warning="{Binding EngineStatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
+              <Ellipse Classes="dot" Classes.idle="{Binding EngineStatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=idle}"
+                       Classes.warning="{Binding EngineStatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=warning}"
                        Classes.error="{Binding EngineStatusKind, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=error}"
                        VerticalAlignment="Center" Margin="4,0,8,0">
                 <ToolTip.Tip>

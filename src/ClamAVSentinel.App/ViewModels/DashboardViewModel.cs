@@ -135,7 +135,7 @@ public partial class DashboardViewModel : PageViewModel
 
         SignatureRows.Clear();
         foreach (var db in signatures.Databases)
-            SignatureRows.Add(new SignatureRow(Path.GetFileName(db.FilePath), Strings.Format("SignaturesRevision", db.Version)));
+            SignatureRows.Add(new SignatureRow(Path.GetFileName(db.FilePath), Strings.Format("SignatureFileVersion", db.Version)));
         if (signatures.HasSignatures)
             SignatureRows.Add(new SignatureRow(Strings.Get("SigTotal"), Format.Number(signatures.Databases.Sum(d => d.SignatureCount))));
         var newest = signatures.Databases.Select(d => d.BuildDate).Where(d => d is not null).Max();
