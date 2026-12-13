@@ -190,7 +190,7 @@ public class ScanSessionTests : IDisposable
         var bad = _fx.Create("malo.exe");
         _fx.Create("bueno.txt");
         var scanner = new FakeScanner(p => p == bad ? new ScanReply.Infected("PUA.Win.Tool") : new ScanReply.Clean());
-        var session = _fx.Custom(_fx.Env(scanner: scanner) with { Quarantine = _fx.Quarantine() });
+        var session = _fx.Custom(_fx.Env(AppSettings.Default with { AutoQuarantine = false }, scanner) with { Quarantine = _fx.Quarantine() });
         var events = new List<ScanDetectionEventArgs>();
         session.ThreatDetected += (_, e) => { lock (events) events.Add(e); };
 

@@ -54,8 +54,11 @@ public sealed record AppSettings
 
     public int ScanConnections { get; init; } = 4;
 
-    /// <summary>false = preguntar antes de mover a cuarentena.</summary>
-    public bool AutoQuarantine { get; init; }
+    /// <summary>
+    /// Mover lo detectado a cuarentena sin preguntar (por defecto sí, en los dos modos; false = preguntar). Desde la
+    /// cuarentena se puede restaurar.
+    /// </summary>
+    public bool AutoQuarantine { get; init; } = true;
 
     public bool AdvancedMode { get; init; }
 
