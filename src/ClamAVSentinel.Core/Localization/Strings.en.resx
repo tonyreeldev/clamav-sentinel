@@ -1183,10 +1183,10 @@
     <value>Files are scanned right here with ClamAV. The only download is ClamAV's official virus signatures; nothing of yours is sent.</value>
   </data>
   <data name="WelcomeClamAvTitle" xml:space="preserve">
-    <value>It needs ClamAV</value>
+    <value>ClamAV is included</value>
   </data>
   <data name="WelcomeClamAvBody" xml:space="preserve">
-    <value>If ClamAV is not installed, the Dashboard tells you how to install it; signatures are downloaded from the app.</value>
+    <value>The installer includes ClamAV (the official Cisco Talos engine). The first time, the app downloads the virus signatures by itself, about 300 MB, and then keeps them up to date.</value>
   </data>
   <data name="WelcomeStart" xml:space="preserve">
     <value>Get started</value>
@@ -1208,5 +1208,17 @@
   </data>
   <data name="AboutWelcome" xml:space="preserve">
     <value>Show the welcome</value>
+  </data>
+  <data name="DashDownloadingTitle" xml:space="preserve">
+    <value>Downloading virus signatures…</value>
+  </data>
+  <data name="DashDownloadingBody" xml:space="preserve">
+    <value>This is the first time: about 300 MB of official ClamAV signatures are being downloaded. You can keep using the app; progress shows in the signatures card.</value>
+  </data>
+  <data name="WelcomeClamAvTitleMac" xml:space="preserve">
+    <value>It needs ClamAV</value>
+  </data>
+  <data name="WelcomeClamAvBodyMac" xml:space="preserve">
+    <value>If ClamAV is not installed, the Dashboard tells you how to install it with Homebrew; then the app downloads the virus signatures by itself.</value>
   </data>
 </root>

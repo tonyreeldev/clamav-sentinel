@@ -1,13 +1,17 @@
 ; Instalador de ClamAV Sentinel para Windows (Inno Setup 6).
 ; Se compila con scripts/build-installer.ps1, que publica la app y pasa la versión.
 ; Instalación por usuario (sin permisos de administrador): la app, el tiempo real y las tareas programadas corren con
-; la cuenta del usuario. ClamAV no viene incluido: si falta, el Panel general explica cómo instalarlo.
+; la cuenta del usuario. Incluye ClamAV portátil oficial ({app}\clamav, lo prepara scripts/fetch-clamav.ps1): la app lo
+; usa sin depender de que ClamAV esté instalado. Las firmas (~300 MB) las descarga la app al abrirse la primera vez.
 
 #ifndef AppVersion
   #define AppVersion "0.1.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish\win-x64"
+#endif
+#ifndef ClamAvDir
+  #define ClamAvDir "..\third_party\clamav-win-x64"
 #endif
 
 #define AppName "ClamAV Sentinel"
@@ -55,8 +59,8 @@ es.WelcomeLabel1=Bienvenido a [name]
 es.WelcomeLabel2=Este asistente instalará [name/ver] en tu equipo.%n%nClamAV Sentinel analiza tus archivos con ClamAV, vigila en tiempo real las carpetas donde llegan las descargas y corre análisis programados. Si ya tienes un antivirus activo (como Microsoft Defender), trabaja como complemento y te avisa si se apaga.%n%nEs software libre y gratuito. Si te sirve, puedes apoyarlo con un café en Ko-fi.
 en.WelcomeLabel1=Welcome to [name]
 en.WelcomeLabel2=This wizard will install [name/ver] on your computer.%n%nClamAV Sentinel scans your files with ClamAV, watches the folders where downloads arrive in real time and runs scheduled scans. If you already have an active antivirus (such as Microsoft Defender), it works as a complement and warns you if it is turned off.%n%nIt is free and open-source software. If you find it useful, you can support it with a coffee on Ko-fi.
-es.FinishedLabel=Se instaló [name] en tu equipo. La primera vez que lo abras verás una bienvenida con lo que conviene saber.%n%nSi ClamAV aún no está instalado, el Panel general te dirá cómo hacerlo.
-en.FinishedLabel=[name] has been installed. The first time you open it you will see a welcome with what is worth knowing.%n%nIf ClamAV is not installed yet, the Dashboard will tell you how.
+es.FinishedLabel=Se instaló [name] en tu equipo, con el motor ClamAV incluido. La primera vez que lo abras verás una bienvenida y la app descargará sola las firmas de virus (unos 300 MB).
+en.FinishedLabel=[name] has been installed, with the ClamAV engine included. The first time you open it you will see a welcome, and the app will download the virus signatures by itself (about 300 MB).
 
 [CustomMessages]
 es.DesktopIcon=Crear un acceso directo en el escritorio
@@ -73,6 +77,8 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:Sho
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
+; ClamAV (GPL-2.0, Cisco Talos): motor, freshclam, certificados de las firmas y licencias.
+Source: "{#ClamAvDir}\*"; DestDir: "{app}\clamav"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 ; Mismo nombre y AUMID que el acceso directo que crea la app para sus notificaciones: así no se duplica.

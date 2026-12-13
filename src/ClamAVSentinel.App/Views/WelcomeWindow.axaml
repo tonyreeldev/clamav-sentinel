@@ -66,8 +66,8 @@
       <DockPanel>
         <PathIcon DockPanel.Dock="Left" Classes="item" Data="{StaticResource Icon.info}" />
         <StackPanel Spacing="3">
-          <TextBlock Classes="title" Text="{l:Tr WelcomeClamAvTitle}" />
-          <TextBlock Classes="body-sm muted" Text="{l:Tr WelcomeClamAvBody}" TextWrapping="Wrap" />
+          <TextBlock Name="ClamAvTitle" Classes="title" Text="{l:Tr WelcomeClamAvTitle}" />
+          <TextBlock Name="ClamAvBody" Classes="body-sm muted" Text="{l:Tr WelcomeClamAvBody}" TextWrapping="Wrap" />
         </StackPanel>
       </DockPanel>
     </StackPanel>

@@ -16,14 +16,20 @@ public static class PlatformDefaults
     {
         if (OperatingSystem.IsWindows())
         {
-            // MSI oficial (winget). ProgramW6432 apunta al Program Files de 64 bits aunque el proceso sea de 32.
+            // Primero el ClamAV que trae el instalador ({app}\clamav, versión probada con la app); después el MSI
+            // oficial (winget). ProgramW6432 apunta al Program Files de 64 bits aunque el proceso sea de 32.
             return new[]
                 {
-                    Environment.GetEnvironmentVariable("ProgramW6432"),
-                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    Path.Combine(AppContext.BaseDirectory, BundledClamAvFolder),
                 }
-                .Where(d => !string.IsNullOrEmpty(d) && Path.IsPathFullyQualified(d))
-                .Select(d => Path.Combine(d!, "ClamAV"))
+                .Concat(new[]
+                    {
+                        Environment.GetEnvironmentVariable("ProgramW6432"),
+                        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    }
+                    .Where(d => !string.IsNullOrEmpty(d) && Path.IsPathFullyQualified(d))
+                    .Select(d => Path.Combine(d!, "ClamAV")))
+                .Where(Path.IsPathFullyQualified)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
         }
@@ -40,6 +46,9 @@ public static class PlatformDefaults
         // Linux: etapa futura; rutas mínimas sin probar.
         return ["/usr/bin", "/usr/sbin", "/usr/local/bin", "/usr/local/sbin"];
     }
+
+    /// <summary>Carpeta, junto al ejecutable de la app, donde el instalador de Windows deja ClamAV portátil.</summary>
+    public const string BundledClamAvFolder = "clamav";
 
     public static string ExecutableExtension => OperatingSystem.IsWindows() ? ".exe" : string.Empty;
 

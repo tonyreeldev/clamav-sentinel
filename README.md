@@ -23,8 +23,10 @@ dotnet run --project src/ClamAVSentinel.App
 pwsh -NoProfile scripts/build-installer.ps1
 ```
 
-Publica la app (autocontenida, win-x64) y deja `dist/ClamAVSentinel-<versión>-setup-x64.exe` (Inno Setup 6). Se
-instala por usuario, sin permisos de administrador. Al desinstalar se quitan el inicio con el sistema y los análisis
+Descarga ClamAV portátil oficial (`scripts/fetch-clamav.ps1`, verificado por SHA-256), publica la app (autocontenida,
+win-x64) y deja `dist/ClamAVSentinel-<versión>-setup-x64.exe` (Inno Setup 6). Se
+instala por usuario, sin permisos de administrador, e incluye ClamAV en `{app}\clamav` (GPL-2.0, de Cisco Talos; su
+licencia va en `clamav\COPYING.txt`). Las firmas las descarga la app la primera vez. Al desinstalar se quitan el inicio con el sistema y los análisis
 programados; la cuarentena, el historial y los ajustes se conservan.
 
 ## Apoyar el proyecto

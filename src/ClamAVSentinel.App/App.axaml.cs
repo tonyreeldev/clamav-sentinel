@@ -112,6 +112,9 @@ public partial class App : Application
         try
         {
             await _protection!.StartAsync();
+            // Sin firmas no se detecta nada: la primera vez se descargan solas (unos 300 MB).
+            if (_main?.Pages.OfType<DashboardViewModel>().FirstOrDefault() is { } dashboard)
+                await dashboard.EnsureSignaturesAsync();
         }
         catch (Exception ex)
         {

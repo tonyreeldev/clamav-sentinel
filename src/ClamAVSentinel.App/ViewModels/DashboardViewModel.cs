@@ -65,7 +65,7 @@ public partial class DashboardViewModel : PageViewModel
     public ObservableCollection<HistoryRowViewModel> Recent { get; } = [];
 
     public bool ShowRetryLocate => Condition == DashboardCondition.EngineMissing;
-    public bool ShowDownload => Condition == DashboardCondition.NoSignatures;
+    public bool ShowDownload => Condition == DashboardCondition.NoSignatures && !IsUpdating;
     public bool CanScan => Condition != DashboardCondition.EngineMissing && Condition != DashboardCondition.NoSignatures;
     public bool HasRecent => Recent.Count > 0;
     public string StatusIcon => StatusKind switch { "error" => "gpp_bad", "warning" => "gpp_maybe", _ => "verified_user" };
@@ -82,7 +82,19 @@ public partial class DashboardViewModel : PageViewModel
         StartTypeCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnIsUpdatingChanged(bool value) => UpdateSignaturesCommand.NotifyCanExecuteChanged();
+    partial void OnIsUpdatingChanged(bool value)
+    {
+        UpdateSignaturesCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ShowDownload));
+        Refresh();
+    }
+
+    /// <summary>
+    /// Primera vez (o firmas borradas): las descarga sin esperar a que el usuario pulse el botón, porque sin firmas la
+    /// app no detecta nada. No hace nada si ya hay firmas, falta ClamAV o ya hay una descarga en curso.
+    /// </summary>
+    public Task EnsureSignaturesAsync() =>
+        Condition == DashboardCondition.NoSignatures && CanUpdate() ? UpdateSignatures() : Task.CompletedTask;
 
     /// <summary>Estado a mostrar según el motor y las firmas. Público para probarlo sin interfaz.</summary>
     public static DashboardCondition Evaluate(bool installed, SignatureInfo signatures, bool engineError, DateTimeOffset now, out int ageDays)
@@ -125,6 +137,7 @@ public partial class DashboardViewModel : PageViewModel
         {
             DashboardCondition.EngineMissing => (Strings.Get("DashMissingTitle"),
                 Strings.Get(OperatingSystem.IsMacOS() ? "DashMissingBodyMac" : "DashMissingBodyWindows"), "error"),
+            DashboardCondition.NoSignatures when IsUpdating => (Strings.Get("DashDownloadingTitle"), Strings.Get("DashDownloadingBody"), "warning"),
             DashboardCondition.NoSignatures => (Strings.Get("DashNoSigsTitle"), Strings.Get("DashNoSigsBody"), "error"),
             DashboardCondition.OldSignatures => (Strings.Format("DashOldSigsTitle", age), Strings.Get("DashOldSigsBody") + " " + lastText, "warning"),
             DashboardCondition.EngineError => (Strings.Get("DashEngineErrorTitle"), Strings.Format("DashEngineErrorBody", _engine.StateDetail ?? ""), "warning"),

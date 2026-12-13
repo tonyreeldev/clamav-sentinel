@@ -1183,10 +1183,10 @@
     <value>Los archivos se analizan aquí mismo con ClamAV. Lo único que se descarga son las firmas de virus oficiales de ClamAV; no se envía nada tuyo.</value>
   </data>
   <data name="WelcomeClamAvTitle" xml:space="preserve">
-    <value>Necesita ClamAV</value>
+    <value>ClamAV viene incluido</value>
   </data>
   <data name="WelcomeClamAvBody" xml:space="preserve">
-    <value>Si ClamAV no está instalado, el Panel general te dice cómo instalarlo; las firmas se descargan desde la app.</value>
+    <value>El instalador trae ClamAV (el motor oficial de Cisco Talos). La primera vez la app descarga sola las firmas de virus, unos 300 MB, y luego las mantiene al día.</value>
   </data>
   <data name="WelcomeStart" xml:space="preserve">
     <value>Empezar</value>
@@ -1208,5 +1208,17 @@
   </data>
   <data name="AboutWelcome" xml:space="preserve">
     <value>Ver la bienvenida</value>
+  </data>
+  <data name="DashDownloadingTitle" xml:space="preserve">
+    <value>Descargando las firmas de virus…</value>
+  </data>
+  <data name="DashDownloadingBody" xml:space="preserve">
+    <value>Es la primera vez: se descargan unos 300 MB de firmas oficiales de ClamAV. Puedes seguir usando la app; el avance se ve en la tarjeta de firmas.</value>
+  </data>
+  <data name="WelcomeClamAvTitleMac" xml:space="preserve">
+    <value>Necesita ClamAV</value>
+  </data>
+  <data name="WelcomeClamAvBodyMac" xml:space="preserve">
+    <value>Si ClamAV no está instalado, el Panel general te dice cómo instalarlo con Homebrew; después la app descarga sola las firmas de virus.</value>
   </data>
 </root>

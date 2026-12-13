@@ -18,6 +18,9 @@ $csproj = Join-Path $root 'src\ClamAVSentinel.App\ClamAVSentinel.App.csproj'
 $out = Join-Path $root 'publish\win-x64'
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 
+# ClamAV portátil oficial (verificado por SHA-256) que el instalador copia a {app}\clamav.
+& (Join-Path $PSScriptRoot 'fetch-clamav.ps1')
+
 dotnet publish $csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o $out
 if ($LASTEXITCODE) { throw "dotnet publish falló" }
 

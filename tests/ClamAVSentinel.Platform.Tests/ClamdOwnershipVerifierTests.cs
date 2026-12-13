@@ -81,7 +81,9 @@ public class ClamdOwnershipVerifierTests
         Assert.All(dirs, d => Assert.True(Path.IsPathFullyQualified(d)));
         if (OperatingSystem.IsWindows())
         {
-            Assert.All(dirs, d => Assert.EndsWith(@"\ClamAV", d));
+            // Primero el ClamAV incluido junto a la app; después el MSI oficial.
+            Assert.Equal(Path.Combine(AppContext.BaseDirectory, PlatformDefaults.BundledClamAvFolder), dirs[0]);
+            Assert.All(dirs.Skip(1), d => Assert.EndsWith(@"\ClamAV", d));
         }
         if (OperatingSystem.IsMacOS())
         {
