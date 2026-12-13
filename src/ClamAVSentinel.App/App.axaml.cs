@@ -223,6 +223,13 @@ public partial class App : Application
         _window?.Close();
         try
         {
+            // Un análisis en curso se cancela y se espera: así queda en el historial y no pierde el motor a medias.
+            if (_services?.Scans.Current is { IsActive: true } scan)
+            {
+                scan.Cancel();
+                try { await scan.Completion.WaitAsync(TimeSpan.FromSeconds(15)); }
+                catch (TimeoutException) { }
+            }
             if (_protection is not null)
                 await _protection.DisposeAsync();
             // Si no se apaga, el clamd propio quedaría vivo ocupando memoria.
