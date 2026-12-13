@@ -67,11 +67,12 @@
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
   </Style>
-  <Style Selector="TextBlock.danger">
-    <Setter Property="Foreground" Value="{DynamicResource Error}" />
-  </Style>
   <Style Selector="TextBlock.ok">
     <Setter Property="Foreground" Value="{DynamicResource Success}" />
+  </Style>
+  <!-- Después de .ok: si un texto tiene las dos (contador de amenazas > 0), gana el rojo. -->
+  <Style Selector="TextBlock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource Error}" />
   </Style>
 
   <!-- Íconos (Material Symbols como geometría) -->
