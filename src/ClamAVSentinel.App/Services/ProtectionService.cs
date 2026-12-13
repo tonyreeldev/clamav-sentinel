@@ -374,7 +374,6 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
                 _usbGate.Release();
         }
     }
-    }
 
     private void Raise() => Changed?.Invoke(this, EventArgs.Empty);
 
