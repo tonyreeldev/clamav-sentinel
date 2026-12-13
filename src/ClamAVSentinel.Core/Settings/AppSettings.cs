@@ -80,6 +80,15 @@ public sealed record AppSettings
     /// <summary>Ya se mostró la bienvenida de la primera vez.</summary>
     public bool WelcomeShown { get; init; }
 
+    /// <summary>Buscar firmas nuevas solo, en segundo plano.</summary>
+    public bool AutoUpdateSignatures { get; init; } = true;
+
+    /// <summary>Horas entre búsquedas automáticas de firmas (1 a 24; ClamAV bloquea a quien consulta más de una vez por hora).</summary>
+    public int SignatureUpdateHours { get; init; } = 4;
+
+    /// <summary>Buscar versiones nuevas de la app (una vez al día, en las publicaciones de GitHub).</summary>
+    public bool CheckAppUpdates { get; init; } = true;
+
     /// <summary>
     /// Claves (camelCase) cuyo valor es del tipo correcto pero está fuera de rango. Se usa al importar y al cargar
     /// para rechazar solo esa clave y conservar el resto.
@@ -89,6 +98,7 @@ public sealed record AppSettings
         if (MaxFileSizeMb is < 1 or > 1_048_576) yield return "maxFileSizeMb";
         if (MaxScanSizeMb is < 1 or > 1_048_576) yield return "maxScanSizeMb";
         if (ScanConnections is < 1 or > 64) yield return "scanConnections";
+        if (SignatureUpdateHours is < 1 or > 24) yield return "signatureUpdateHours";
         if (!Enum.IsDefined(Theme)) yield return "theme";
         if (WindowPlacement is { Width: <= 0 } or { Height: <= 0 }) yield return "windowPlacement";
         if (!Enum.IsDefined(ProtectionMode)) yield return "protectionMode";
@@ -120,7 +130,10 @@ public sealed record AppSettings
         && CloseToTray == other.CloseToTray
         && Notifications.Equals(other.Notifications)
         && SuiteDefaultsApplied == other.SuiteDefaultsApplied
-        && WelcomeShown == other.WelcomeShown;
+        && WelcomeShown == other.WelcomeShown
+        && AutoUpdateSignatures == other.AutoUpdateSignatures
+        && SignatureUpdateHours == other.SignatureUpdateHours
+        && CheckAppUpdates == other.CheckAppUpdates;
 
     public override int GetHashCode() =>
         HashCode.Combine(Theme, Language, Exclusions.Count, MaxFileSizeMb, MaxScanSizeMb, ScanConnections, WindowPlacement);

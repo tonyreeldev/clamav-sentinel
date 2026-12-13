@@ -179,6 +179,17 @@
   <Style Selector="Border.alert.error PathIcon">
     <Setter Property="Foreground" Value="{DynamicResource OnErrorContainer}" />
   </Style>
+  <Style Selector="Border.alert.info">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+  <Style Selector="Border.alert.info TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+  </Style>
+  <Style Selector="Border.alert.info PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+  </Style>
   <Style Selector="Ellipse.dot">
     <Setter Property="Width" Value="8" />
     <Setter Property="Height" Value="8" />

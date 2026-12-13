@@ -192,6 +192,22 @@
       <StackPanel Spacing="14">
         <Grid Classes="setting" ColumnDefinitions="*,Auto">
           <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PAutoSigTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{Binding AutoSigBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateSignatures}" VerticalAlignment="Center" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PAppUpdTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PAppUpdBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckAppUpdates}" VerticalAlignment="Center" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
             <TextBlock Classes="title" Text="{l:Tr PStartupTitle}" />
             <TextBlock Classes="body-sm muted" Text="{l:Tr PStartupBody}" TextWrapping="Wrap" />
             <TextBlock Classes="body-sm muted" Text="{l:Tr PStartupDev}" TextWrapping="Wrap" IsVisible="{Binding IsDevelopment}" FontStyle="Italic" />
@@ -239,6 +255,19 @@
             </Button>
             <Button Classes="link" Content="{l:Tr AboutWelcome}" Command="{Binding ShowWelcomeAgainCommand}" />
           </WrapPanel>
+          <StackPanel Spacing="8" DataContext="{Binding AppUpdate}" x:DataType="vm:AppUpdateViewModel"
+                      IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <WrapPanel>
+              <Button Content="{l:Tr UpdCheckNow}" Command="{Binding CheckNowCommand}" Margin="0,0,8,0" />
+              <Button Classes="primary" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding IsAvailable}" Margin="0,0,8,0">
+                <Panel>
+                  <TextBlock Text="{Binding AvailableTitle}" />
+                </Panel>
+              </Button>
+            </WrapPanel>
+            <TextBlock Classes="body-sm muted" Text="{Binding StatusText}" TextWrapping="Wrap"
+                       IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
         </StackPanel>
       </Grid>
     </Border>

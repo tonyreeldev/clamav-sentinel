@@ -113,8 +113,10 @@ public class Screenshots
                 Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
                 var vm = App.CreateMainViewModel(services, new NullDialogs(), FakeProtection.WithDefender());
                 vm.AdvancedMode = true;
+                vm.Pages.OfType<DashboardViewModel>().First().AppUpdate!.Available = new ClamAVSentinel.Core.Updates.AppRelease(
+                    "0.2.0", "https://github.com/tonyreeldev/clamav-sentinel/releases/tag/v0.2.0", "https://github.com/x", "x.exe", "https://github.com/x.sha256");
                 vm.CurrentPage = vm.Pages[page];
-                var window = new MainWindow { DataContext = vm, Width = 1120, Height = 1400 };
+                var window = new MainWindow { DataContext = vm, Width = 1120, Height = page == 5 ? 2300 : 1400 };
                 window.Show();
                 Dispatcher.UIThread.RunJobs();
                 using var frame = window.CaptureRenderedFrame();

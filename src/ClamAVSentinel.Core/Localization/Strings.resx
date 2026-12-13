@@ -1302,4 +1302,58 @@
   <data name="AdvTaskCommand" xml:space="preserve">
     <value>Comando: {0}</value>
   </data>
+  <data name="PAutoSigTitle" xml:space="preserve">
+    <value>Actualizar firmas automáticamente</value>
+  </data>
+  <data name="PAutoSigBody" xml:space="preserve">
+    <value>Busca firmas nuevas cada {0} horas en segundo plano, también con la app en la bandeja. El tiempo real sigue funcionando mientras se descargan.</value>
+  </data>
+  <data name="PAppUpdTitle" xml:space="preserve">
+    <value>Buscar actualizaciones de la app</value>
+  </data>
+  <data name="PAppUpdBody" xml:space="preserve">
+    <value>Una vez al día revisa si hay una versión nueva de ClamAV Sentinel y te avisa. Nada se instala sin que lo pidas.</value>
+  </data>
+  <data name="NotifySigAutoFailedTitle" xml:space="preserve">
+    <value>No se pudieron actualizar las firmas</value>
+  </data>
+  <data name="NotifySigAutoFailedBody" xml:space="preserve">
+    <value>Varios intentos automáticos fallaron ({0}). Revisa la conexión a Internet; la app lo seguirá intentando.</value>
+  </data>
+  <data name="UpdAvailableTitle" xml:space="preserve">
+    <value>ClamAV Sentinel {0} disponible</value>
+  </data>
+  <data name="UpdAvailableBody" xml:space="preserve">
+    <value>Hay una versión nueva de la app. Puedes instalarla desde el panel o en Protección y ajustes.</value>
+  </data>
+  <data name="UpdChecking" xml:space="preserve">
+    <value>Buscando actualizaciones…</value>
+  </data>
+  <data name="UpdUpToDate" xml:space="preserve">
+    <value>Tienes la última versión ({0}).</value>
+  </data>
+  <data name="UpdCheckFailed" xml:space="preserve">
+    <value>No se pudo consultar si hay versiones nuevas. Revisa la conexión a Internet.</value>
+  </data>
+  <data name="UpdDownloading" xml:space="preserve">
+    <value>Descargando la versión {0}…</value>
+  </data>
+  <data name="UpdInstalling" xml:space="preserve">
+    <value>Instalando; la app se cerrará y volverá a abrirse sola.</value>
+  </data>
+  <data name="UpdInstallFailed" xml:space="preserve">
+    <value>No se pudo instalar la actualización: {0}</value>
+  </data>
+  <data name="UpdCheckNow" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
+  <data name="UpdInstall" xml:space="preserve">
+    <value>Instalar ahora</value>
+  </data>
+  <data name="UpdDownloadPage" xml:space="preserve">
+    <value>Ir a la descarga</value>
+  </data>
+  <data name="UpdNotes" xml:space="preserve">
+    <value>Ver novedades</value>
+  </data>
 </root>

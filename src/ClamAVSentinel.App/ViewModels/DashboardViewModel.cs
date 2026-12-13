@@ -196,15 +196,22 @@ public partial class DashboardViewModel : PageViewModel
     private bool CanUpdate() => !IsUpdating && _engine?.Installation?.FreshclamPath is not null;
 
     [RelayCommand(CanExecute = nameof(CanUpdate))]
-    private async Task UpdateSignatures()
+    private Task UpdateSignatures() => RunUpdateAsync();
+
+    /// <summary>true si se puede lanzar una actualización ahora (para la automática).</summary>
+    public bool CanRunUpdate => CanUpdate();
+
+    /// <summary>Actualiza mostrando el progreso en la tarjeta de firmas (botón y actualización automática).</summary>
+    public async Task<UpdateResult?> RunUpdateAsync()
     {
-        if (_engine is null)
-            return;
+        if (_engine is null || IsUpdating)
+            return null;
+        UpdateResult? result = null;
         IsUpdating = true;
         UpdateMessage = Strings.Get("SigUpdating");
         try
         {
-            var result = await _engine.UpdateSignaturesAsync(line =>
+            result = await _engine.UpdateSignaturesAsync(line =>
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => UpdateMessage = line.Trim()));
             UpdateMessage = result switch
             {
@@ -218,7 +225,11 @@ public partial class DashboardViewModel : PageViewModel
         {
             IsUpdating = false;
         }
+        return result;
     }
+
+    /// <summary>Actualización de la app (aviso arriba del panel); null en pruebas.</summary>
+    public AppUpdateViewModel? AppUpdate { get; init; }
 }
 
 public sealed record SignatureRow(string Name, string Value);

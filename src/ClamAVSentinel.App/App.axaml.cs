@@ -76,6 +76,17 @@ public partial class App : Application
             settingsPage.OpenUrl = url => AppLinks.Open(window, url);
             settingsPage.OpenFolder = folder => AppLinks.OpenFolder(window, folder);
             settingsPage.ShowWelcome = ShowWelcomeAsync;
+            if (settingsPage.AppUpdate is { } appUpdate)
+            {
+                appUpdate.OpenUrl = url => AppLinks.Open(window, url);
+                appUpdate.Notify = n => _protection?.Notify(n);
+                appUpdate.Install = async path =>
+                {
+                    AppUpdateService.RunInstaller(path);
+                    await ExitAsync();
+                };
+                appUpdate.StartPeriodic(_backgroundStop.Token);
+            }
             // Bienvenida de la primera vez: al abrirse la ventana (si arranca en la bandeja, cuando se abra).
             window.Opened += (_, _) =>
             {
@@ -91,6 +102,8 @@ public partial class App : Application
     }
 
     private bool _welcomeOpen;
+    private SignatureAutoUpdater? _signatureUpdater;
+    private readonly CancellationTokenSource _backgroundStop = new();
 
     private async Task ShowWelcomeAsync()
     {
@@ -115,7 +128,13 @@ public partial class App : Application
             await _protection!.StartAsync();
             // Sin firmas no se detecta nada: la primera vez se descargan solas (unos 300 MB).
             if (_main?.Pages.OfType<DashboardViewModel>().FirstOrDefault() is { } dashboard)
+            {
                 await dashboard.EnsureSignaturesAsync();
+                // Después, cada pocas horas y en silencio (también en la bandeja).
+                _signatureUpdater = new SignatureAutoUpdater(_services!.Settings, _services.History,
+                    dashboard.RunUpdateAsync, () => dashboard.CanRunUpdate, n => _protection?.Notify(n));
+                _signatureUpdater.Start();
+            }
         }
         catch (Exception ex)
         {
@@ -198,6 +217,8 @@ public partial class App : Application
         if (_exiting)
             return;
         _exiting = true;
+        _backgroundStop.Cancel();
+        _signatureUpdater?.Dispose();
         _tray?.Dispose();
         _window?.Close();
         try
@@ -238,6 +259,8 @@ public partial class App : Application
     {
         var scan = new ScanViewModel(services.Scans, services.Engine, services.Settings, services.Quarantine, dialogs);
         MainWindowViewModel? main = null;
+        var updates = new AppUpdateService();
+        var appUpdate = new AppUpdateViewModel(ct => updates.CheckAsync(AppLinks.Version, ct), updates.DownloadAsync, services.Settings);
         var dashboard = new DashboardViewModel(services.Engine, services.History, services.Quarantine, type =>
         {
             scan.Prepare(type);
@@ -245,10 +268,12 @@ public partial class App : Application
         })
         {
             Protection = new ProtectionCardViewModel(protection, services.Settings) { OpenSettings = () => main?.NavigateTo<ProtectionSettingsViewModel>() },
+            AppUpdate = appUpdate,
         };
         var scheduler = new SchedulerViewModel(services.Settings, dialogs, protection.StartScheduledAsync);
         var settings = new ProtectionSettingsViewModel(services.Settings, protection, dialogs)
         {
+            AppUpdate = appUpdate,
             Paths = services.Paths,
             EngineFolder = () => Path.GetDirectoryName(services.Engine.Installation?.ClamdPath ?? services.Engine.Installation?.ClamscanPath),
         };

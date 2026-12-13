@@ -87,6 +87,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
+; Actualización automática (instalador en silencio): vuelve a abrir la app en la bandeja.
+Filename: "{app}\{#AppExe}"; Parameters: "--background"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallRun]
 ; Cierra la app como "Salir" (apaga el tiempo real y su clamd); si no responde, la cierra a la fuerza.

@@ -1302,4 +1302,58 @@
   <data name="AdvTaskCommand" xml:space="preserve">
     <value>Command: {0}</value>
   </data>
+  <data name="PAutoSigTitle" xml:space="preserve">
+    <value>Update signatures automatically</value>
+  </data>
+  <data name="PAutoSigBody" xml:space="preserve">
+    <value>Looks for new signatures every {0} hours in the background, also with the app in the tray. Real-time keeps working while they download.</value>
+  </data>
+  <data name="PAppUpdTitle" xml:space="preserve">
+    <value>Check for app updates</value>
+  </data>
+  <data name="PAppUpdBody" xml:space="preserve">
+    <value>Once a day it checks for a new version of ClamAV Sentinel and lets you know. Nothing is installed unless you ask.</value>
+  </data>
+  <data name="NotifySigAutoFailedTitle" xml:space="preserve">
+    <value>Signatures could not be updated</value>
+  </data>
+  <data name="NotifySigAutoFailedBody" xml:space="preserve">
+    <value>Several automatic attempts failed ({0}). Check the Internet connection; the app will keep trying.</value>
+  </data>
+  <data name="UpdAvailableTitle" xml:space="preserve">
+    <value>ClamAV Sentinel {0} available</value>
+  </data>
+  <data name="UpdAvailableBody" xml:space="preserve">
+    <value>A new version of the app is out. You can install it from the dashboard or in Protection and settings.</value>
+  </data>
+  <data name="UpdChecking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="UpdUpToDate" xml:space="preserve">
+    <value>You have the latest version ({0}).</value>
+  </data>
+  <data name="UpdCheckFailed" xml:space="preserve">
+    <value>Could not check for new versions. Check the Internet connection.</value>
+  </data>
+  <data name="UpdDownloading" xml:space="preserve">
+    <value>Downloading version {0}…</value>
+  </data>
+  <data name="UpdInstalling" xml:space="preserve">
+    <value>Installing; the app will close and reopen by itself.</value>
+  </data>
+  <data name="UpdInstallFailed" xml:space="preserve">
+    <value>The update could not be installed: {0}</value>
+  </data>
+  <data name="UpdCheckNow" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdInstall" xml:space="preserve">
+    <value>Install now</value>
+  </data>
+  <data name="UpdDownloadPage" xml:space="preserve">
+    <value>Go to download</value>
+  </data>
+  <data name="UpdNotes" xml:space="preserve">
+    <value>What's new</value>
+  </data>
 </root>

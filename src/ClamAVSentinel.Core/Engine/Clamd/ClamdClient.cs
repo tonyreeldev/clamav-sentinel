@@ -56,6 +56,20 @@ public sealed class ClamdClient
         return ClamdReplyParser.Parse(reply, path);
     }
 
+    /// <summary>Pide a clamd que vuelva a cargar las firmas (sin detenerse); responde "RELOADING".</summary>
+    public async Task<bool> ReloadAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var reply = await SendCommandAsync("RELOAD", CommandTimeout, cancellationToken).ConfigureAwait(false);
+            return reply.Trim() == "RELOADING";
+        }
+        catch (Exception ex) when (ex is SocketException or IOException or TimeoutException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Pide a clamd que termine; no hay respuesta (cierra la conexión).</summary>
     public Task ShutdownAsync(CancellationToken cancellationToken = default) =>
         SendCommandAsync("SHUTDOWN", CommandTimeout, cancellationToken);

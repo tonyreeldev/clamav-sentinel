@@ -105,6 +105,12 @@ public partial class ProtectionSettingsViewModel : PageViewModel
     [ObservableProperty] private bool _startWithSystem;
     [ObservableProperty] private bool _isDevelopment;
     [ObservableProperty] private bool _closeToTray;
+    [ObservableProperty] private bool _autoUpdateSignatures;
+    [ObservableProperty] private bool _checkAppUpdates;
+    [ObservableProperty] private string _autoSigBody = "";
+
+    /// <summary>Actualización de la app (sección en Acerca de); null en pruebas.</summary>
+    public AppUpdateViewModel? AppUpdate { get; init; }
     [ObservableProperty] private bool _notificationsEnabled;
     [ObservableProperty] private bool _threatsOnly;
 
@@ -123,6 +129,9 @@ public partial class ProtectionSettingsViewModel : PageViewModel
             StartWithSystem = s.StartWithSystem;
             IsDevelopment = _protection.IsDevelopment;
             CloseToTray = s.CloseToTray;
+            AutoUpdateSignatures = s.AutoUpdateSignatures;
+            CheckAppUpdates = s.CheckAppUpdates;
+            AutoSigBody = Strings.Format("PAutoSigBody", s.SignatureUpdateHours);
             NotificationsEnabled = s.Notifications.Enabled;
             ThreatsOnly = s.Notifications.ThreatsOnly;
 
@@ -198,6 +207,10 @@ public partial class ProtectionSettingsViewModel : PageViewModel
     partial void OnStartWithSystemChanged(bool value) => Save(s => s with { StartWithSystem = value });
 
     partial void OnCloseToTrayChanged(bool value) => Save(s => s with { CloseToTray = value });
+
+    partial void OnAutoUpdateSignaturesChanged(bool value) => Save(s => s with { AutoUpdateSignatures = value });
+
+    partial void OnCheckAppUpdatesChanged(bool value) => Save(s => s with { CheckAppUpdates = value });
 
     partial void OnNotificationsEnabledChanged(bool value) => Save(s => s with { Notifications = s.Notifications with { Enabled = value } });
 

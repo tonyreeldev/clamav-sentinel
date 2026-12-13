@@ -218,6 +218,12 @@ public sealed class EngineService : IAsyncDisposable
             Details = failed is null ? [] : new() { [HistoryDetailKeys.ErrorMessage] = failed.Reason },
         });
         Signatures = SignatureInfo.Read(_paths.DatabaseDir);
+        // clamd revisa las firmas cada 10 min (SelfCheck); RELOAD las aplica ya, sin cortar el tiempo real.
+        if (result is UpdateResult.Updated && Clamd?.CurrentEndpoint is { } endpoint)
+        {
+            await new ClamdClient(endpoint).ReloadAsync(ct);
+            ClamdVersion = await TryVersionAsync(endpoint, ct) ?? ClamdVersion;
+        }
         Raise();
         return result;
     }

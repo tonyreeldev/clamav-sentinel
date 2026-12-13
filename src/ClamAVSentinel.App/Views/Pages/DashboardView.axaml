@@ -43,6 +43,27 @@
   </UserControl.Styles>
 
   <StackPanel Spacing="24">
+    <!-- Versión nueva de la app -->
+    <Border Classes="alert info" DataContext="{Binding AppUpdate}" x:DataType="vm:AppUpdateViewModel"
+            IsVisible="{Binding IsAvailable, FallbackValue=False}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <PathIcon Data="{StaticResource Icon.sync}" VerticalAlignment="Center" Margin="0,0,10,0" />
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock Classes="title" Text="{Binding AvailableTitle}" />
+          <TextBlock Classes="body-sm" Text="{Binding StatusText}" TextWrapping="Wrap"
+                     IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="link" Content="{l:Tr UpdNotes}" Command="{Binding ViewNotesCommand}" />
+          <Button Classes="primary" Command="{Binding InstallUpdateCommand}">
+            <Panel>
+              <TextBlock Text="{l:Tr UpdInstall}" IsVisible="{Binding CanInstall}" />
+              <TextBlock Text="{l:Tr UpdDownloadPage}" IsVisible="{Binding !CanInstall}" />
+            </Panel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Classes.single="{Binding !IsTwoColumns}">
       <!-- Columna principal -->
       <StackPanel Spacing="16">

@@ -33,4 +33,8 @@ if ($LASTEXITCODE) { throw "ISCC falló" }
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
 Copy-Item (Join-Path $tmpOut "ClamAVSentinel-$version-setup-x64.exe") $dist -Force
-Get-ChildItem $dist -Filter "ClamAVSentinel-$version-*.exe"
+# Suma SHA-256 junto al instalador: la actualización automática solo instala si coincide (subirla a la publicación).
+$setup = Join-Path $dist "ClamAVSentinel-$version-setup-x64.exe"
+$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$setup.sha256" -Value "$hash  $(Split-Path $setup -Leaf)" -Encoding ascii -NoNewline
+Get-ChildItem $dist -Filter "ClamAVSentinel-$version-*"
