@@ -14,6 +14,9 @@ public sealed class AppServices
         Paths = paths;
         paths.EnsureCreated();
         Settings = new SettingsStore(paths);
+        // Sin esto la app arrancaba con los valores por defecto y, al guardar, pisaba el archivo; y el modo
+        // programado no encontraba su análisis y borraba la tarea del SO como huérfana.
+        Settings.Load();
         History = new HistoryStore(paths.HistoryDir);
         Quarantine = new QuarantineService(new QuarantineStore(paths.QuarantineDir), History);
         Engine = new EngineService(paths, Settings, History);
