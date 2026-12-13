@@ -7,7 +7,7 @@
     <Authors>Tony Reel</Authors>
     <Product>ClamAV Sentinel</Product>
     <Copyright>GPL-3.0-or-later</Copyright>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
   </PropertyGroup>
   <!--
     Destino de la app y de los proyectos que la ejecutan: en Windows hace falta el TFM con versión del SDK de Windows
