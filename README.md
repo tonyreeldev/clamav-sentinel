@@ -27,7 +27,7 @@ El trabajo actual vive en la rama `etapa-2`; `main` recibe cada etapa cuando est
 - **Unidades USB:** al conectarlas analiza el primer nivel y los archivos de riesgo, aunque monten varias particiones.
 - **Análisis programados** (rápido, completo o personalizado; diario, semanal o mensual) con el programador del sistema:
   corren aunque la app esté cerrada y avisan con una notificación.
-- **Cuarentena cifrada**, historial, exclusiones (carpetas, archivos y patrones) y modo avanzado con los detalles
+- **Cuarentena ofuscada** (los archivos aislados no se pueden ejecutar ni abrir por accidente), historial, exclusiones (carpetas, archivos y patrones) y modo avanzado con los detalles
   técnicos (clamd, firmas, tareas del sistema).
 - **Firmas al día solas** cada 4 horas y aviso de versiones nuevas de la app.
 - Tema claro y oscuro, español e inglés. Todo se analiza en tu equipo: no se envía nada.
