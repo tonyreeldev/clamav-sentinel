@@ -249,15 +249,24 @@ public class NotifierFactoryTests
         {
             return;
         }
-        var notifier = new WindowsToastNotifier(
-            "TonyReel.ClamAVSentinel.Tests",
-            StartMenuShortcut.DefaultPath("ClamAV Sentinel (pruebas)"),
-            Environment.ProcessPath);
-        Assert.True(notifier.Show(new AppNotification(
-            "ClamAV Sentinel <prueba> & \"comillas\"",
-            "Toast de prueba: C:\\a&b\\<virus>.exe",
-            NotificationSeverity.Threat,
-            "page=quarantine")));
+        // AUMID nuevo en cada corrida: así se prueba la PRIMERA notificación de un AUMID, que es cuando Windows
+        // responde ERROR_NOT_FOUND al consultar Setting (el fallo que impedía todas las notificaciones de la app).
+        var aumid = "TonyReel.ClamAVSentinel.Tests." + Guid.NewGuid().ToString("N")[..8];
+        var lnk = StartMenuShortcut.DefaultPath("ClamAV Sentinel (pruebas)");
+        try
+        {
+            var notifier = new WindowsToastNotifier(aumid, lnk, Environment.ProcessPath);
+            Assert.True(notifier.Show(new AppNotification(
+                "ClamAV Sentinel <prueba> & \"comillas\"",
+                "Toast de prueba: C:\\a&b\\<virus>.exe",
+                NotificationSeverity.Threat,
+                "page=quarantine")));
+        }
+        finally
+        {
+            File.Delete(lnk);
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\AppUserModelId\" + aumid, throwOnMissingSubKey: false);
+        }
     }
 #endif
 }

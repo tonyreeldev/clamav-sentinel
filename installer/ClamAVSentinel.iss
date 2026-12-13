@@ -102,7 +102,9 @@ Type: filesandordirs; Name: "{app}"
 ; Al desinstalar: quita el inicio con el sistema y el registro de notificaciones. La cuarentena, el historial y los
 ; ajustes (en %LOCALAPPDATA%\ClamAV Sentinel) se conservan: la cuarentena puede tener archivos que quieras recuperar.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: uninsdeletevalue dontcreatekey
-Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppAumid}"; Flags: uninsdeletekey dontcreatekey
+; Remitente de las notificaciones (nombre e ícono); la app también lo escribe si falta.
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppAumid}"; ValueType: string; ValueName: "DisplayName"; ValueData: "{#AppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppAumid}"; ValueType: string; ValueName: "IconUri"; ValueData: "{app}\{#AppExe}"
 
 [Code]
 // Enlace de Ko-fi en la página de bienvenida y en la final.

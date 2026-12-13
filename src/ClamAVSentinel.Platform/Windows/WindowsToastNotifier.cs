@@ -58,9 +58,10 @@ public sealed class WindowsToastNotifier : INotifier
         try
         {
             var notifier = GetNotifier();
-            if (notifier is null || notifier.Setting != NotificationSetting.Enabled)
+            if (notifier is null || !IsEnabled(notifier))
             {
                 // Desactivadas por el usuario, por directiva o AUMID sin registrar: plan B en la ventana.
+                System.Diagnostics.Trace.WriteLine("Notificación no mostrada: desactivadas o sin registro.");
                 return false;
             }
 
@@ -73,7 +74,28 @@ public sealed class WindowsToastNotifier : INotifier
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException or IOException or ArgumentException)
         {
+            System.Diagnostics.Trace.WriteLine("Notificación no mostrada: " + ex);
             return false;
+        }
+    }
+
+    /// <summary>HRESULT de ERROR_NOT_FOUND ("Elemento no encontrado").</summary>
+    internal const int ErrorNotFound = unchecked((int)0x80070490);
+
+    /// <summary>
+    /// Si el usuario o una directiva las desactivó. En apps sin paquete, Windows responde ERROR_NOT_FOUND hasta que el
+    /// AUMID muestra su primera notificación (probado el 12/12/2026 en Windows 11): eso no es "desactivadas", así que
+    /// se muestra igual (antes la app nunca mostraba la primera y por tanto ninguna).
+    /// </summary>
+    internal static bool IsEnabled(ToastNotifier notifier)
+    {
+        try
+        {
+            return notifier.Setting == NotificationSetting.Enabled;
+        }
+        catch (COMException ex) when (ex.HResult == ErrorNotFound)
+        {
+            return true;
         }
     }
 
@@ -90,6 +112,7 @@ public sealed class WindowsToastNotifier : INotifier
                 if (_exePath is not null)
                 {
                     StartMenuShortcut.Ensure(_shortcutPath, _exePath, _appUserModelId);
+                    RegisterDisplayInfo(_appUserModelId, DefaultShortcutName, _exePath);
                 }
                 // La ventana y la barra de tareas usan el mismo AUMID que el acceso directo.
                 _ = SetCurrentProcessExplicitAppUserModelID(_appUserModelId);
@@ -109,6 +132,19 @@ public sealed class WindowsToastNotifier : INotifier
         // Llega en un hilo de WinRT; el suscriptor pasa al hilo de la interfaz.
         var argument = (args as ToastActivatedEventArgs)?.Arguments;
         Activated?.Invoke(string.IsNullOrEmpty(argument) ? null : argument);
+    }
+
+    /// <summary>
+    /// Nombre e ícono del remitente en HKCU\Software\Classes\AppUserModelId\&lt;AUMID&gt; (lo que Windows muestra en la
+    /// notificación y en Configuración &gt; Notificaciones). El desinstalador borra la clave.
+    /// </summary>
+    private static void RegisterDisplayInfo(string appUserModelId, string displayName, string exePath)
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Classes\AppUserModelId\" + appUserModelId);
+        if (!string.Equals(key.GetValue("DisplayName") as string, displayName, StringComparison.Ordinal))
+            key.SetValue("DisplayName", displayName);
+        if (!string.Equals(key.GetValue("IconUri") as string, exePath, StringComparison.OrdinalIgnoreCase))
+            key.SetValue("IconUri", exePath);
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
