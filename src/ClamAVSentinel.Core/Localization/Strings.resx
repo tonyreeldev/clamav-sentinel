@@ -1168,7 +1168,7 @@
     <value>Tiempo real, con sus límites</value>
   </data>
   <data name="WelcomeRealTimeBody" xml:space="preserve">
-    <value>Revisa los archivos nuevos o modificados en Descargas y Escritorio (y las carpetas que agregues). Los revisa después de guardarse: no bloquea programas antes de abrirse, así que no reemplaza a un antivirus completo.</value>
+    <value>Revisa los archivos nuevos o modificados en Descargas y Escritorio, los adjuntos que abres en Outlook y las carpetas que agregues. Los revisa después de guardarse: no bloquea programas antes de abrirse, así que no reemplaza a un antivirus completo.</value>
   </data>
   <data name="WelcomeScheduleTitle" xml:space="preserve">
     <value>Análisis programados y bandeja</value>

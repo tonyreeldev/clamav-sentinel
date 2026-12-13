@@ -1168,7 +1168,7 @@
     <value>Real-time, with its limits</value>
   </data>
   <data name="WelcomeRealTimeBody" xml:space="preserve">
-    <value>It checks new or modified files in Downloads and Desktop (and any folders you add). It checks them after they are saved: it does not block programs before they open, so it does not replace a full antivirus.</value>
+    <value>It checks new or modified files in Downloads and Desktop, the attachments you open in Outlook and any folders you add. It checks them after they are saved: it does not block programs before they open, so it does not replace a full antivirus.</value>
   </data>
   <data name="WelcomeScheduleTitle" xml:space="preserve">
     <value>Scheduled scans and tray</value>

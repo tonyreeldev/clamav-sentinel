@@ -275,7 +275,14 @@ clamonacc); las cifras de ejemplo (rutas de "Carlos", revisiones) se reemplazan 
 | 1. Núcleo | Localizar ClamAV, clamd propio, firmas, escaneos (sesiones, exclusiones, plan B), cuarentena ofuscada, historial, ajustes; UI con el diseño nuevo (claro/oscuro, ventana estándar): Panel general, Análisis, Cuarentena, Historial | Escanear una carpeta con EICAR en Windows y macOS |
 | 2. Protección continua | Enfoque complemento/suite (5.0: detección de la protección del equipo y alerta si se apaga), tiempo real, programador (Windows y macOS), escaneo programado con historial y aviso, bandeja, inicio con el sistema, notificaciones, instancia única | Dejarla en bandeja y descargar EICAR |
 | 3. Completa | Instalar ClamAV (Windows y macOS), panel de seguridad, estadísticas, ajustes completos, temas, instaladores, README y release | Paridad con la v1.0.11 + correcciones |
+| 5. Red y accesos (futuro, solo Windows) | a) Bloqueo de intentos de ingreso: lee el registro de seguridad (inicios de sesión fallidos por RDP, SMB…), bloquea la IP con una regla del Firewall de Windows por un tiempo, historial con «Desbloquear» y lista de IPs de confianza (red local, VPN, Tailscale). b) Después: control de programas que se conectan (firmados por editores conocidos pasan sin preguntar; desconocidos sin firma desde Descargas/temporales se bloquean o avisan), historial con «Permitir» y exclusiones de carpetas y aplicaciones. Requiere un servicio de Windows con permisos de sistema (hoy la app se instala sin administrador) | Fuerza bruta de RDP desde otra máquina de prueba queda bloqueada y se puede desbloquear |
 | 4. Linux (futuro) | Implementaciones Linux de 4.1, 4.2, 5.1-5.7 (inotify, systemd, autostart, D-Bus, apt/dnf/pacman, ufw), paquete AppImage/tar.gz | EICAR en VM Ubuntu 24.04 y Fedora |
+
+**Correo (decidido el 12/12/2026):** Outlook clásico guarda cada adjunto al abrirlo o previsualizarlo en
+`%LOCALAPPDATA%\Microsoft\Windows\INetCache\Content.Outlook`; desde la etapa 2 esa carpeta se vigila en tiempo real
+(si existe, en los dos modos). El Outlook nuevo guarda en Descargas, que ya se vigila. Pendiente para más adelante, solo
+si se usa Outlook clásico: un complemento que analice cada correo al llegar (los complementos web del Outlook nuevo, el
+web y el de Mac no pueden actuar al recibir un correo). La etapa 5 (red y accesos) también se decidió ese día.
 
 Cada etapa: plan propio, rama `etapa-N`, pruebas, revisión final y fusión a `main` con tu OK. GitHub
 (`tonyreeldev/clamav-sentinel`, público) solo cuando lo digas.

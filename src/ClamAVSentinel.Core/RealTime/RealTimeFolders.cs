@@ -29,8 +29,25 @@ public static class RealTimeFolders
             list.Add(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
             list.Add(Path.GetTempPath());
         }
+        // Adjuntos de Outlook clásico (en los dos modos): solo si existe, para no avisar de una carpeta que falta a
+        // quien no usa Outlook.
+        if (OutlookAttachmentFolder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), OperatingSystem.IsWindows()) is { } outlook
+            && Directory.Exists(outlook))
+        {
+            list.Add(outlook);
+        }
         return list.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
     }
+
+    /// <summary>
+    /// Carpeta donde Outlook clásico guarda cada adjunto al abrirlo o previsualizarlo (su OutlookSecureTempFolder, con
+    /// un nombre al azar, vive dentro): vigilarla revisa el adjunto antes de que se ejecute. El Outlook nuevo guarda en
+    /// Descargas, que ya se vigila. Null fuera de Windows o sin carpeta local.
+    /// </summary>
+    public static string? OutlookAttachmentFolder(string? localAppData, bool isWindows) =>
+        isWindows && !string.IsNullOrEmpty(localAppData)
+            ? Path.Combine(localAppData, "Microsoft", "Windows", "INetCache", "Content.Outlook")
+            : null;
 
     /// <summary>
     /// Carpetas del modo + extra del usuario, normalizadas, sin duplicados ni anidadas. No comprueba si existen

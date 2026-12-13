@@ -42,4 +42,23 @@ public class RealTimeFoldersTests
         Assert.Equal([Downloads], plan.Existing);
         Assert.Equal([Desktop], plan.Missing);
     }
+
+    [Fact]
+    public void Outlook_CarpetaDeAdjuntos_SoloEnWindows()
+    {
+        Assert.Equal(
+            Path.Combine(@"C:\Users\Demo\AppData\Local", "Microsoft", "Windows", "INetCache", "Content.Outlook"),
+            RealTimeFolders.OutlookAttachmentFolder(@"C:\Users\Demo\AppData\Local", isWindows: true));
+        Assert.Null(RealTimeFolders.OutlookAttachmentFolder("/Users/demo/Library", isWindows: false));
+        Assert.Null(RealTimeFolders.OutlookAttachmentFolder("", isWindows: true));
+    }
+
+    [Fact]
+    public void Outlook_SeVigilaSiExiste()
+    {
+        var outlook = RealTimeFolders.OutlookAttachmentFolder(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), OperatingSystem.IsWindows());
+        var expected = outlook is not null && Directory.Exists(outlook);
+        Assert.Equal(expected, RealTimeFolders.DefaultFolders(ProtectionModeSetting.Complement).Contains(outlook));
+    }
 }
