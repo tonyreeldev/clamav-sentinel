@@ -453,7 +453,7 @@ public sealed class ScanSession
         {
             try
             {
-                foreach (var entry in enumerator.Enumerate(roots, RecordError, phaseToken))
+                foreach (var entry in enumerator.Enumerate(roots, RecordError, phaseToken, RecordSkip))
                 {
                     await _pause.WaitAsync(phaseToken).ConfigureAwait(false);
                     if (!PreFilter(entry))
@@ -549,7 +549,7 @@ public sealed class ScanSession
         {
             await using (var writer = new StreamWriter(listPath, false, new UTF8Encoding(false)))
             {
-                foreach (var entry in enumerator.Enumerate(roots, RecordError, token))
+                foreach (var entry in enumerator.Enumerate(roots, RecordError, token, RecordSkip))
                 {
                     await _pause.WaitAsync(token).ConfigureAwait(false);
                     if (PreFilter(entry))

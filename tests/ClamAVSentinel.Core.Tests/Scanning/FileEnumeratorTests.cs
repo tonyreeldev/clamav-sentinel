@@ -267,4 +267,42 @@ public class FileEnumeratorTests(ITestOutputHelper output) : IDisposable
 
         Assert.Equal(["Otra/datos.tmp", "Temp/nuevo.exe", "Temp/sub/script.ps1"], Names(entries, _temp.Path));
     }
+
+    [Fact]
+    public void SubcarpetaSinPermiso_SeOmite_PeroRaizSinPermisoEsError()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        var root = Path.Combine(_temp.Path, "raiz");
+        Make("raiz/ok.txt");
+        Make("raiz/bloqueada/x.txt");
+        var blocked = new DirectoryInfo(Path.Combine(root, "bloqueada"));
+        var me = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+        var deny = new System.Security.AccessControl.FileSystemAccessRule(
+            me, System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+        var acl = blocked.GetAccessControl();
+        acl.AddAccessRule(deny);
+        blocked.SetAccessControl(acl);
+        try
+        {
+            var errors = new List<string>();
+            var skips = new List<string>();
+            var entries = new FileEnumerator().Enumerate([root], (p, _) => errors.Add(p), default, (p, _) => skips.Add(p)).ToList();
+            Assert.Equal(["raiz/ok.txt"], Names(entries, _temp.Path));
+            Assert.Empty(errors);
+            Assert.Equal([blocked.FullName], skips);
+
+            // La raíz elegida sin permiso sí es error, aunque haya onSkip.
+            errors.Clear();
+            skips.Clear();
+            _ = new FileEnumerator().Enumerate([blocked.FullName], (p, _) => errors.Add(p), default, (p, _) => skips.Add(p)).ToList();
+            Assert.Single(errors);
+            Assert.Empty(skips);
+        }
+        finally
+        {
+            acl.RemoveAccessRule(deny);
+            blocked.SetAccessControl(acl);
+        }
+    }
 }

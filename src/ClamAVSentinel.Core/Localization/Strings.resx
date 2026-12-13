@@ -549,6 +549,9 @@
   <data name="ScanSkippedTooBig" xml:space="preserve">
     <value>Supera el límite de {0} MB: no se analizó.</value>
   </data>
+  <data name="ScanSkippedNoAccess" xml:space="preserve">
+    <value>Carpeta sin permiso de lectura (protegida por el sistema): se omitió.</value>
+  </data>
   <data name="ScanSkippedCloud" xml:space="preserve">
     <value>Archivo solo en la nube: no se descarga para analizarlo.</value>
   </data>

@@ -549,6 +549,9 @@
   <data name="ScanSkippedTooBig" xml:space="preserve">
     <value>Exceeds the {0} MB limit: not scanned.</value>
   </data>
+  <data name="ScanSkippedNoAccess" xml:space="preserve">
+    <value>Folder without read permission (protected by the system): skipped.</value>
+  </data>
   <data name="ScanSkippedCloud" xml:space="preserve">
     <value>Cloud-only file: not downloaded for scanning.</value>
   </data>

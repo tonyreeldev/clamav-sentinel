@@ -53,8 +53,13 @@ public sealed class FileEnumerator
     }
 
     /// <param name="onError">(ruta, mensaje) por cada carpeta o raíz que no se pudo leer.</param>
+    /// <param name="onSkip">
+    /// (ruta, motivo) por cada subcarpeta sin permiso de lectura (p. ej. Temp\WinSAT de Windows): se omite en vez de
+    /// contar como error. Nulo = va a <paramref name="onError"/>. Una raíz sin permiso siempre es error.
+    /// </param>
     public IEnumerable<ScanFileEntry> Enumerate(
-        IEnumerable<string> roots, Action<string, string>? onError = null, CancellationToken cancellationToken = default)
+        IEnumerable<string> roots, Action<string, string>? onError = null, CancellationToken cancellationToken = default,
+        Action<string, string>? onSkip = null)
     {
         foreach (var rawRoot in roots)
         {
@@ -93,7 +98,7 @@ public sealed class FileEnumerator
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var dir = pending.Pop();
-                var children = ReadDirectory(dir, onError);
+                var children = ReadDirectory(dir, onError, ReferenceEquals(dir, root) ? null : onSkip);
                 var subdirs = new List<string>();
                 foreach (var info in children)
                 {
@@ -165,12 +170,17 @@ public sealed class FileEnumerator
         }
     }
 
-    private static List<FileSystemInfo> ReadDirectory(string dir, Action<string, string>? onError)
+    private static List<FileSystemInfo> ReadDirectory(string dir, Action<string, string>? onError, Action<string, string>? onDenied)
     {
         // Se lee el nivel completo dentro del try (no se puede hacer yield dentro de un try/catch).
         try
         {
             return new DirectoryInfo(dir).EnumerateFileSystemInfos("*", OneLevel).ToList();
+        }
+        catch (UnauthorizedAccessException) when (onDenied is not null)
+        {
+            onDenied(dir, Strings.Get("ScanSkippedNoAccess"));
+            return [];
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException)
         {
