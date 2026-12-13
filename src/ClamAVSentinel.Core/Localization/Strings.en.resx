@@ -844,7 +844,7 @@
     <value>Scanning the top level and risky files ({0}).</value>
   </data>
   <data name="NotifyUsbBusyBody" xml:space="preserve">
-    <value>Another scan is running; scan it from Scan when it finishes.</value>
+    <value>Another scan is running; it will be scanned as soon as that one finishes.</value>
   </data>
   <data name="NotifyScheduledCleanTitle" xml:space="preserve">
     <value>Scheduled scan: no threats</value>

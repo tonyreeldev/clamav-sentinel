@@ -844,7 +844,7 @@
     <value>Analizando el primer nivel y los archivos de riesgo ({0}).</value>
   </data>
   <data name="NotifyUsbBusyBody" xml:space="preserve">
-    <value>Hay otro análisis en curso; analízala desde Análisis cuando termine.</value>
+    <value>Hay otro análisis en curso; se analizará en cuanto termine.</value>
   </data>
   <data name="NotifyScheduledCleanTitle" xml:space="preserve">
     <value>Análisis programado: sin amenazas</value>

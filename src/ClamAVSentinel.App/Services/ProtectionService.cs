@@ -26,6 +26,10 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
     private readonly RemovableDriveWatcher _drives;
     private readonly string? _exePath;
     private readonly SemaphoreSlim _apply = new(1, 1);
+    // Las unidades USB se analizan de a una: una memoria con dos particiones (p. ej. Ventoy) llega como dos unidades.
+    private readonly SemaphoreSlim _usbGate = new(1, 1);
+    private readonly CancellationTokenSource _usbStop = new();
+    private ScanSession? _usbSession;
     private AppSettings _applied;
     private bool _started;
     private bool _decided;
@@ -146,6 +150,7 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
         if (_disposed)
             return;
         _disposed = true;
+        _usbStop.Cancel();
         _monitor.Dispose();
         _drives.Dispose();
         await RealTime.DisposeAsync();
@@ -310,19 +315,42 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
 
     private async Task OnDriveArrivedAsync(MountedDrive drive)
     {
+        var gated = false;
         try
         {
             var label = string.IsNullOrWhiteSpace(drive.Label) ? drive.RootPath : $"{drive.Label} ({drive.RootPath})";
             var (files, _) = await Task.Run(() => RemovableScanPlanner.Plan(drive.RootPath));
             if (files.Count == 0)
                 return;
-            if (_services.Scans.IsBusy)
+
+            await _usbGate.WaitAsync(_usbStop.Token);
+            gated = true;
+            // Si hay otro análisis, se espera a que termine (antes se descartaba la unidad). Solo se avisa cuando lo
+            // que corre no es otra unidad USB: esa espera es corta y no hace falta molestar.
+            var warned = false;
+            while (_services.Scans.Current is { IsActive: true } running)
             {
-                Notify(new AppNotification(Strings.Format("NotifyUsbTitle", label), Strings.Get("NotifyUsbBusyBody"), NotificationSeverity.Info));
-                return;
+                if (!warned && !ReferenceEquals(running, _usbSession))
+                {
+                    Notify(new AppNotification(Strings.Format("NotifyUsbTitle", label), Strings.Get("NotifyUsbBusyBody"), NotificationSeverity.Info));
+                    warned = true;
+                }
+                try
+                {
+                    await running.Completion.WaitAsync(_usbStop.Token);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // El resultado de ese análisis no importa aquí; solo que terminó.
+                }
             }
+            if (!Directory.Exists(drive.RootPath))
+                return; // la desconectaron mientras esperaba
+
             await _services.Engine.EnsureClamdAsync();
             var started = _services.Scans.TryStart(ScanRequest.Custom(files, recursive: false));
+            if (started.Started)
+                _usbSession = started.Session;
             if (started.Started && !_services.Settings.Current.Notifications.ThreatsOnly)
             {
                 Notify(new AppNotification(
@@ -332,10 +360,20 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
                     "page=scan"));
             }
         }
+        catch (OperationCanceledException)
+        {
+            // La app se está cerrando.
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             System.Diagnostics.Trace.WriteLine($"USB {drive.RootPath}: {ex.Message}");
         }
+        finally
+        {
+            if (gated)
+                _usbGate.Release();
+        }
+    }
     }
 
     private void Raise() => Changed?.Invoke(this, EventArgs.Empty);
