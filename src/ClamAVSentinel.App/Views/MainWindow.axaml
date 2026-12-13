@@ -77,6 +77,10 @@
                          Margin="8,0,0,0" MaxWidth="80" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EngineVersionDetail}" />
             </Grid>
             <TextBlock Classes="mono-sm" Text="{Binding SignaturesText}" IsVisible="{Binding !IsCompact}" Margin="4,0,0,0" />
+            <Panel IsVisible="{Binding !IsCompact}">
+              <SelectableTextBlock Classes="mono-sm muted" Text="{Binding EngineDetail}" TextWrapping="Wrap" Margin="4,4,0,0" FontSize="10.5"
+                                   IsVisible="{Binding AdvancedMode}" />
+            </Panel>
           </StackPanel>
         </Border>
 

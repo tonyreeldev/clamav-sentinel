@@ -132,6 +132,9 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
     DateTimeOffset? IProtectionControl.RealTimePausedUntil => RealTime.PausedUntil;
     string? IProtectionControl.RealTimeReason => RealTime.Reason;
     IReadOnlyList<string> IProtectionControl.WatchedFolders => RealTime.WatchedFolders;
+    IReadOnlyList<string> IProtectionControl.MissingFolders => RealTime.MissingFolders;
+    RealTimeCounters IProtectionControl.RealTimeCounters => RealTime.Counters;
+    int IProtectionControl.RealTimeQueueLength => RealTime.QueueLength;
     void IProtectionControl.PauseRealTime(TimeSpan duration) => RealTime.PauseFor(duration);
     void IProtectionControl.ResumeRealTime() => RealTime.Resume();
 

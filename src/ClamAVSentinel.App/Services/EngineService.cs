@@ -44,6 +44,14 @@ public sealed class EngineService : IAsyncDisposable
     public string? StateDetail { get; private set; }
     public string? ClamdVersion { get; private set; }
 
+    /// <summary>Dónde escucha el clamd propio ("127.0.0.1:49623" o la ruta del socket); null si no está corriendo.</summary>
+    public string? EndpointText => Clamd?.CurrentEndpoint switch
+    {
+        Core.Engine.Clamd.TcpClamdEndpoint tcp => "127.0.0.1:" + tcp.Port,
+        Core.Engine.Clamd.UnixSocketClamdEndpoint unix => unix.Path,
+        _ => null,
+    };
+
     /// <summary>
     /// Solo el número de versión de lo que responde clamd ("ClamAV 1.5.5/28209/Sat Dec 12 01:27:00 2026" → "1.5.5"):
     /// la cadena entera no entra en la barra lateral (queda en la descripción emergente).

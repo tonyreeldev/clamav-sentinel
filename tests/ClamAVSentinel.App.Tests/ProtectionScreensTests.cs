@@ -20,6 +20,9 @@ public sealed class FakeProtection : IProtectionControl
     public DateTimeOffset? RealTimePausedUntil { get; set; }
     public string? RealTimeReason { get; set; }
     public IReadOnlyList<string> WatchedFolders { get; set; } = [];
+    public IReadOnlyList<string> MissingFolders { get; set; } = [];
+    public RealTimeCounters RealTimeCounters { get; set; } = new(0, 0, 0, 0, 0);
+    public int RealTimeQueueLength { get; set; }
     public bool IsDevelopment { get; set; }
     public int Retries { get; private set; }
     public List<Guid> Started { get; } = [];
@@ -450,5 +453,95 @@ public class ProtectionSettingsViewModelTests
             Assert.False(Strings.Get(key + "Body").StartsWith('['), key + "Body");
             Assert.False(Strings.Get(key, new System.Globalization.CultureInfo("en")).StartsWith('['), key);
         }
+    }
+}
+
+public class ExclusionsAndAdvancedTests
+{
+    private static ProtectionSettingsViewModel Vm(SettingsStore s, IDialogs? d = null) =>
+        new(s, FakeProtection.WithDefender(), d ?? new ScriptedDialogs(), _ => [], a => a());
+
+    [Fact]
+    public async Task ExcluirCarpetaYArchivo_SeGuardaYSeQuita()
+    {
+        using var settings = new TempSettings();
+        var vm = Vm(settings.Store, new ScriptedDialogs(true, @"D:\VMs"));
+
+        await vm.AddExclusionFolderCommand.ExecuteAsync(null);
+        Assert.Equal([@"D:\VMs"], settings.Store.Current.Exclusions);
+        Assert.True(vm.HasExclusions);
+
+        await vm.AddExclusionFolderCommand.ExecuteAsync(null);
+        Assert.Equal(Strings.Get("PExclDuplicate"), vm.ExclusionError);
+        Assert.Single(settings.Store.Current.Exclusions);
+
+        vm.Exclusions[0].RemoveCommand.Execute(null);
+        Assert.Empty(settings.Store.Current.Exclusions);
+        Assert.False(vm.HasExclusions);
+    }
+
+    [Fact]
+    public void Patron_Valido_SeAnade_Y_Vacio_SeRechaza()
+    {
+        using var settings = new TempSettings();
+        var vm = Vm(settings.Store);
+
+        vm.NewPattern = "  *.vhdx ";
+        vm.AddPatternCommand.Execute(null);
+        Assert.Equal(["*.vhdx"], settings.Store.Current.Exclusions);
+        Assert.Equal("", vm.NewPattern);
+
+        vm.NewPattern = "   ";
+        vm.AddPatternCommand.Execute(null);
+        Assert.NotEqual("", vm.ExclusionError);
+        Assert.Single(settings.Store.Current.Exclusions);
+    }
+
+    [Fact]
+    public void Patron_QueLoExcluyeTodo_SeRechaza()
+    {
+        using var settings = new TempSettings();
+        var vm = Vm(settings.Store);
+        vm.NewPattern = "**";
+        vm.AddPatternCommand.Execute(null);
+        Assert.Equal(Strings.Get(ClamAVSentinel.Core.Exclusions.ExclusionValidationErrors.MatchesEverything), vm.ExclusionError);
+        Assert.Empty(settings.Store.Current.Exclusions);
+    }
+
+    [Fact]
+    public void ArchivosTecnicos_ConRutasDeLaApp()
+    {
+        using var settings = new TempSettings();
+        var paths = new ClamAVSentinel.Core.Paths.AppPaths(@"C:\Datos\ClamAVSentinel");
+        string? opened = null;
+        var vm = new ProtectionSettingsViewModel(settings.Store, FakeProtection.WithDefender(), new ScriptedDialogs(), _ => [], a => a())
+        {
+            Paths = paths,
+            EngineFolder = () => @"C:\Apps\ClamAV Sentinel\clamav",
+        };
+        vm.OpenFolder = f => opened = f;
+
+
+        Assert.Equal(6, vm.TechPaths.Count);
+        Assert.Equal(paths.SettingsFile, vm.TechPaths[0].Path);
+        vm.TechPaths[0].OpenCommand.Execute(null);
+        Assert.Equal(paths.Root, opened);
+        Assert.Equal(@"C:\Apps\ClamAV Sentinel\clamav", vm.TechPaths[^1].Path);
+    }
+
+    [Fact]
+    public void TarjetaProteccion_DetallesAvanzados()
+    {
+        using var settings = new TempSettings();
+        var p = FakeProtection.WithDefender();
+        p.MissingFolders = [@"C:\NoExiste"];
+        p.RealTimeCounters = new(12, 1, 3, 0, 0);
+        p.RealTimeQueueLength = 2;
+        var card = new ProtectionCardViewModel(p, settings.Store, false, a => a());
+
+        Assert.Contains(@"C:\Users\Demo\Downloads", card.AdvancedText);
+        Assert.Contains(@"C:\NoExiste", card.AdvancedText);
+        Assert.Contains(Strings.Format("AdvRealTimeCounters", 12, 1, 3, 0, 2), card.AdvancedText);
+        Assert.Contains("prueba", card.AdvancedText);
     }
 }

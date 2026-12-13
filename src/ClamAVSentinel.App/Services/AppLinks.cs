@@ -1,5 +1,6 @@
 using System.Reflection;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 
 namespace ClamAVSentinel.App.Services;
 
@@ -13,6 +14,22 @@ public static class AppLinks
     public static string Version { get; } =
         (typeof(AppLinks).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
         .Split('+')[0];
+
+    /// <summary>Abre la carpeta en el explorador de archivos (la crea si aún no existe).</summary>
+    public static void OpenFolder(Control? from, string folder)
+    {
+        if (TopLevel.GetTopLevel(from)?.Launcher is not { } launcher)
+            return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            _ = launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Trace.WriteLine("Abrir carpeta: " + ex.Message);
+        }
+    }
 
     /// <summary>Abre el enlace en el navegador predeterminado.</summary>
     public static void Open(Control? from, string url)

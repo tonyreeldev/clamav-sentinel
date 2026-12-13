@@ -106,6 +106,21 @@ public class Screenshots
                 frame?.Save(Path.Combine(dir, $"{theme}-prot-{state}.png"), new PngBitmapEncoderOptions());
                 window.Close();
             }
+            // Modo avanzado: panel, programador y ajustes (con exclusiones de ejemplo).
+            services.Settings.Update(s => s with { Exclusions = [@"D:\VMs", @"C:\Dev\**\node_modules", "*.vhdx"] });
+            foreach (var page in new[] { 0, 4, 5 })
+            {
+                Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+                var vm = App.CreateMainViewModel(services, new NullDialogs(), FakeProtection.WithDefender());
+                vm.AdvancedMode = true;
+                vm.CurrentPage = vm.Pages[page];
+                var window = new MainWindow { DataContext = vm, Width = 1120, Height = 1400 };
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+                using var frame = window.CaptureRenderedFrame();
+                frame?.Save(Path.Combine(dir, $"Light-advanced-p{page}.png"), new PngBitmapEncoderOptions());
+                window.Close();
+            }
             // Bienvenida de la primera vez.
             foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
             {

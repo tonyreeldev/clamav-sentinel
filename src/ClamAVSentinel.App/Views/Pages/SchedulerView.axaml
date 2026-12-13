@@ -158,6 +158,10 @@
                   <Run Text="{Binding TypeText}" /><Run Text=" · " /><Run Text="{Binding ActionText}" />
                 </TextBlock>
                 <TextBlock Classes="mono-sm" Text="{Binding NextText}" />
+                <StackPanel Spacing="2" IsVisible="{Binding $parent[UserControl].((vm:SchedulerViewModel)DataContext).AdvancedMode}">
+                  <SelectableTextBlock Classes="mono-sm muted" Text="{Binding TaskText}" TextWrapping="Wrap" />
+                  <SelectableTextBlock Classes="mono-sm muted" Text="{Binding CommandText}" TextWrapping="Wrap" />
+                </StackPanel>
               </StackPanel>
               <WrapPanel Grid.Column="2" VerticalAlignment="Center">
                 <Button Command="{Binding RunNowCommand}" Margin="0,0,8,0">

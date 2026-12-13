@@ -1221,4 +1221,85 @@
   <data name="WelcomeClamAvBodyMac" xml:space="preserve">
     <value>Si ClamAV no está instalado, el Panel general te dice cómo instalarlo con Homebrew; después la app descarga sola las firmas de virus.</value>
   </data>
+  <data name="PExclTitle" xml:space="preserve">
+    <value>Exclusiones</value>
+  </data>
+  <data name="PExclBody" xml:space="preserve">
+    <value>Carpetas, archivos o patrones que ni el análisis ni el tiempo real revisan. Úsalas para falsos positivos o carpetas de trabajo pesadas; todo lo excluido queda sin protección.</value>
+  </data>
+  <data name="PExclEmpty" xml:space="preserve">
+    <value>No hay exclusiones.</value>
+  </data>
+  <data name="PExclAddFolder" xml:space="preserve">
+    <value>Excluir carpeta</value>
+  </data>
+  <data name="PExclAddFile" xml:space="preserve">
+    <value>Excluir archivo</value>
+  </data>
+  <data name="PExclPatternHint" xml:space="preserve">
+    <value>Patrón: C:\Dev\**\node_modules o *.vhdx</value>
+  </data>
+  <data name="PExclAddPattern" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="PExclDuplicate" xml:space="preserve">
+    <value>Esa exclusión ya está en la lista.</value>
+  </data>
+  <data name="PTechTitle" xml:space="preserve">
+    <value>Archivos técnicos</value>
+  </data>
+  <data name="PTechBody" xml:space="preserve">
+    <value>Dónde guarda la app sus datos y la configuración de ClamAV (la genera la app).</value>
+  </data>
+  <data name="PTechSettings" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="PTechClamAvConfig" xml:space="preserve">
+    <value>Configuración de ClamAV (clamd.conf, freshclam.conf)</value>
+  </data>
+  <data name="PTechDatabase" xml:space="preserve">
+    <value>Firmas</value>
+  </data>
+  <data name="PTechLogs" xml:space="preserve">
+    <value>Registros</value>
+  </data>
+  <data name="PTechQuarantine" xml:space="preserve">
+    <value>Cuarentena</value>
+  </data>
+  <data name="PTechEngine" xml:space="preserve">
+    <value>ClamAV en uso</value>
+  </data>
+  <data name="PTechOpen" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
+  <data name="AdvEngineExe" xml:space="preserve">
+    <value>clamd: {0}</value>
+  </data>
+  <data name="AdvEngineListen" xml:space="preserve">
+    <value>Escucha en: {0}</value>
+  </data>
+  <data name="AdvSigFolder" xml:space="preserve">
+    <value>Carpeta: {0}</value>
+  </data>
+  <data name="AdvSigDetail" xml:space="preserve">
+    <value>{0} firmas · publicado {1} · nivel funcional {2}</value>
+  </data>
+  <data name="AdvRealTimeCounters" xml:space="preserve">
+    <value>Esta sesión: {0} analizados · {1} amenazas · {2} omitidos · {3} errores · {4} en cola</value>
+  </data>
+  <data name="AdvRealTimeMissing" xml:space="preserve">
+    <value>No existen (no se vigilan): {0}</value>
+  </data>
+  <data name="AdvDetectionSource" xml:space="preserve">
+    <value>Detección del antivirus: {0}</value>
+  </data>
+  <data name="AdvTaskWindows" xml:space="preserve">
+    <value>Tarea de Windows: {0}</value>
+  </data>
+  <data name="AdvTaskMac" xml:space="preserve">
+    <value>LaunchAgent: {0}</value>
+  </data>
+  <data name="AdvTaskCommand" xml:space="preserve">
+    <value>Comando: {0}</value>
+  </data>
 </root>

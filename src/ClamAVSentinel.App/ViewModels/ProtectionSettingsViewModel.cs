@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using ClamAVSentinel.App.Services;
+using ClamAVSentinel.Core.Exclusions;
+using ClamAVSentinel.Core.Paths;
 using ClamAVSentinel.Core.Localization;
 using ClamAVSentinel.Core.Protection;
 using ClamAVSentinel.Core.RealTime;
@@ -49,6 +51,36 @@ public partial class ProtectionSettingsViewModel : PageViewModel
     public override string NavTitle => Strings.Get("NavProtection");
 
     public IReadOnlyList<LevelOption> Levels { get; } = [];
+
+    public ObservableCollection<ExclusionRow> Exclusions { get; } = [];
+
+    [ObservableProperty] private string _newPattern = "";
+    [ObservableProperty] private string _exclusionError = "";
+
+    public bool HasExclusions => Exclusions.Count > 0;
+
+    /// <summary>Carpetas técnicas para el modo avanzado (vacía sin rutas, p. ej. en el diseñador).</summary>
+    public ObservableCollection<TechPath> TechPaths { get; } = [];
+
+    /// <summary>Rutas de la app (para los archivos técnicos); null en pruebas que no las necesitan.</summary>
+    public AppPaths? Paths
+    {
+        get => _paths;
+        init { _paths = value; LoadTechPaths(); }
+    }
+
+    /// <summary>Carpeta del ClamAV que se usa ahora (el incluido o el instalado).</summary>
+    public Func<string?>? EngineFolder
+    {
+        get => _engineFolder;
+        init { _engineFolder = value; LoadTechPaths(); }
+    }
+
+    private readonly AppPaths? _paths;
+    private readonly Func<string?>? _engineFolder;
+
+    /// <summary>Abre una carpeta en el explorador (lo asigna la app).</summary>
+    public Action<string>? OpenFolder { get; set; }
 
     /// <summary>Abre un enlace en el navegador (lo asigna la app).</summary>
     public Action<string>? OpenUrl { get; set; }
@@ -104,10 +136,34 @@ public partial class ProtectionSettingsViewModel : PageViewModel
                 Folders.Add(new FolderRow(folder, byMode: true, this));
             foreach (var folder in s.RealTime.ExtraFolders)
                 Folders.Add(new FolderRow(folder, byMode: false, this));
+
+            Exclusions.Clear();
+            foreach (var pattern in s.Exclusions)
+                Exclusions.Add(new ExclusionRow(pattern, this));
+            OnPropertyChanged(nameof(HasExclusions));
+
+            LoadTechPaths();
         }
         finally
         {
             _loading = false;
+        }
+    }
+
+    private void LoadTechPaths()
+    {
+        {
+            TechPaths.Clear();
+            if (Paths is { } p)
+            {
+                TechPaths.Add(new TechPath(Strings.Get("PTechSettings"), p.SettingsFile, p.Root, this));
+                TechPaths.Add(new TechPath(Strings.Get("PTechClamAvConfig"), p.ClamAvDir, p.ClamAvDir, this));
+                TechPaths.Add(new TechPath(Strings.Get("PTechDatabase"), p.DatabaseDir, p.DatabaseDir, this));
+                TechPaths.Add(new TechPath(Strings.Get("PTechLogs"), p.LogsDir, p.LogsDir, this));
+                TechPaths.Add(new TechPath(Strings.Get("PTechQuarantine"), p.QuarantineDir, p.QuarantineDir, this));
+            }
+            if (EngineFolder?.Invoke() is { } engine)
+                TechPaths.Add(new TechPath(Strings.Get("PTechEngine"), engine, engine, this));
         }
     }
 
@@ -163,6 +219,61 @@ public partial class ProtectionSettingsViewModel : PageViewModel
         });
     }
 
+    [RelayCommand]
+    private async Task AddExclusionFolderAsync()
+    {
+        if (_dialogs is not null)
+            AddExclusions(await _dialogs.PickFoldersAsync());
+    }
+
+    [RelayCommand]
+    private async Task AddExclusionFileAsync()
+    {
+        if (_dialogs is not null)
+            AddExclusions(await _dialogs.PickFilesAsync());
+    }
+
+    [RelayCommand]
+    private void AddPattern()
+    {
+        if (AddExclusions([NewPattern.Trim()]))
+            NewPattern = "";
+    }
+
+    /// <summary>Valida y guarda; deja el motivo en <see cref="ExclusionError"/> si alguna no sirve.</summary>
+    internal bool AddExclusions(IReadOnlyList<string> patterns)
+    {
+        if (_settings is null || patterns.Count == 0)
+            return false;
+        var current = _settings.Current.Exclusions;
+        var toAdd = new List<string>();
+        foreach (var pattern in patterns)
+        {
+            if (!ExclusionMatcher.TryValidate(pattern, out var error))
+            {
+                ExclusionError = Strings.Get(error ?? ExclusionValidationErrors.Empty);
+                return false;
+            }
+            if (current.Concat(toAdd).Contains(pattern, StringComparer.OrdinalIgnoreCase))
+            {
+                ExclusionError = Strings.Get("PExclDuplicate");
+                return false;
+            }
+            toAdd.Add(pattern);
+        }
+        ExclusionError = "";
+        _settings.Update(s => s with { Exclusions = [.. s.Exclusions, .. toAdd] });
+        return true;
+    }
+
+    internal void RemoveExclusion(string pattern) =>
+        _settings?.Update(s => s with
+        {
+            Exclusions = s.Exclusions.Where(e => !string.Equals(e, pattern, StringComparison.Ordinal)).ToList(),
+        });
+
+    internal void Open(string folder) => OpenFolder?.Invoke(folder);
+
     internal void RemoveFolder(string folder) =>
         _settings?.Update(s => s with
         {
@@ -171,6 +282,21 @@ public partial class ProtectionSettingsViewModel : PageViewModel
                 ExtraFolders = s.RealTime.ExtraFolders.Where(f => !string.Equals(f, folder, StringComparison.OrdinalIgnoreCase)).ToList(),
             },
         });
+}
+
+/// <summary>Exclusión de la lista (carpeta, archivo o patrón).</summary>
+public sealed class ExclusionRow(string pattern, ProtectionSettingsViewModel owner)
+{
+    public string Pattern { get; } = pattern;
+    public IRelayCommand RemoveCommand { get; } = new RelayCommand(() => owner.RemoveExclusion(pattern));
+}
+
+/// <summary>Archivo o carpeta técnica del modo avanzado, con "Abrir carpeta".</summary>
+public sealed class TechPath(string label, string path, string folder, ProtectionSettingsViewModel owner)
+{
+    public string Label { get; } = label;
+    public string Path { get; } = path;
+    public IRelayCommand OpenCommand { get; } = new RelayCommand(() => owner.Open(folder));
 }
 
 /// <summary>Nivel del tiempo real con su nombre y qué revisa.</summary>

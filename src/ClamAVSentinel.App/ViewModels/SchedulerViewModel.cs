@@ -152,6 +152,11 @@ public partial class ScheduleRowViewModel : ViewModelBase
             + (schedule.Type == ScanType.Custom ? " · " + string.Join(", ", schedule.Paths) : "");
         ActionText = Strings.Get(schedule.Action == ScheduledAction.Quarantine ? "SchActionQuarantineShort" : "SchActionReportShort");
         NextText = next is null ? Strings.Get("SchNextNone") : Strings.Format("SchNext", Format.DateTime(next.Value));
+        var exe = Environment.ProcessPath ?? "ClamAVSentinel";
+        TaskText = OperatingSystem.IsWindows() ? Strings.Format("AdvTaskWindows", Platform.Windows.WindowsTaskXml.TaskName(schedule.Id))
+            : OperatingSystem.IsMacOS() ? Strings.Format("AdvTaskMac", Platform.MacOS.LaunchAgentPlist.Label(schedule.Id))
+            : "";
+        CommandText = Strings.Format("AdvTaskCommand", $"\"{exe}\" {LaunchOptions.ScheduledArgument} {schedule.Id:D}");
         IsEnabled = schedule.Enabled;
         _loading = false;
     }
@@ -161,6 +166,10 @@ public partial class ScheduleRowViewModel : ViewModelBase
     public string TypeText { get; }
     public string ActionText { get; }
     public string NextText { get; }
+
+    /// <summary>Modo avanzado: nombre de la tarea del SO y comando que ejecuta.</summary>
+    public string TaskText { get; }
+    public string CommandText { get; }
 
     [ObservableProperty] private bool _isEnabled;
 

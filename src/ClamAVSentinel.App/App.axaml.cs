@@ -74,6 +74,7 @@ public partial class App : Application
 
             var settingsPage = _main.Pages.OfType<ProtectionSettingsViewModel>().First();
             settingsPage.OpenUrl = url => AppLinks.Open(window, url);
+            settingsPage.OpenFolder = folder => AppLinks.OpenFolder(window, folder);
             settingsPage.ShowWelcome = ShowWelcomeAsync;
             // Bienvenida de la primera vez: al abrirse la ventana (si arranca en la bandeja, cuando se abra).
             window.Opened += (_, _) =>
@@ -246,7 +247,11 @@ public partial class App : Application
             Protection = new ProtectionCardViewModel(protection, services.Settings) { OpenSettings = () => main?.NavigateTo<ProtectionSettingsViewModel>() },
         };
         var scheduler = new SchedulerViewModel(services.Settings, dialogs, protection.StartScheduledAsync);
-        var settings = new ProtectionSettingsViewModel(services.Settings, protection, dialogs);
+        var settings = new ProtectionSettingsViewModel(services.Settings, protection, dialogs)
+        {
+            Paths = services.Paths,
+            EngineFolder = () => Path.GetDirectoryName(services.Engine.Installation?.ClamdPath ?? services.Engine.Installation?.ClamscanPath),
+        };
         var quarantine = new QuarantineViewModel(services.Quarantine, services.History, dialogs);
         main = new MainWindowViewModel([dashboard, scan, quarantine, new HistoryViewModel(services.History, services.Paths.LogsDir, dialogs), scheduler, settings]);
         void ShowEngine()
@@ -263,6 +268,14 @@ public partial class App : Application
             };
             main.EngineVersion = EngineService.ShortVersion(e.ClamdVersion);
             main.EngineVersionDetail = e.ClamdVersion ?? "";
+            var detail = new List<string>();
+            if (e.Installation?.ClamdPath is { } clamdPath)
+                detail.Add(Strings.Format("AdvEngineExe", clamdPath));
+            if (e.EndpointText is { } listen)
+                detail.Add(Strings.Format("AdvEngineListen", listen));
+            if (!string.IsNullOrEmpty(e.ClamdVersion))
+                detail.Add(e.ClamdVersion);
+            main.EngineDetail = string.Join(Environment.NewLine, detail);
             var daily = e.Signatures.Get("daily") ?? e.Signatures.Get("main");
             main.SignaturesText = daily is null ? Strings.Get("SignaturesNone") : Strings.Format("SignaturesRevision", daily.Version);
         }

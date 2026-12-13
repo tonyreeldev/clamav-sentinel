@@ -123,6 +123,10 @@
                            IsVisible="{Binding WatchingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </Grid>
             </Border>
+            <Border Classes="console" IsVisible="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).AdvancedMode}">
+              <SelectableTextBlock Text="{Binding AdvancedText}" FontFamily="{DynamicResource MonoFont}" FontSize="11.5"
+                                   Foreground="{DynamicResource OnConsole}" TextWrapping="Wrap" />
+            </Border>
             <TextBlock Classes="body-sm muted" Text="{Binding LimitsText}" TextWrapping="Wrap" />
             <WrapPanel>
               <Button Classes="primary" Content="{l:Tr ProtTurnOn}" Command="{Binding TurnOnCommand}" IsVisible="{Binding ShowTurnOn}" Margin="0,0,8,0" />
@@ -191,6 +195,19 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </Border>
+            <StackPanel Spacing="4" IsVisible="{Binding AdvancedMode}">
+              <ItemsControl ItemsSource="{Binding SignatureDetails}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SignatureRow">
+                    <StackPanel Margin="0,2">
+                      <TextBlock Classes="mono-sm" Text="{Binding Name}" />
+                      <TextBlock Classes="body-sm muted" Text="{Binding Value}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <SelectableTextBlock Classes="mono-sm muted" Text="{Binding SignatureFolder}" TextWrapping="Wrap" />
+            </StackPanel>
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="body-sm muted" Text="{Binding SignaturePublished}" VerticalAlignment="Center" TextWrapping="Wrap" />
               <Button Grid.Column="1" Classes="link" Content="{l:Tr SigUpdate}" Command="{Binding UpdateSignaturesCommand}" />

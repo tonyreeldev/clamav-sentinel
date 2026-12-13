@@ -62,6 +62,11 @@ public partial class DashboardViewModel : PageViewModel
     [ObservableProperty] private int _quarantineCount;
 
     public ObservableCollection<SignatureRow> SignatureRows { get; } = [];
+
+    /// <summary>Modo avanzado: firmas, fecha y nivel funcional de cada base.</summary>
+    public ObservableCollection<SignatureRow> SignatureDetails { get; } = [];
+
+    [ObservableProperty] private string _signatureFolder = "";
     public ObservableCollection<HistoryRowViewModel> Recent { get; } = [];
 
     public bool ShowRetryLocate => Condition == DashboardCondition.EngineMissing;
@@ -154,6 +159,11 @@ public partial class DashboardViewModel : PageViewModel
         SignatureRows.Clear();
         foreach (var db in signatures.Databases)
             SignatureRows.Add(new SignatureRow(Path.GetFileName(db.FilePath), Strings.Format("SignatureFileVersion", db.Version)));
+        SignatureDetails.Clear();
+        foreach (var db in signatures.Databases)
+            SignatureDetails.Add(new SignatureRow(Path.GetFileName(db.FilePath), Strings.Format("AdvSigDetail",
+                Format.Number(db.SignatureCount), db.BuildDate is { } d ? Format.DateTime(d) : "—", db.FunctionalityLevel)));
+        SignatureFolder = Strings.Format("AdvSigFolder", _engine.Paths.DatabaseDir);
         if (signatures.HasSignatures)
             SignatureRows.Add(new SignatureRow(Strings.Get("SigTotal"), Format.Number(signatures.Databases.Sum(d => d.SignatureCount))));
         var newest = signatures.Databases.Select(d => d.BuildDate).Where(d => d is not null).Max();

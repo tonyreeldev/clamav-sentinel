@@ -19,6 +19,15 @@ public interface IProtectionControl
     DateTimeOffset? RealTimePausedUntil { get; }
     string? RealTimeReason { get; }
     IReadOnlyList<string> WatchedFolders { get; }
+
+    /// <summary>Carpetas pedidas que no existen (modo avanzado).</summary>
+    IReadOnlyList<string> MissingFolders { get; }
+
+    /// <summary>Totales de la sesión del tiempo real (modo avanzado).</summary>
+    RealTimeCounters RealTimeCounters { get; }
+
+    /// <summary>Archivos esperando análisis (modo avanzado).</summary>
+    int RealTimeQueueLength { get; }
     bool IsDevelopment { get; }
 
     void PauseRealTime(TimeSpan duration);

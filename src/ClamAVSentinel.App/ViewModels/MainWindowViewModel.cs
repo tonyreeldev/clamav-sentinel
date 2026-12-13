@@ -48,6 +48,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private string _engineVersion = "";
     [ObservableProperty] private string _engineVersionDetail = "";
 
+    /// <summary>Modo avanzado: ejecutable de clamd y dónde escucha.</summary>
+    [ObservableProperty] private string _engineDetail = "";
+
     [ObservableProperty] private string _signaturesText = Strings.Get("SignaturesNone");
 
     [ObservableProperty] private int _quarantineCount;

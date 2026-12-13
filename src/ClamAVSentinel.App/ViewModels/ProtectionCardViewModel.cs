@@ -44,6 +44,9 @@ public partial class ProtectionCardViewModel : ViewModelBase
     [ObservableProperty] private string _watchingText = "";
     [ObservableProperty] private string _watchingDetail = "";
     [ObservableProperty] private string _limitsText = "";
+
+    /// <summary>Detalles técnicos (modo avanzado): rutas vigiladas, faltantes, contadores y fuente de la detección.</summary>
+    [ObservableProperty] private string _advancedText = "";
     [ObservableProperty] private bool _antivirusLost;
     [ObservableProperty] private string _lostText = "";
 
@@ -95,6 +98,19 @@ public partial class ProtectionCardViewModel : ViewModelBase
         LimitsText = suite || decision is null
             ? Strings.Get("ProtLimitsSuite")
             : Strings.Format("ProtLimitsComplement", decision.ProductName ?? Strings.Get("ProtAntivirus"));
+
+        var lines = new List<string>();
+        lines.AddRange(watched);
+        if (_protection.MissingFolders.Count > 0)
+            lines.Add(Strings.Format("AdvRealTimeMissing", string.Join(", ", _protection.MissingFolders)));
+        if (enabled)
+        {
+            var c = _protection.RealTimeCounters;
+            lines.Add(Strings.Format("AdvRealTimeCounters", c.Scanned, c.Threats, c.Skipped, c.Errors, _protection.RealTimeQueueLength));
+        }
+        if (status is { Source.Length: > 0 })
+            lines.Add(Strings.Format("AdvDetectionSource", status.Source + (status.Error is { Length: > 0 } err ? " (" + err + ")" : "")));
+        AdvancedText = string.Join(Environment.NewLine, lines);
 
         Kind = AntivirusLost || RealTimeKind == "error" ? "error"
             : decision is null ? "info"

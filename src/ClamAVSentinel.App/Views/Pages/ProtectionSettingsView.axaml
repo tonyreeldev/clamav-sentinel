@@ -119,6 +119,74 @@
       </StackPanel>
     </Border>
 
+    <!-- Exclusiones (análisis y tiempo real) -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="title" Text="{l:Tr PExclTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr PExclBody}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Classes="sunken">
+          <StackPanel>
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PExclEmpty}" IsVisible="{Binding !HasExclusions}" />
+            <ItemsControl ItemsSource="{Binding Exclusions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ExclusionRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                    <TextBlock Classes="mono-sm" Text="{Binding Pattern}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Pattern}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Content="{l:Tr PRemove}" Command="{Binding RemoveCommand}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <WrapPanel>
+          <Button Command="{Binding AddExclusionFolderCommand}" Margin="0,0,8,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Classes="sm" Data="{StaticResource Icon.folder_open}" />
+              <TextBlock Text="{l:Tr PExclAddFolder}" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding AddExclusionFileCommand}" Margin="0,0,8,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Classes="sm" Data="{StaticResource Icon.description}" />
+              <TextBlock Text="{l:Tr PExclAddFile}" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox Text="{Binding NewPattern}" PlaceholderText="{l:Tr PExclPatternHint}" FontFamily="{DynamicResource MonoFont}" VerticalContentAlignment="Center" />
+          <Button Grid.Column="1" Content="{l:Tr PExclAddPattern}" Command="{Binding AddPatternCommand}" Margin="8,0,0,0" />
+        </Grid>
+        <TextBlock Classes="danger" Text="{Binding ExclusionError}" TextWrapping="Wrap"
+                   IsVisible="{Binding ExclusionError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Border>
+
+    <!-- Archivos técnicos (modo avanzado) -->
+    <Border Classes="card" IsVisible="{Binding AdvancedMode}">
+      <StackPanel Spacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="title" Text="{l:Tr PTechTitle}" />
+          <TextBlock Classes="body-sm muted" Text="{l:Tr PTechBody}" TextWrapping="Wrap" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding TechPaths}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TechPath">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="label" Text="{Binding Label}" />
+                  <SelectableTextBlock Classes="mono-sm muted" Text="{Binding Path}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="link" Content="{l:Tr PTechOpen}" Command="{Binding OpenCommand}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
     <!-- Aplicación -->
     <Border Classes="card">
       <StackPanel Spacing="14">
