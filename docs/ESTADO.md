@@ -1,6 +1,6 @@
 # Estado: ClamAV Sentinel
 
-Actualizado: 13/12/2026 (TR-DEV-WK, Windows 11). Versión publicada: **0.1.1** (Windows).
+Actualizado: 13/12/2026 (TR-DEV-WK, Windows 11). Versión publicada: **0.1.2** (Windows).
 
 Repositorio público: <https://github.com/tonyreeldev/clamav-sentinel>. El trabajo vive en la rama `etapa-2` (rama
 por defecto hasta la fusión); `main` recibe las etapas 1 y 2 cuando estén probadas también en macOS y con OK.
@@ -31,10 +31,11 @@ Hecho y **probado en Windows** el 12 y 13/12/2026 con el instalador:
       notificaciones, bandeja y empaquetado.
 - [ ] Fusión de `etapa-1` y `etapa-2` a `main`, solo con OK del usuario; luego volver `main` la rama por defecto.
 
-Pruebas automáticas: 695 en verde (Core 487, Platform 72, App 136).
+Pruebas automáticas: 696 en verde (Core 487, Platform 72, App 137).
 
 ## Conocido / siguientes etapas
 
+- Hecho en 0.1.2: elegir tema e idioma en Protección y ajustes → Aplicación.
 - Etapa 3 en Windows: panel de seguridad completo (Firewall, BitLocker, Windows Update), estadísticas, comparar con
   la v1.0.11 de ClamAV GUI, instalador firmado.
 - Mensajes de la cuarentena del núcleo solo en español.

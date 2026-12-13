@@ -5,7 +5,7 @@
 ; usa sin depender de que ClamAV esté instalado. Las firmas (~300 MB) las descarga la app al abrirse la primera vez.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.1.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\publish\win-x64"
