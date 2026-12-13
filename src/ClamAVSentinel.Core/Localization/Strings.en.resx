@@ -267,6 +267,9 @@
   <data name="Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>The report could not be saved: {0}</value>
+  </data>
   <data name="ExportSaved" xml:space="preserve">
     <value>Report saved to {0}</value>
   </data>

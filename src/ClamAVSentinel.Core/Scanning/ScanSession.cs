@@ -281,7 +281,18 @@ public sealed class ScanSession
         }
         Volatile.Write(ref _currentFile, null);
 
-        var result = await FinishAsync(final, failure, startedAt).ConfigureAwait(false);
+        ScanResult result;
+        try
+        {
+            result = await FinishAsync(final, failure, startedAt).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // Nunca debe quedar "en curso": la sesión termina igual (como fallida) y libera el coordinador.
+            final = ScanState.Failed;
+            failure ??= ex.Message;
+            result = await FinishAsync(final, failure, startedAt, skipQuarantine: true).ConfigureAwait(false);
+        }
 
         lock (_stateLock)
         {
@@ -292,7 +303,7 @@ public sealed class ScanSession
         _completion.TrySetResult(result);
     }
 
-    private async Task<ScanResult> FinishAsync(ScanState final, string? failure, DateTimeOffset startedAt)
+    private async Task<ScanResult> FinishAsync(ScanState final, string? failure, DateTimeOffset startedAt, bool skipQuarantine = false)
     {
         List<ScanDetection> detections;
         lock (_listsLock)
@@ -302,7 +313,7 @@ public sealed class ScanSession
 
         BulkResult<QuarantineResult>? quarantine = null;
         // Al detener no se mueve nada: el usuario decide luego con la lista de detecciones.
-        if (final != ScanState.Cancelled && (Request.AutoQuarantine ?? _env.Settings.AutoQuarantine) && detections.Count > 0)
+        if (!skipQuarantine && final != ScanState.Cancelled && (Request.AutoQuarantine ?? _env.Settings.AutoQuarantine) && detections.Count > 0)
         {
             if (_env.Quarantine is null)
             {
@@ -323,7 +334,7 @@ public sealed class ScanSession
                         Log($"CUARENTENA FALLIDA {fail.Target}: {fail.Message}");
                     }
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or TimeoutException)
                 {
                     RecordError(string.Empty, ex.Message);
                 }

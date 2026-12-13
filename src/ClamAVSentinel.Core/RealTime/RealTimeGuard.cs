@@ -42,6 +42,12 @@ public sealed class RealTimeGuard : IAsyncDisposable
     private IReadOnlyList<string> _watched = [];
     private IReadOnlyList<string> _missing = [];
     private bool _disposed;
+    // Archivos recién restaurados desde la cuarentena: no se vuelven a analizar durante RestoreGrace (si no, el tiempo
+    // real los mandaría de vuelta a la cuarentena a los 2 s). Vive en el guardián, no en la sesión: sobrevive reinicios.
+    private readonly Dictionary<string, DateTimeOffset> _restored;
+
+    /// <summary>Cuánto se respeta una restauración antes de volver a vigilar ese archivo.</summary>
+    public static readonly TimeSpan RestoreGrace = TimeSpan.FromMinutes(2);
 
     public RealTimeGuard(RealTimeEnvironment environment)
     {
@@ -49,6 +55,53 @@ public sealed class RealTimeGuard : IAsyncDisposable
         _env = environment;
         _time = environment.Time;
         _timings = environment.Timings;
+        _restored = new Dictionary<string, DateTimeOffset>(_pathComparer);
+    }
+
+    /// <summary>El usuario restauró estos archivos: no se analizan (ni vuelven a la cuarentena) por un rato.</summary>
+    public void IgnoreRestored(IEnumerable<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        var until = _time.GetUtcNow() + RestoreGrace;
+        lock (_stateLock)
+        {
+            foreach (var p in paths)
+            {
+                _restored[Path.GetFullPath(p)] = until;
+            }
+        }
+    }
+
+    private bool IsRecentlyRestored(string path)
+    {
+        var now = _time.GetUtcNow();
+        lock (_stateLock)
+        {
+            if (!_restored.TryGetValue(path, out var until))
+            {
+                return false;
+            }
+            if (until > now)
+            {
+                return true;
+            }
+            _restored.Remove(path);
+            return false;
+        }
+    }
+
+    /// <summary>La pausa llegó a su hora: se quita y se avisa (la tarjeta y la bandeja dejan de decir "en pausa").</summary>
+    private bool ClearExpiredPause(DateTimeOffset now)
+    {
+        lock (_stateLock)
+        {
+            if (_pausedUntil is { } until && until <= now)
+            {
+                _pausedUntil = null;
+                return true;
+            }
+            return false;
+        }
     }
 
     public RealTimeState State
@@ -152,6 +205,16 @@ public sealed class RealTimeGuard : IAsyncDisposable
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            // Lo que esperaba en la cola de la sesión anterior (calma, reintento o pausa) pasa a la nueva, filtrado por
+            // las reglas nuevas: reiniciar por un cambio de ajustes no puede dejar archivos sin revisar.
+            List<string> carried = [];
+            if (_session is { } previous)
+            {
+                lock (previous.Gate)
+                {
+                    carried = [.. previous.Pending.Keys];
+                }
+            }
             await StopCoreAsync().ConfigureAwait(false);
             SetState(RealTimeState.Starting, null);
 
@@ -206,6 +269,17 @@ public sealed class RealTimeGuard : IAsyncDisposable
                 SetState(RealTimeState.Error, failures[0]);
             }
             _session = session;
+            foreach (var path in carried)
+            {
+                if (File.Exists(path))
+                {
+                    Enqueue(session, path, isNew: true);
+                }
+            }
+            if (carried.Count > 0)
+            {
+                session.Write($"Pendientes de la sesión anterior: {carried.Count}");
+            }
             session.Loop = Task.Run(() => RunLoopAsync(session));
         }
         finally
@@ -442,7 +516,7 @@ public sealed class RealTimeGuard : IAsyncDisposable
 
     private void Enqueue(Session s, string path, bool isNew)
     {
-        if (!RealTimeRules.ShouldScan(path, s.Rules) || s.Matcher.IsExcluded(path))
+        if (!RealTimeRules.ShouldScan(path, s.Rules) || s.Matcher.IsExcluded(path) || IsRecentlyRestored(path))
         {
             return;
         }
@@ -516,6 +590,11 @@ public sealed class RealTimeGuard : IAsyncDisposable
             {
                 var signal = s.SignalTask;
                 var now = _time.GetUtcNow();
+                if (ClearExpiredPause(now))
+                {
+                    s.Write("Pausa terminada");
+                    RaiseStateChanged();
+                }
 
                 if (s.Scanner is null && now >= s.NextEngineAttempt)
                 {
@@ -628,6 +707,11 @@ public sealed class RealTimeGuard : IAsyncDisposable
 
     private async Task ProcessAsync(Session s, string path, PendingItem item, CancellationToken token)
     {
+        if (IsRecentlyRestored(path))
+        {
+            s.Write("Restaurado por el usuario, no se vuelve a analizar por ahora: " + path);
+            return;
+        }
         FileInfo info;
         try
         {

@@ -25,6 +25,18 @@ public sealed class EngineService : IAsyncDisposable
     private readonly IProcessRunner _runner = new ProcessRunner();
     private FreshclamUpdater? _updater;
     private AppSettings _applied;
+    // Crear y arrancar clamd de a uno: el tiempo real, la USB, el programado y la interfaz llegan a la vez.
+    private readonly SemaphoreSlim _ensureGate = new(1, 1);
+    private bool _restartPending;
+
+    /// <summary>
+    /// Hay un análisis en curso: un cambio de opciones del motor espera a que termine (si no, se apagaría clamd
+    /// debajo del análisis y lo que falta saldría como error). Lo conecta <see cref="AppServices"/>.
+    /// </summary>
+    public Func<bool>? IsScanActive { get; set; }
+
+    /// <summary>Límite de clamd (MaxFileSize/MaxScanSize): los ajustes aceptan más, pero clamd no pasa de 4000 MB.</summary>
+    internal const int ClamdMaxLimitMb = 4000;
 
     public EngineService(AppPaths paths, SettingsStore settings, HistoryStore history)
     {
@@ -88,6 +100,19 @@ public sealed class EngineService : IAsyncDisposable
     /// <summary>Arranca (o reutiliza, si es de confianza) el clamd propio. Devuelve el endpoint o null con el motivo en StateDetail.</summary>
     public async Task<ClamdEndpoint?> EnsureClamdAsync(CancellationToken ct = default)
     {
+        await _ensureGate.WaitAsync(ct);
+        try
+        {
+            return await EnsureClamdCoreAsync(ct);
+        }
+        finally
+        {
+            _ensureGate.Release();
+        }
+    }
+
+    private async Task<ClamdEndpoint?> EnsureClamdCoreAsync(CancellationToken ct)
+    {
         if (Installation?.ClamdPath is not { } clamdPath)
         {
             State = Installation is null ? EngineState.Missing : EngineState.Error;
@@ -134,7 +159,7 @@ public sealed class EngineService : IAsyncDisposable
     {
         var s = _settings.Current;
         var options = new ClamdManagerOptions(clamdPath, _paths.ClamAvDir, _paths.DatabaseDir,
-            s.MaxFileSizeMb * 1024L * 1024L, s.MaxScanSizeMb * 1024L * 1024L)
+            Math.Min(s.MaxFileSizeMb, ClamdMaxLimitMb) * 1024L * 1024L, Math.Min(s.MaxScanSizeMb, ClamdMaxLimitMb) * 1024L * 1024L)
         {
             UseUnixSocket = PlatformDefaults.ClamdUsesUnixSocket,
             MaxConnections = s.ScanConnections,
@@ -154,10 +179,38 @@ public sealed class EngineService : IAsyncDisposable
         if (Clamd is null || (old.ScanArchives == s.ScanArchives && old.DetectPua == s.DetectPua && old.HeuristicAlerts == s.HeuristicAlerts
             && old.MaxFileSizeMb == s.MaxFileSizeMb && old.MaxScanSizeMb == s.MaxScanSizeMb && old.ScanConnections == s.ScanConnections))
             return;
-        var clamd = Clamd;
-        Clamd = null;
-        await clamd.DisposeAsync();
-        State = EngineState.Stopped;
+        if (IsScanActive?.Invoke() == true)
+        {
+            _restartPending = true; // se aplica al terminar el análisis (ApplyPendingRestartAsync)
+            return;
+        }
+        await RestartClamdAsync();
+    }
+
+    /// <summary>Si un cambio de opciones quedó esperando a que terminara un análisis, apaga clamd ahora.</summary>
+    public async Task ApplyPendingRestartAsync()
+    {
+        if (!_restartPending || IsScanActive?.Invoke() == true)
+            return;
+        _restartPending = false;
+        await RestartClamdAsync();
+    }
+
+    private async Task RestartClamdAsync()
+    {
+        await _ensureGate.WaitAsync();
+        try
+        {
+            if (Clamd is not { } clamd)
+                return;
+            Clamd = null;
+            await clamd.DisposeAsync();
+            State = EngineState.Stopped;
+        }
+        finally
+        {
+            _ensureGate.Release();
+        }
         Raise();
     }
 
@@ -238,4 +291,10 @@ public sealed class EngineService : IAsyncDisposable
         if (Clamd is not null)
             await Clamd.DisposeAsync();
     }
+
+    /// <summary>
+    /// Suelta clamd sin apagarlo: el modo programado sin ventana lo usa cuando la app está abierta, porque ese clamd
+    /// (registrado en clamd.instance.json) puede ser el que usa la app; ella lo apaga al salir.
+    /// </summary>
+    public void Detach() => Clamd = null;
 }

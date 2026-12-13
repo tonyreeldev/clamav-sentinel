@@ -60,8 +60,16 @@ internal static class WindowsProtectionState
         return new DecodedProductState(enabled, upToDate);
     }
 
-    internal static bool IsDefenderName(string name) =>
-        name.Contains("Defender", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// Nombre del antivirus de Microsoft («Windows Defender», «Microsoft Defender Antivirus»). No basta con que contenga
+    /// «Defender»: «Bitdefender Antivirus» también lo contiene y no es Defender.
+    /// </summary>
+    internal static bool IsDefenderName(string name)
+    {
+        var n = name.Trim();
+        return n.StartsWith("Windows Defender", StringComparison.OrdinalIgnoreCase)
+            || n.StartsWith("Microsoft Defender", StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// Une las dos fuentes. <paramref name="securityCenter"/> null = SecurityCenter2 no respondió (Windows Server o

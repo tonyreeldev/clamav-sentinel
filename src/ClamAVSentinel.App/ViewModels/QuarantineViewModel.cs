@@ -180,15 +180,34 @@ public partial class QuarantineViewModel : PageViewModel
         foreach (var r in _all)
             sb.AppendLine(string.Join(';', Csv(r.Item.ThreatName), r.Item.Severity, Csv(r.Item.OriginalPath), r.Item.Sha256,
                 r.Item.Size.ToString(CultureInfo.InvariantCulture), r.Item.QuarantinedAt.ToString("o", CultureInfo.InvariantCulture)));
-        await File.WriteAllTextAsync(path, sb.ToString(), new UTF8Encoding(true));
         ResultFailures.Clear();
+        try
+        {
+            await File.WriteAllTextAsync(path, sb.ToString(), new UTF8Encoding(true));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Abierto en Excel, de solo lectura o disco lleno: se avisa, sin tumbar la app.
+            ResultKind = "error";
+            ResultText = Strings.Format("ExportFailed", ex.Message);
+            return;
+        }
         ResultKind = "success";
         ResultText = Strings.Format("ExportSaved", path);
     }
 
     [RelayCommand] private void DismissResult() => ResultText = null;
 
-    private static string Csv(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
+    /// <summary>
+    /// Campo CSV entre comillas. Si empieza con =, +, -, @, tabulador o retorno se antepone un apóstrofo: Excel ejecuta
+    /// como fórmula aunque esté entre comillas, y el nombre de un archivo malicioso podría aprovecharlo.
+    /// </summary>
+    internal static string Csv(string value)
+    {
+        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+            value = "'" + value;
+        return $"\"{value.Replace("\"", "\"\"")}\"";
+    }
 
     private void ShowResult(int ok, int total, IReadOnlyList<BulkFailure> failed)
     {

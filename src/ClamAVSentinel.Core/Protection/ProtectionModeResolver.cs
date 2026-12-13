@@ -38,6 +38,13 @@ public enum ProtectionModeReason
 /// <summary>Resultado del resolver: modo, motivo y, si aplica, el antivirus que lo decidió.</summary>
 public sealed record ProtectionModeDecision(EffectiveProtectionMode Mode, ProtectionModeReason Reason, string? ProductName = null)
 {
+    /// <summary>
+    /// Suite por un motivo firme (sin antivirus activo, macOS o elegido a mano): solo entonces se proponen los valores
+    /// de suite. Un sondeo que no respondió (<see cref="ProtectionModeReason.DetectionFailed"/>) también da suite por
+    /// precaución, pero no debe cambiar los ajustes del usuario.
+    /// </summary>
+    public bool OffersSuiteDefaults => Mode == EffectiveProtectionMode.Suite && Reason != ProtectionModeReason.DetectionFailed;
+
     /// <summary>Texto para el usuario en el idioma de la interfaz.</summary>
     public string Describe() => Reason == ProtectionModeReason.ActiveAntivirus
         ? Strings.Format("ProtectionReason" + Reason, ProductName ?? string.Empty)

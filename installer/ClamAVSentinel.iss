@@ -94,6 +94,8 @@ Filename: "{app}\{#AppExe}"; Parameters: "--background"; Flags: nowait runasorig
 ; Cierra la app como "Salir" (apaga el tiempo real y su clamd); si no responde, la cierra a la fuerza.
 Filename: "{app}\{#AppExe}"; Parameters: "--exit"; Flags: runhidden waituntilterminated; RunOnceId: "SalirSentinel"
 Filename: "{sys}\taskkill.exe"; Parameters: "/IM {#AppExe} /F"; Flags: runhidden; RunOnceId: "CerrarSentinel"
+; Por si quedó el clamd incluido (solo el de {app}\clamav: nunca un ClamAV instalado aparte).
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-Process clamd -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '{app}\clamav\*' }} | Stop-Process -Force"""; Flags: runhidden; RunOnceId: "CerrarClamd"
 ; Quita los análisis programados de la app del Programador de tareas (carpeta \ClamAV Sentinel\).
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""Get-ScheduledTask -TaskPath '\ClamAV Sentinel\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false"""; Flags: runhidden; RunOnceId: "QuitarProgramados"
 

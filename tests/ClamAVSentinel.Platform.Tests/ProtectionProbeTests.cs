@@ -48,6 +48,31 @@ public class ProtectionProbeTests
     }
 
     [Fact]
+    public void Combine_BitdefenderAntesQueDefender_NoSeConfunde()
+    {
+        // SecurityCenter2 lista Bitdefender primero; su nombre contiene "defender" pero no es Microsoft Defender.
+        var status = WindowsProtectionState.Combine(
+            [new SecurityCenterProduct("Bitdefender Antivirus", 266240), new SecurityCenterProduct("Windows Defender", 393472)],
+            null,
+            new DefenderComputerStatus(true, true, 1, null, "Passive Mode"),
+            null);
+
+        Assert.True(status.IsProtected);
+        var bitdefender = status.Products.Single(p => p.Name == "Bitdefender Antivirus");
+        Assert.False(bitdefender.IsDefender);
+        Assert.True(bitdefender.IsProtecting);
+        Assert.True(status.Products.Single(p => p.Name == "Windows Defender").IsDefender);
+    }
+
+    [Theory]
+    [InlineData("Windows Defender", true)]
+    [InlineData("Microsoft Defender Antivirus", true)]
+    [InlineData("Bitdefender Antivirus", false)]
+    [InlineData("Bitdefender Total Security", false)]
+    public void NombreDeDefender(string name, bool expected) =>
+        Assert.Equal(expected, WindowsProtectionState.IsDefenderName(name));
+
+    [Fact]
     public void Combine_TercerosActivo_DefenderPasivo()
     {
         var status = WindowsProtectionState.Combine(

@@ -21,6 +21,8 @@ public sealed class AppServices
         Quarantine = new QuarantineService(new QuarantineStore(paths.QuarantineDir), History);
         Engine = new EngineService(paths, Settings, History);
         Scans = new ScanCoordinator(() => Engine.CreateScanEnvironment(Quarantine));
+        Engine.IsScanActive = () => Scans.IsBusy;
+        Scans.Finished += (_, _) => _ = Engine.ApplyPendingRestartAsync();
     }
 
     public AppPaths Paths { get; }

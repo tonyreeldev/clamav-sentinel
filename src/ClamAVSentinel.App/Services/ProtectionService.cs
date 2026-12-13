@@ -61,6 +61,7 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
             services.Paths, services.History, new EngineScannerProvider(services.Engine), services.Quarantine));
         RealTime.StateChanged += (_, _) => Raise();
         RealTime.ThreatFound += (_, e) => OnRealTimeThreat(e);
+        services.Quarantine.Restored += (_, paths) => RealTime.IgnoreRestored(paths);
 
         _drives = new RemovableDriveWatcher(drives ?? new SystemMountedDriveSource());
         _drives.DriveArrived += (_, d) => _ = OnDriveArrivedAsync(d);
@@ -175,7 +176,7 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
 
         // Los valores de suite (cuarentena automática y un análisis diario) se proponen una sola vez y solo al
         // arrancar o al elegir suite a mano: una caída pasajera del antivirus no cambia los ajustes del usuario.
-        if (initial && decision.Mode == EffectiveProtectionMode.Suite && !settings.SuiteDefaultsApplied)
+        if (initial && decision.OffersSuiteDefaults && !settings.SuiteDefaultsApplied)
             _services.Settings.Update(s => ProtectionDefaults.ApplySuiteDefaults(s));
 
         if (modeChanged && !initial && settings.RealTime.Enabled)
@@ -215,7 +216,7 @@ public sealed class ProtectionService : IAsyncDisposable, IProtectionControl
         {
             var decision = ProtectionModeResolver.Resolve(settings.ProtectionMode, status, OperatingSystem.IsMacOS());
             Decision = decision;
-            if (decision.Mode == EffectiveProtectionMode.Suite && !settings.SuiteDefaultsApplied)
+            if (decision.OffersSuiteDefaults && !settings.SuiteDefaultsApplied)
                 _services.Settings.Update(s => ProtectionDefaults.ApplySuiteDefaults(s));
             Raise();
         }

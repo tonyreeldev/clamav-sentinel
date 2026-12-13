@@ -52,9 +52,12 @@ internal static class Program
         if (options.Exit)
         {
             // Sin ventana: solo se avisa a la copia abierta, que se cierra como con "Salir".
-            if (!instance.TryAcquire())
-                instance.SendAsync(InstanceCommand.Exit()).GetAwaiter().GetResult();
+            var delivered = !instance.TryAcquire() && instance.SendAsync(InstanceCommand.Exit()).GetAwaiter().GetResult();
             instance.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            // La abierta responde antes de cerrarse: se espera a que suelte la instancia (cancela el análisis y apaga
+            // su clamd). Sin esto el desinstalador la mataba a la fuerza a mitad del cierre y clamd quedaba vivo.
+            if (delivered)
+                WaitForExit(paths, ExitWait);
             return 0;
         }
 
@@ -87,12 +90,35 @@ internal static class Program
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }
 
+    /// <summary>Lo más que tarda "Salir": 15 s para el análisis en curso y 20 s para apagar clamd, con margen.</summary>
+    private static readonly TimeSpan ExitWait = TimeSpan.FromSeconds(45);
+
+    private static void WaitForExit(AppPaths paths, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (!IsAppRunning(paths))
+                return;
+            Thread.Sleep(250);
+        }
+    }
+
     private static int RunScheduled(AppPaths paths, Guid id)
     {
         var services = new AppServices(paths);
         App.ApplyLanguage(services.Settings.Current);
         var notifier = PlatformDefaults.CreateNotifier(services.Engine.Runner);
-        return ScheduledScans.RunHeadlessAsync(services, notifier, id, Environment.ProcessPath).GetAwaiter().GetResult();
+        return ScheduledScans.RunHeadlessAsync(services, notifier, id, Environment.ProcessPath, () => IsAppRunning(paths)).GetAwaiter().GetResult();
+    }
+
+    /// <summary>Hay otra copia con ventana (o en la bandeja): tiene tomada la instancia única.</summary>
+    private static bool IsAppRunning(AppPaths paths)
+    {
+        var probe = SingleInstance.ForCurrentUser(paths);
+        var free = probe.TryAcquire();
+        probe.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        return !free;
     }
 
     public static AppBuilder BuildAvaloniaApp() =>

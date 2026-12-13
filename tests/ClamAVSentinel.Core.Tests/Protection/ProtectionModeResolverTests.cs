@@ -49,6 +49,7 @@ public class ProtectionModeResolverTests
 
         Assert.Equal(EffectiveProtectionMode.Suite, decision.Mode);
         Assert.Equal(ProtectionModeReason.NoActiveAntivirus, decision.Reason);
+        Assert.True(decision.OffersSuiteDefaults);
     }
 
     [Fact]
@@ -77,6 +78,8 @@ public class ProtectionModeResolverTests
 
         Assert.Equal(EffectiveProtectionMode.Suite, decision.Mode);
         Assert.Equal(ProtectionModeReason.DetectionFailed, decision.Reason);
+        // Suite por precaución, pero sin cambiar los ajustes del usuario (cuarentena, análisis diario).
+        Assert.False(decision.OffersSuiteDefaults);
     }
 
     [Fact]

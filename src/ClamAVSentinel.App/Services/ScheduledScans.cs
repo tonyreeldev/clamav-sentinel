@@ -87,7 +87,11 @@ public static class ScheduledScans
     /// Sin ventana: corre el análisis, espera el resultado, avisa y apaga el clamd propio. Si el análisis ya no existe,
     /// resincroniza el programador para quitar la tarea huérfana. Devuelve el código de salida.
     /// </summary>
-    public static async Task<int> RunHeadlessAsync(AppServices services, INotifier notifier, Guid id, string? exePath)
+    /// <param name="appIsRunning">
+    /// ¿Está abierta la app? Al terminar se pregunta: si lo está, clamd se deja vivo (puede ser el mismo que usa ella,
+    /// compartido por clamd.instance.json) y lo apaga ella al salir.
+    /// </param>
+    public static async Task<int> RunHeadlessAsync(AppServices services, INotifier notifier, Guid id, string? exePath, Func<bool>? appIsRunning = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(notifier);
@@ -122,7 +126,10 @@ public static class ScheduledScans
         }
         finally
         {
-            await services.Engine.DisposeAsync();
+            if (appIsRunning?.Invoke() == true)
+                services.Engine.Detach();
+            else
+                await services.Engine.DisposeAsync();
         }
     }
 

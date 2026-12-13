@@ -69,6 +69,61 @@ public sealed class RealTimeGuardTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PausaQueVence_AvisaDelCambioYAnalizaLoPendiente()
+    {
+        await StartActiveAsync();
+        _guard.PauseFor(TimeSpan.FromMinutes(1));
+        var path = Write("durante-pausa.exe");
+        await WaitUntil(() => _guard.IsPending(path), "el archivo no entró en cola durante la pausa");
+        var changes = 0;
+        _guard.StateChanged += (_, e) => { if (e.PausedUntil is null) Interlocked.Increment(ref changes); };
+
+        await AdvanceAsync(TimeSpan.FromMinutes(1));
+        await WaitUntil(() => Volatile.Read(ref changes) > 0, "al vencer la pausa no se avisó el cambio de estado");
+        Assert.Null(_guard.PausedUntil);
+        await WaitUntil(() => _scanner.Scanned.Count == 1, "no se analizó lo pendiente al terminar la pausa");
+    }
+
+    [Fact]
+    public async Task Reiniciar_ConservaLaColaPendiente()
+    {
+        await StartActiveAsync();
+        _guard.PauseFor(TimeSpan.FromHours(1));
+        var path = Write("en-cola.exe");
+        await WaitUntil(() => _guard.IsPending(path), "el archivo no entró en cola");
+
+        // Un cambio de ajustes reinicia el tiempo real (aquí, otra exclusión que no afecta al archivo).
+        await _guard.StartAsync(Config(exclusions: [Path.Combine(_watched, "otra")]));
+        await WaitUntil(() => _guard.State == RealTimeState.Active, "no volvió a Activo");
+        Assert.True(_guard.IsPending(path), "el reinicio tiró la cola");
+
+        _guard.Resume();
+        await AdvanceAsync(TimeSpan.FromSeconds(2));
+        await WaitUntil(() => _scanner.Scanned.Count == 1, "no se analizó el archivo que esperaba");
+    }
+
+    [Fact]
+    public async Task ArchivoRestaurado_NoVuelveACuarentena()
+    {
+        await StartActiveAsync();
+        var path = Path.Combine(_watched, "falso-positivo.exe");
+        _scanner.Replies[path] = new ScanReply.Infected("Prueba.Firma");
+        _guard.IgnoreRestored([path]);
+        File.WriteAllText(path, "MZ restaurado");
+        await Task.Delay(500);
+        await AdvanceAsync(TimeSpan.FromSeconds(2));
+        await Task.Delay(500);
+        Assert.Empty(_scanner.Scanned);
+        Assert.Empty(_threats);
+
+        // Pasado el margen se vigila otra vez.
+        await AdvanceAsync(RealTimeGuard.RestoreGrace);
+        File.Delete(path);
+        File.WriteAllText(path, "MZ nuevo"); // archivo nuevo (el nivel Seguro no reanaliza al modificar)
+        await WaitUntil(() => _guard.IsPending(path), "pasado el margen no volvió a vigilarse");
+    }
+
+    [Fact]
     public async Task VariasEscriturasSeguidas_SeAnalizanUnaSolaVez()
     {
         await StartActiveAsync();

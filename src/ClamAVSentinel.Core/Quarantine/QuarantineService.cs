@@ -13,6 +13,9 @@ public sealed class QuarantineService(QuarantineStore store, HistoryStore histor
     /// <summary>Se dispara después de cualquier cambio en el contenido de la cuarentena (contadores de la UI).</summary>
     public event EventHandler? Changed;
 
+    /// <summary>Rutas recién restauradas (el tiempo real las respeta un rato para no volver a aislarlas).</summary>
+    public event EventHandler<IReadOnlyList<string>>? Restored;
+
     public IReadOnlyList<QuarantineItem> List() => Store.List();
 
     public async Task<BulkResult<QuarantineResult>> QuarantineManyAsync(
@@ -39,6 +42,9 @@ public sealed class QuarantineService(QuarantineStore store, HistoryStore histor
                 ok.Outcome.Item?.ThreatName ?? "", ok.Outcome.RestoredPath ?? ok.Target, ok.Outcome.Warning, null);
         foreach (var fail in result.Failed)
             Record(HistoryKind.Restored, HistoryStatus.Error, fail.Item?.ThreatName ?? "", fail.Item?.OriginalPath ?? fail.Target, fail.Message, null);
+        var restored = result.Succeeded.Select(ok => ok.Outcome.RestoredPath).OfType<string>().ToList();
+        if (restored.Count > 0)
+            Restored?.Invoke(this, restored);
         Changed?.Invoke(this, EventArgs.Empty);
         return result;
     }
@@ -75,6 +81,14 @@ public sealed class QuarantineService(QuarantineStore store, HistoryStore histor
         };
         if (error is not null)
             details[HistoryDetailKeys.ErrorMessage] = error;
-        history.Append(new HistoryEntry { Kind = kind, Status = status, Details = details, LogId = logId });
+        try
+        {
+            history.Append(new HistoryEntry { Kind = kind, Status = status, Details = details, LogId = logId });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or TimeoutException)
+        {
+            // El archivo ya se movió (o se restauró): que el historial esté ocupado no puede deshacer ni tapar eso.
+            System.Diagnostics.Trace.WriteLine($"Historial ({kind}): {ex.Message}");
+        }
     }
 }
