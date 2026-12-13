@@ -114,6 +114,19 @@ public partial class ProtectionSettingsViewModel : PageViewModel
     [ObservableProperty] private bool _notificationsEnabled;
     [ObservableProperty] private bool _threatsOnly;
 
+    /// <summary>Tema elegido (Sistema, Claro u Oscuro); la app lo aplica al instante al guardarse.</summary>
+    [ObservableProperty] private AppTheme _theme;
+
+    /// <summary>Idioma elegido: "system", "es" o "en" (en los ajustes, "" es seguir al sistema).</summary>
+    [ObservableProperty] private string _languageKey = LanguageSystem;
+
+    public const string LanguageSystem = "system";
+
+    /// <summary>El idioma elegido no es el que se está mostrando: se aplica al volver a abrir la app.</summary>
+    [ObservableProperty] private bool _languageRestartNeeded;
+
+    private string? _languageAtStart;
+
     private void Load()
     {
         if (_settings is null || _protection is null)
@@ -134,6 +147,12 @@ public partial class ProtectionSettingsViewModel : PageViewModel
             AutoSigBody = Strings.Format("PAutoSigBody", s.SignatureUpdateHours);
             NotificationsEnabled = s.Notifications.Enabled;
             ThreatsOnly = s.Notifications.ThreatsOnly;
+            Theme = s.Theme;
+            LanguageKey = string.IsNullOrEmpty(s.Language) ? LanguageSystem : LanguageResolver.Resolve(s.Language, System.Globalization.CultureInfo.InvariantCulture);
+            // El que se ve ahora (fijado al arrancar), no el del archivo: así se sabe si hace falta reabrir.
+            _languageAtStart ??= LanguageResolver.Resolve((Strings.Culture ?? System.Globalization.CultureInfo.CurrentUICulture).Name,
+                System.Globalization.CultureInfo.InvariantCulture);
+            LanguageRestartNeeded = LanguageResolver.Resolve(s.Language) != _languageAtStart;
 
             var decision = _protection.Decision;
             ModeNowText = decision is null ? Strings.Get("ProtChecking") : Strings.Format("PModeNow",
@@ -180,6 +199,21 @@ public partial class ProtectionSettingsViewModel : PageViewModel
     {
         if (!_loading)
             _settings?.Update(change);
+    }
+
+    [RelayCommand]
+    private void SetTheme(AppTheme theme)
+    {
+        Theme = theme;
+        Save(s => s with { Theme = theme });
+    }
+
+    [RelayCommand]
+    private void SetLanguage(string key)
+    {
+        LanguageKey = key;
+        var value = key == LanguageSystem ? "" : key;
+        Save(s => s with { Language = value });
     }
 
     [RelayCommand]

@@ -388,6 +388,29 @@ public class ProtectionSettingsViewModelTests
     }
 
     [Fact]
+    public void TemaEIdioma_SeGuardanYAvisaQueElIdiomaPideReabrir()
+    {
+        using var settings = new TempSettings();
+        var vm = Vm(settings.Store, FakeProtection.WithDefender());
+        Assert.Equal(AppTheme.System, vm.Theme);
+        Assert.Equal(ProtectionSettingsViewModel.LanguageSystem, vm.LanguageKey);
+        Assert.False(vm.LanguageRestartNeeded);
+
+        vm.SetThemeCommand.Execute(AppTheme.Dark);
+        Assert.Equal(AppTheme.Dark, settings.Store.Current.Theme);
+
+        var other = Strings.Culture?.TwoLetterISOLanguageName == "en" || System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "es" : "en";
+        vm.SetLanguageCommand.Execute(other);
+        Assert.Equal(other, settings.Store.Current.Language);
+        Assert.Equal(other, vm.LanguageKey);
+        Assert.True(vm.LanguageRestartNeeded);
+
+        vm.SetLanguageCommand.Execute(ProtectionSettingsViewModel.LanguageSystem);
+        Assert.Equal("", settings.Store.Current.Language);
+        Assert.False(vm.LanguageRestartNeeded);
+    }
+
+    [Fact]
     public void CadaCambio_SeGuardaAlMomento()
     {
         using var settings = new TempSettings();

@@ -192,6 +192,54 @@
       <StackPanel Spacing="14">
         <Grid Classes="setting" ColumnDefinitions="*,Auto">
           <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PThemeTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PThemeBody}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="sunken" Padding="4" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <RadioButton Classes="segment" GroupName="ptheme" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static st:AppTheme.System}"
+                           IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=System}">
+                <TextBlock Classes="label" Text="{l:Tr PThemeSystem}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="ptheme" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static st:AppTheme.Light}"
+                           IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Light}">
+                <TextBlock Classes="label" Text="{l:Tr PThemeLight}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="ptheme" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static st:AppTheme.Dark}"
+                           IsChecked="{Binding Theme, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=Dark}">
+                <TextBlock Classes="label" Text="{l:Tr PThemeDark}" />
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="title" Text="{l:Tr PLangTitle}" />
+            <TextBlock Classes="body-sm muted" Text="{l:Tr PLangBody}" TextWrapping="Wrap" />
+            <TextBlock Classes="body-sm" Foreground="{DynamicResource Primary}" Text="{l:Tr PLangRestart}" TextWrapping="Wrap"
+                       IsVisible="{Binding LanguageRestartNeeded}" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="sunken" Padding="4" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <RadioButton Classes="segment" GroupName="plang" Command="{Binding SetLanguageCommand}" CommandParameter="system"
+                           IsChecked="{Binding LanguageKey, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=system}">
+                <TextBlock Classes="label" Text="{l:Tr PThemeSystem}" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="plang" Command="{Binding SetLanguageCommand}" CommandParameter="es"
+                           IsChecked="{Binding LanguageKey, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=es}">
+                <TextBlock Classes="label" Text="Español" />
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="plang" Command="{Binding SetLanguageCommand}" CommandParameter="en"
+                           IsChecked="{Binding LanguageKey, Mode=OneWay, Converter={x:Static c:EqualsConverter.Instance}, ConverterParameter=en}">
+                <TextBlock Classes="label" Text="English" />
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Classes="setting" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4">
             <TextBlock Classes="title" Text="{l:Tr PAutoSigTitle}" />
             <TextBlock Classes="body-sm muted" Text="{Binding AutoSigBody}" TextWrapping="Wrap" />
           </StackPanel>

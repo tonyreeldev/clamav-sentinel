@@ -1308,6 +1308,30 @@
   <data name="AdvTaskCommand" xml:space="preserve">
     <value>Comando: {0}</value>
   </data>
+  <data name="PThemeTitle" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="PThemeBody" xml:space="preserve">
+    <value>Sistema sigue el modo claro u oscuro de tu equipo.</value>
+  </data>
+  <data name="PThemeSystem" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="PThemeLight" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="PThemeDark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="PLangTitle" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="PLangBody" xml:space="preserve">
+    <value>Sistema usa el idioma de tu equipo (español o inglés).</value>
+  </data>
+  <data name="PLangRestart" xml:space="preserve">
+    <value>Se aplica al volver a abrir la app (Salir desde la bandeja y abrirla).</value>
+  </data>
   <data name="PAutoSigTitle" xml:space="preserve">
     <value>Actualizar firmas automáticamente</value>
   </data>
