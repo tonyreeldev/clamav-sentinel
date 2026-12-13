@@ -99,7 +99,12 @@
 
         <StackPanel Orientation="Horizontal">
           <TextBlock Classes="field label" Text="{l:Tr SchTime}" />
-          <TimePicker ClockIdentifier="24HourClock" MinuteIncrement="5" SelectedTime="{Binding Time}" />
+          <!-- Dos listas en vez de TimePicker: su desplegable descarta la hora si no se pulsa ✓. -->
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ComboBox Width="80" ItemsSource="{Binding Hours}" SelectedIndex="{Binding HourIndex}" />
+            <TextBlock Text=":" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <ComboBox Width="80" ItemsSource="{Binding Minutes}" SelectedIndex="{Binding MinuteIndex}" />
+          </StackPanel>
         </StackPanel>
 
         <Grid ColumnDefinitions="150,*">

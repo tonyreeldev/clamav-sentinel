@@ -238,6 +238,44 @@ public partial class ScheduleEditorViewModel : ViewModelBase
 
     [ObservableProperty] private bool _quarantine;
     [ObservableProperty] private bool _enabled;
+
+    /// <summary>00 a 23 para la lista de horas.</summary>
+    public IReadOnlyList<string> Hours { get; } = Enumerable.Range(0, 24).Select(h => h.ToString("00", CultureInfo.InvariantCulture)).ToList();
+
+    /// <summary>00, 05 … 55 para la lista de minutos.</summary>
+    public IReadOnlyList<string> Minutes { get; } = Enumerable.Range(0, 12).Select(m => (m * 5).ToString("00", CultureInfo.InvariantCulture)).ToList();
+
+    /// <summary>Hora elegida en la lista (0 a 23).</summary>
+    public int HourIndex
+    {
+        get => (Time ?? _original.Time.ToTimeSpan()).Hours;
+        set
+        {
+            var t = Time ?? _original.Time.ToTimeSpan();
+            if (value is < 0 or > 23 || value == t.Hours)
+                return;
+            Time = new TimeSpan(value, t.Minutes, 0);
+        }
+    }
+
+    /// <summary>Posición en la lista de minutos (de 5 en 5; un minuto suelto se redondea hacia abajo).</summary>
+    public int MinuteIndex
+    {
+        get => (Time ?? _original.Time.ToTimeSpan()).Minutes / 5;
+        set
+        {
+            var t = Time ?? _original.Time.ToTimeSpan();
+            if (value is < 0 or > 11 || value == t.Minutes / 5)
+                return;
+            Time = new TimeSpan(t.Hours, value * 5, 0);
+        }
+    }
+
+    partial void OnTimeChanged(TimeSpan? value)
+    {
+        OnPropertyChanged(nameof(HourIndex));
+        OnPropertyChanged(nameof(MinuteIndex));
+    }
     [ObservableProperty] private string _error = "";
 
     public ObservableCollection<string> Paths { get; }
