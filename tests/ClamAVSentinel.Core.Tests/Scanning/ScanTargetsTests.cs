@@ -108,4 +108,18 @@ public class ScanTargetsTests : IDisposable
         Assert.Equal([dir, other], resolved.Roots.Order(StringComparer.Ordinal).ToList());
         Assert.Empty(resolved.SkipDirectories);
     }
+
+    [Fact]
+    public void Rapido_MarcaTempComoLiviana()
+    {
+        var root = Path.GetTempPath();
+        var temp = Path.Combine(root, "cs-light-" + Guid.NewGuid().ToString("N"));
+        var docs = Path.Combine(root, "cs-docs-" + Guid.NewGuid().ToString("N"));
+        var targets = new ScanTargets(() => [docs, temp], () => [], directoryExists: _ => true, quickLight: () => [temp]);
+
+        var resolved = targets.Resolve(new ScanRequest { Type = ScanType.Quick });
+
+        Assert.Equal(2, resolved.Roots.Count);
+        Assert.Equal([ScanTargets.Normalize(temp)], resolved.LightRoots);
+    }
 }

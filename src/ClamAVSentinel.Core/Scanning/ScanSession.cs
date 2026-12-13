@@ -45,6 +45,10 @@ public sealed class ScanSession
     private int _started;
     private int _scanned;
     private int _skipped;
+    private int _gone;
+
+    /// <summary>Archivos que desaparecieron durante el análisis (no cuentan como error).</summary>
+    public int Gone => Volatile.Read(ref _gone);
     private int _errorCount;
     private int _total = -1;
     private string? _currentFile;
@@ -231,12 +235,12 @@ public sealed class ScanSession
             Log($"Análisis {Request.Type}{(Request.Scheduled ? " (programado)" : "")} {Id:D}");
             foreach (var root in targets.Roots)
             {
-                Log("Objetivo: " + root);
+                Log(targets.LightRoots?.Contains(root) == true ? "Objetivo (solo archivos de riesgo de los últimos 30 días): " + root : "Objetivo: " + root);
             }
 
             var settings = _env.Settings;
             var matcher = new ExclusionMatcher(settings.Exclusions, _env.AlwaysExcluded);
-            var enumerator = new FileEnumerator(matcher, targets.SkipDirectories, Request.Recursive);
+            var enumerator = new FileEnumerator(matcher, targets.SkipDirectories, Request.Recursive, targets.LightRoots);
             StartCounting(enumerator, targets.Roots, background.Token);
             StartTicker(background.Token);
 
@@ -338,7 +342,7 @@ public sealed class ScanSession
         };
 
         Log(string.Create(CultureInfo.InvariantCulture,
-            $"Resumen: estado={final} motor={Engine} analizados={scanned} amenazas={detections.Count} omitidos={skipped} errores={errors}"));
+            $"Resumen: estado={final} motor={Engine} analizados={scanned} amenazas={detections.Count} omitidos={skipped} errores={errors} ya_no_existen={Gone}"));
         if (failure is not null)
         {
             Log("Fallo: " + failure);
@@ -718,6 +722,14 @@ public sealed class ScanSession
 
     private void RecordError(string path, string message)
     {
+        // Un archivo que otro programa borró mientras se recorría (temporales) no es un error: ya no hay nada que revisar.
+        // Una ruta elegida que no existe sí lo es (ScanPathNotFound).
+        if (path.Length > 0 && message != Strings.Get("ScanPathNotFound") && !File.Exists(path) && !Directory.Exists(path))
+        {
+            Interlocked.Increment(ref _gone);
+            Log($"YA NO EXISTE {path}");
+            return;
+        }
         Interlocked.Increment(ref _errorCount);
         lock (_listsLock)
         {

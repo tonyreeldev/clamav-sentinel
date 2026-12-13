@@ -249,4 +249,22 @@ public class FileEnumeratorTests(ITestOutputHelper output) : IDisposable
         p.WaitForExit();
         return p.ExitCode == 0;
     }
+
+    [Fact]
+    public void RaizLiviana_SoloArchivosDeRiesgoRecientes()
+    {
+        var root = Path.Combine(_temp.Path, "Temp");
+        Make("Temp/nuevo.exe");
+        Make("Temp/sub/script.ps1");
+        Make("Temp/datos.tmp");
+        var viejo = Make("Temp/viejo.dll");
+        File.SetLastWriteTimeUtc(viejo, DateTime.UtcNow.AddDays(-60));
+        File.SetCreationTimeUtc(viejo, DateTime.UtcNow.AddDays(-60));
+        Make("Otra/datos.tmp");
+
+        var enumerator = new FileEnumerator(lightRoots: [root]);
+        var entries = enumerator.Enumerate([root, Path.Combine(_temp.Path, "Otra")]).ToList();
+
+        Assert.Equal(["Otra/datos.tmp", "Temp/nuevo.exe", "Temp/sub/script.ps1"], Names(entries, _temp.Path));
+    }
 }

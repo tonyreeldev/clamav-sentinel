@@ -5,7 +5,11 @@ namespace ClamAVSentinel.Core.Scanning;
 /// Rutas exactas (no prefijos) que se saltan al bajar: p. ej. /Volumes en macOS, cuyos volúmenes locales ya van como
 /// raíces propias y así no se entra en los de red.
 /// </param>
-public sealed record ResolvedTargets(IReadOnlyList<string> Roots, IReadOnlyList<string> SkipDirectories);
+/// <param name="LightRoots">
+/// Raíces en las que solo se revisan archivos de riesgo recientes (Temp en el análisis rápido: miles de archivos de
+/// paso que hacían durar el rápido más de 15 minutos).
+/// </param>
+public sealed record ResolvedTargets(IReadOnlyList<string> Roots, IReadOnlyList<string> SkipDirectories, IReadOnlyList<string>? LightRoots = null);
 
 /// <summary>
 /// Decide qué se analiza en cada tipo. La app y el escaneo programado usan la MISMA instancia y función
@@ -16,6 +20,7 @@ public sealed class ScanTargets
     private readonly Func<IEnumerable<string>> _quickCandidates;
     private readonly Func<IEnumerable<string>> _fullRoots;
     private readonly Func<IEnumerable<string>> _fullSkipDirectories;
+    private readonly Func<IEnumerable<string>> _quickLight;
     private readonly Func<string, bool> _directoryExists;
     private readonly StringComparison _comparison;
 
@@ -29,8 +34,10 @@ public sealed class ScanTargets
         Func<IEnumerable<string>> fullRoots,
         Func<IEnumerable<string>>? fullSkipDirectories = null,
         Func<string, bool>? directoryExists = null,
-        bool? ignoreCase = null)
+        bool? ignoreCase = null,
+        Func<IEnumerable<string>>? quickLight = null)
     {
+        _quickLight = quickLight ?? (static () => []);
         _quickCandidates = quickCandidates;
         _fullRoots = fullRoots;
         _fullSkipDirectories = fullSkipDirectories ?? (static () => []);
@@ -41,11 +48,12 @@ public sealed class ScanTargets
     }
 
     /// <summary>Fuentes reales del sistema operativo actual.</summary>
-    public static ScanTargets Default { get; } = new(DefaultQuickCandidates, DefaultFullRoots, DefaultFullSkipDirectories);
+    public static ScanTargets Default { get; } = new(DefaultQuickCandidates, DefaultFullRoots, DefaultFullSkipDirectories,
+        quickLight: DefaultQuickLightCandidates);
 
     public ResolvedTargets Resolve(ScanRequest request) => request.Type switch
     {
-        ScanType.Quick => new ResolvedTargets(Quick(), []),
+        ScanType.Quick => QuickResolved(),
         ScanType.Full => new ResolvedTargets(Full(), _fullSkipDirectories().ToList()),
         _ => new ResolvedTargets(Custom(request.Paths), []),
     };
@@ -53,6 +61,25 @@ public sealed class ScanTargets
     /// <summary>Carpetas del análisis rápido: existentes, sin duplicados y solo las más externas.</summary>
     public IReadOnlyList<string> Quick() =>
         KeepOutermost(_quickCandidates().Where(p => !string.IsNullOrWhiteSpace(p)).Select(Normalize).Where(_directoryExists), _comparison);
+
+    private ResolvedTargets QuickResolved()
+    {
+        var roots = Quick();
+        var light = _quickLight().Where(p => !string.IsNullOrWhiteSpace(p)).Select(Normalize).ToList();
+        return new ResolvedTargets(roots, [], roots.Where(r => light.Any(l => string.Equals(l, r, _comparison))).ToList());
+    }
+
+    /// <summary>Carpetas temporales del análisis rápido: solo archivos de riesgo recientes.</summary>
+    public static IEnumerable<string> DefaultQuickLightCandidates()
+    {
+        if (!OperatingSystem.IsWindows())
+            return [];
+        var list = new List<string> { Environment.GetEnvironmentVariable("TEMP") ?? Path.GetTempPath() };
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (!string.IsNullOrEmpty(local))
+            list.Add(Path.Combine(local, "Temp"));
+        return list;
+    }
 
     /// <summary>Raíces del análisis completo (solo duplicados exactos: "/" y /Volumes/X conviven a propósito).</summary>
     public IReadOnlyList<string> Full() =>

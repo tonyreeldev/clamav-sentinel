@@ -393,4 +393,25 @@ public class ScanSessionTests : IDisposable
         }
         Assert.Equal(session.Id, result.Id);
     }
+
+    [Fact]
+    public async Task ArchivoQueDesaparece_NoEsError()
+    {
+        var a = _fx.Create("a.tmp");
+        _fx.Create("b.bin");
+        var scanner = new FakeScanner(p =>
+        {
+            if (p != a)
+                return new ScanReply.Clean();
+            File.Delete(a); // otro programa lo borró mientras se analizaba
+            return new ScanReply.Error("File path check failure: No such file or directory.");
+        });
+        var session = _fx.Custom(_fx.Env(scanner: scanner));
+
+        var result = await session.StartAsync().WithTimeout();
+
+        Assert.Equal(0, result.Errors);
+        Assert.Equal(1, session.Gone);
+        Assert.Equal(HistoryStatus.Success, result.Status);
+    }
 }

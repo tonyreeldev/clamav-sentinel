@@ -24,12 +24,27 @@ public sealed class FileEnumerator
     private readonly ExclusionMatcher? _matcher;
     private readonly HashSet<string> _skipDirectories;
     private readonly bool _recursive;
+    private readonly HashSet<string> _lightRoots;
+    private readonly DateTime _lightSinceUtc;
+
+    /// <summary>Antigüedad máxima de los archivos que se revisan en una raíz liviana.</summary>
+    public static readonly TimeSpan LightMaxAge = TimeSpan.FromDays(30);
+
+    /// <summary>Extensiones que se revisan en una raíz liviana: ejecutables, scripts, macros y comprimidos.</summary>
+    public static IReadOnlySet<string> LightExtensions { get; } =
+        new HashSet<string>(RealTime.RealTimeRules.ExecutableTypes.Concat(RealTime.RealTimeRules.ContainerTypes), StringComparer.OrdinalIgnoreCase);
 
     /// <param name="matcher">Exclusiones (null = ninguna).</param>
     /// <param name="skipDirectories">Carpetas exactas que no se abren (no afecta a las raíces).</param>
     /// <param name="recursive">false = solo el primer nivel de cada carpeta raíz.</param>
-    public FileEnumerator(ExclusionMatcher? matcher = null, IEnumerable<string>? skipDirectories = null, bool recursive = true)
+    /// <param name="lightRoots">Raíces donde solo se devuelven archivos de riesgo modificados hace menos de <see cref="LightMaxAge"/>.</param>
+    /// <param name="utcNow">Inyectable para pruebas.</param>
+    public FileEnumerator(ExclusionMatcher? matcher = null, IEnumerable<string>? skipDirectories = null, bool recursive = true,
+        IEnumerable<string>? lightRoots = null, DateTime? utcNow = null)
     {
+        _lightRoots = new HashSet<string>((lightRoots ?? []).Select(d => Path.TrimEndingDirectorySeparator(Path.GetFullPath(d))),
+            OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
+        _lightSinceUtc = (utcNow ?? DateTime.UtcNow) - LightMaxAge;
         _matcher = matcher;
         var comparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
         _skipDirectories = new HashSet<string>(
@@ -70,6 +85,7 @@ public sealed class FileEnumerator
                 continue;
             }
 
+            var light = _lightRoots.Contains(Path.TrimEndingDirectorySeparator(root));
             // Pila en vez de recursión: los árboles muy profundos no desbordan.
             var pending = new Stack<string>();
             pending.Push(root);
@@ -89,7 +105,8 @@ public sealed class FileEnumerator
                         }
                         continue;
                     }
-                    if (info is FileInfo file && !IsLink(file) && _matcher?.IsExcluded(file.FullName) != true)
+                    if (info is FileInfo file && !IsLink(file) && (!light || IsLightCandidate(file))
+                        && _matcher?.IsExcluded(file.FullName) != true)
                     {
                         if (TryFileEntry(file, onError) is { } e)
                         {
@@ -103,6 +120,21 @@ public sealed class FileEnumerator
                     pending.Push(subdirs[i]);
                 }
             }
+        }
+    }
+
+    private bool IsLightCandidate(FileInfo file)
+    {
+        var ext = file.Extension;
+        if (ext.Length < 2 || !LightExtensions.Contains(ext[1..]))
+            return false;
+        try
+        {
+            return file.LastWriteTimeUtc >= _lightSinceUtc || file.CreationTimeUtc >= _lightSinceUtc;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true; // ante la duda, se revisa
         }
     }
 
