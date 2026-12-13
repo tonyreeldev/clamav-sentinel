@@ -24,6 +24,13 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 dotnet publish $csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o $out
 if ($LASTEXITCODE) { throw "dotnet publish falló" }
 
-& $Iscc "/DAppVersion=$version" "/DSourceDir=$out" (Join-Path $root 'installer\ClamAVSentinel.iss')
+# Se compila en una carpeta temporal: en dist\ el antivirus suele bloquear el .exe mientras ISCC le escribe el ícono
+# ("EndUpdateResource failed (110)"). Después se copia a dist\.
+$tmpOut = Join-Path ([IO.Path]::GetTempPath()) 'clamavsentinel-installer'
+New-Item -ItemType Directory -Force $tmpOut | Out-Null
+& $Iscc "/DAppVersion=$version" "/DSourceDir=$out" "/O$tmpOut" (Join-Path $root 'installer\ClamAVSentinel.iss')
 if ($LASTEXITCODE) { throw "ISCC falló" }
-Get-ChildItem (Join-Path $root 'dist') -Filter "ClamAVSentinel-$version-*.exe"
+$dist = Join-Path $root 'dist'
+New-Item -ItemType Directory -Force $dist | Out-Null
+Copy-Item (Join-Path $tmpOut "ClamAVSentinel-$version-setup-x64.exe") $dist -Force
+Get-ChildItem $dist -Filter "ClamAVSentinel-$version-*.exe"
